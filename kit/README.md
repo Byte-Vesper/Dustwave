@@ -1,6 +1,10 @@
-# Dustwave 14.0 · Friends and family
+# Dustwave 14.1 · Two-player beta
 
-A private two-player tabletop beta for one household. This copy has its own server and saves. It never connects to the inviter’s table. No sign-up, rulebook files or AI subscription are needed for practice and the guided story.
+**Try the short first.** Open **PLAY NOW.html** in a browser. Play Last Light by yourself or pass a device between two players. The first roll changes the second scene. A refresh starts over. For phones that cannot open local HTML, [play the same short online](https://byte-vesper.github.io/Dustwave/).
+
+## Updating from 14.0
+
+This beta uses the same Docker project, volume and ports as 14.0. Finish any active roll or reply, then back up the table under **Tables → Host tools → Back up table**. Stop the previous beta and keep its Docker volume. Extract 14.1 into a fresh folder and use the same connection mode. On a manual install, reuse your previous Compose project name and private phone address. Confirm the header says v14.1. Practice resets on restart.
 
 ## The first ten minutes
 
@@ -8,9 +12,9 @@ A private two-player tabletop beta for one household. This copy has its own serv
 2. **On Windows**, double-click **Start Dustwave.cmd**. Choose 1 to try it on this computer or 2 for phones on trusted Wi-Fi. With 2, enter the computer’s Wi-Fi or Ethernet IPv4 address from the list. Choose the same mode next time. **On other systems**, follow the commands below.
 3. Open [the host table](http://127.0.0.1:14788/) on the computer. Choose two different nicknames. The host is Player 1. Choose **Set up AI later** for the quickest start.
 4. Choose **First session → Connect two phones** if using Wi-Fi. The host displays a separate address for players. Open that exact address on each phone, choose different player numbers, then approve each matching device label on the host. A single browser remembers one player. Use the host and a second player’s phone, or use two phones.
-5. On both devices, select **First session → Practice together**. Each person has a private clue. Talk to each other and pick your actions. The lead rolls once, then both players confirm before swapping roles for another round. No second player yet? Choose **Practice on my own**.
+5. On both devices, select **First session → Practice together**. Each person has a private clue. Talk to each other and pick your actions. The lead rolls once, then both players confirm before swapping roles at the clinic. Extra successes earn practice action points. Spending one adds a third lead die. No second player yet? Choose **Practice on my own**.
 6. Open **Game** to start Dead Air. Without a model, discuss a story choice and have one player tap it. Try answering the phone at the gate. With AI connected, each player plans a separate action and taps Ready. The GM responds when both are ready.
-7. Open your name on the phone or **Tables** on the computer to revisit First session and **Give feedback**. If setup fails, use the feedback form in **START HERE.html**. Review and download the JSON, then send just that file to whoever invited you if you wish. No telemetry or automatic uploads. Keep names, keys, addresses, journals, backups and screenshots private.
+7. Open your name on the phone or **Tables** on the computer to revisit First session and **Give feedback**. If setup fails, use the feedback form in **START HERE.html**. The optional JSON stays on your device. Use the [feedback form on GitHub](https://github.com/Byte-Vesper/Dustwave/issues/new?template=playtest.yml) for a written summary. Never attach your JSON, backups or screenshots. No telemetry or automatic uploads. Keep names, keys, addresses, journals, backups and screenshots private.
 
 ## Docker commands
 
@@ -26,8 +30,8 @@ For phones on a private LAN, put `DUSTWAVE_PHONE_IP=192.168.1.40` in a text file
 - **Phone cannot join** · Use the same private Wi-Fi as the computer. Use the player address from Phones. A loopback address on your phone points to your phone. If you joined the wrong seat, sign out or revoke the device on the host. Try the host and one phone if the network isolates Wi-Fi clients.
 - **Stuck waiting** · Check that you’re using different players at the same table and both chose Practice together. In the campaign check who needs to roll. Do not repeat actions if the game says a turn is saved.
 - **Game checks** · Open **Tables → First session → Check player setups** and choose **Check four player setups**. The test uses disposable characters with both leads and no AI calls. A live move can stop the test. From the host folder you can also run `docker compose exec dustwave node check-pairs.mjs`.
-- **Optional local GM** · Use **Qwen** on the host. Enter a trusted OpenAI-compatible local model server ending in /v1. For a server on the host computer try http://host.docker.internal:11434/v1. It needs to support /models and /chat/completions. Connect only to a server you trust with game text. Keys saved for reconnect are readable by the administrator of this Docker volume. Disconnect clears the saved connection.
+- **Optional local GM** · Click **Guided** in the host header to connect. Enter a trusted OpenAI-compatible local model server ending in /v1. For a server on the host computer try http://host.docker.internal:11434/v1. It needs to support /models and /chat/completions. Connect only to a server you trust with game text. Keys saved for reconnect are readable by the administrator of this Docker volume. Disconnect clears the saved connection.
 - **Add your own files** · In **Tables → Host tools → Library**, import only material you have permission to use. Rulebooks are searchable by everyone at this table. Text PDFs up to 16 MB, UTF-8 text, Markdown and JSON are supported. Scanned pages need OCR. Use Add adventure to download an example for a custom game. Private GM scene notes guide the local model. Adventures require a connected GM. The host confirms an objective on the Map after play.
 - **Backups** · **Host tools → Back up table** downloads an unencrypted file including private notes, campaign saves, restore points and imports. Keep it private. **Restore a copy** accepts a trusted backup from this edition and creates a separate table with fresh approvals. Imported files from other installations or personal campaign builds may be incompatible.
 
-This is a private test build. It includes an original guided story and a short practice scene. It excludes commercial adventure books, book indexes, private saves and access credentials. Use device keyboard dictation for voice input.
+This public beta includes an original guided story and a two-scene practice adventure. It excludes commercial adventure books, book indexes, private saves and access credentials. Use device keyboard dictation for voice input.

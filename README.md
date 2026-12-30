@@ -1,28 +1,36 @@
 # Dustwave
 
-**A two-player wasteland tabletop game for your phones.** One computer hosts the table. Each player sees their own clues, decides what to share and rolls with their partner.
+**[Play Last Light in your browser →](https://byte-vesper.github.io/Dustwave/)** &nbsp; · &nbsp; [Download the full 14.1 beta](https://github.com/Byte-Vesper/Dustwave/releases/download/v14.1.0-beta.1/Dustwave-Beta-14.1.zip) &nbsp; · &nbsp; [Release notes](https://github.com/Byte-Vesper/Dustwave/releases/tag/v14.1.0-beta.1)
 
-[**Download Dustwave 14.0 beta**](https://github.com/Byte-Vesper/Dustwave/releases/download/v14.0.0-beta.1/Dustwave-Friends-14.0.zip) · [Release notes](https://github.com/Byte-Vesper/Dustwave/releases/tag/v14.0.0-beta.1) · [Report a problem](https://github.com/Byte-Vesper/Dustwave/issues/new?template=bug.yml) · [Share playtest feedback](https://github.com/Byte-Vesper/Dustwave/issues/new?template=playtest.yml)
+A truck carrying medicine is heading straight for a broken bridge. One of you has a map. The other has a working radio. Can you get the medicine to the clinic?
 
-A convoy is heading for a broken bridge. One of you can reach the warning lights. The other has a map. Can you save the last truck?
+[![Last Light. Start a solo or pass-and-play story in your browser.](docs/last-light.png)](https://byte-vesper.github.io/Dustwave/)
 
-<p>
-  <img src="docs/welcome.png" width="28%" alt="First session menu on a phone">
-  <img src="docs/choose.png" width="28%" alt="Lead player choosing between repairing the wire and talking the crew across">
-  <img src="docs/result.png" width="28%" alt="Two lead dice and a successful assist, with each die explained">
-</p>
+## Choose how to play
 
-## Your first ten minutes
+| | Browser short | Full game |
+| --- | --- | --- |
+| Get started | [Play now](https://byte-vesper.github.io/Dustwave/) or open **PLAY NOW.html** offline | [Download the ZIP](https://github.com/Byte-Vesper/Dustwave/releases/download/v14.1.0-beta.1/Dustwave-Beta-14.1.zip) and open **START HERE.html** |
+| Players | Solo or two people passing one device | A computer with a phone or two phones on trusted Wi-Fi |
+| Setup | A browser with JavaScript | One computer running Docker and Compose v2 |
+| Story | Last Light, two connected scenes | Last Light, Dead Air and your own adventures |
+| Progress | Refresh to start over | Local campaign saves and backups |
 
-You need one computer with Docker and Compose v2. On Windows use Docker Desktop running Linux containers. The first build downloads dependencies. You can practice solo on the computer or bring a second player on the same trusted Wi-Fi. **No AI model or rulebook is required to start.**
+Neither version needs a rulebook or AI model for the opening adventure. A compatible local AI can run freeform turns in the full game.
 
-1. Download the [beta ZIP](https://github.com/Byte-Vesper/Dustwave/releases/download/v14.0.0-beta.1/Dustwave-Friends-14.0.zip) and extract the whole folder. Open **START HERE.html** for illustrated setup help and an offline feedback form.
-2. On Windows, start Docker Desktop and run **Start Dustwave.cmd**. Choose **1** for computer only or **2** for phones. On macOS or Linux use the [Docker commands](kit/README.md#docker-commands).
-3. Give your players different nicknames and choose **Set up AI later**. For two phones, open **Phones** on the host, use the displayed player address on each phone and approve the two matching device labels.
-4. Choose **First session → Practice together** on both devices. Try **Last Light**, roll together and swap roles. On your own, pick **Practice on my own**.
-5. Open **Game** to start **Dead Air**. Discuss the first choice and have one player tap it. For freeform play, the host can connect a compatible local model later.
+## Try the three-minute story
 
-The computer's admin address stays on the computer. Phone mode uses plain HTTP on your trusted local network. Keep both ports off the public internet. Use **Stop Dustwave.cmd** or `docker compose stop` to stop the game and retain your campaign.
+Pick **Play solo** for a simulated partner or **Pass & play** for two people. Share as much of your clue as you want. The lead rolls two dice. If at least one scores, the helper’s die can contribute. Switch roles at the clinic and spend a spare action point on a third lead die. The first scene changes what reaches the clinic.
+
+The browser game runs in one tab. It sends no game actions or clues to a server. The full game and feedback links open GitHub when you choose them.
+
+## Start a saved table
+
+1. Extract the [beta ZIP](https://github.com/Byte-Vesper/Dustwave/releases/download/v14.1.0-beta.1/Dustwave-Beta-14.1.zip). On Windows, start Docker Desktop in Linux container mode and run **Start Dustwave.cmd**. Choose **1** for computer only or **2** for phones. For other systems see [Docker commands](kit/README.md#docker-commands).
+2. Enter two different nicknames and choose **Set up AI later**. For separate phones, open **Phones** on the host, use the displayed address on each phone and approve the matching device labels.
+3. Choose **First session → Practice together** on both devices. You can also go directly to **Dead Air**, discuss your first decision and have one player tap it.
+
+The admin address stays on the computer. Phone mode uses plain HTTP on your trusted local network. Keep both ports off the public internet. To stop the game and keep your saves use **Stop Dustwave.cmd** or `docker compose stop`. See [the host guide](kit/README.md) for updates, imports, backups and local AI.
 
 ## Help shape the beta
 

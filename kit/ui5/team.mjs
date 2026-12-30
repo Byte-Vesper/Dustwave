@@ -2,10 +2,10 @@ import {testTarget} from './items.mjs'
 
 // Core pp. 16–17. A helper never rescues a pool with no successes.
 export const critical=(p,skill)=>p.tags.includes(skill)?Math.max(1,p.ranks[skill]):1
-const score=(face,target,crit)=>face<=crit?2:face<=target?1:0
+export const score=(face,target,crit)=>face<=crit?2:face<=target?1:0
 export function aidRoll(p,aid,face){
  const {skill,attr}=aid,target=testTarget(p,attr,skill)
- const comp=face===20||face===19&&p.traits?.includes('Heavy Handed')&&['Unarmed','Melee Weapons'].includes(skill)
+ const comp=face===20||face===19&&!!p.traits?.includes('Heavy Handed')&&['Unarmed','Melee Weapons'].includes(skill)
  return {...aid,target,face,hits:score(face,target,critical(p,skill)),complications:Number(comp)}
 }
 export function combine(lead,aid,difficulty){

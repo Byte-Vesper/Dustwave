@@ -1,0 +1,83 @@
+// Optional real browser checks. Install Playwright and its Chromium and WebKit browsers first.
+import assert from 'node:assert/strict'
+import {createRequire} from 'node:module'
+import {pathToFileURL} from 'node:url'
+import {resolve} from 'node:path'
+const {chromium,webkit}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'playwright')
+const url=process.env.DEMO_URL||pathToFileURL(resolve('kit/PLAY NOW.html')).href
+for(const engine of [chromium,webkit]){
+ const browser=await engine.launch({headless:true,...(engine===chromium&&process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})})
+ try{
+  const failures=[]
+  for(const [width,duo] of [[390,false],[320,true],[1180,true]]){
+   const p=await browser.newPage({viewport:{width,height:width===320?680:832},isMobile:width<500,hasTouch:width<500,serviceWorkers:'block'})
+   p.setDefaultTimeout(4500)
+   p.on('pageerror',e=>failures.push(e.message))
+   p.on('console',m=>{if(m.type()==='error')failures.push(m.text().slice(0,170))})
+   p.on('request',r=>{if(r.url()!==url&&!r.url().startsWith('data:'))failures.push('Unexpected request '+r.url().slice(0,75))})
+   // Fixed faces in the test page only. Exercise carry-over, missed rolls and a bonus die.
+   await p.addInitScript(win=>{
+    const dice=win?[1,8,3,4,15,3,4]:[19,20,1,20,19,2]
+    Object.defineProperty(crypto,'getRandomValues',{value(array){
+     if(!dice.length)throw Error('Unexpected reroll')
+     array[0]=dice.shift()-1
+     return array
+    }})
+   },width!==320)
+   const body=()=>p.innerText('#game')
+   const fit=async()=>assert(await p.evaluate(()=>['html','body','main','#game','.stack','.clue','.dice','footer'].every(sel=>{
+    const box=document.querySelector(sel)
+    return !box||box.scrollWidth<=box.clientWidth+2
+   })),engine.name()+' '+width+'px overflow')
+   const go=async id=>{await p.locator('[data-do='+id+']').click();await fit()}
+   await p.goto(url)
+   await fit()
+   await go('help')
+   assert(await p.isVisible('#dialog'))
+   await p.click('dialog form button')
+   await p.waitForSelector('dialog',{state:'hidden'})
+   await go(duo?'duo':'solo')
+   for(const chapter of [1,2]){
+    const first=chapter===1?'BELL':'channel six',second=chapter===1?'washed-out':'Nightjar'
+    if(duo){
+     assert((await body()).includes('Hand to Player '+chapter))
+     assert(!(await body()).includes(first))
+     await go('reveal')
+     await p.evaluate(()=>window.dispatchEvent(new Event('pagehide')))
+     assert(!(await body()).includes(first))
+     await go('reveal')
+    }
+    assert((await body()).includes(first))
+    assert(!(await body()).includes(second))
+    if(chapter===2)assert((await body()).includes(width===320?'on foot':'truck full'))
+    await go('plan0')
+    if(duo){
+     assert(!(await body()).includes(first))
+     assert(!(await body()).includes(second))
+     assert((await body()).includes('Hand to Player '+(3-chapter)))
+     await go('reveal')
+     assert((await body()).includes(second))
+     assert(!/Patch the broken wire|Call for a medic/.test(await body()))
+     await go('plan1')
+    }
+    const bonus=chapter===2&&width!==320
+    assert.equal(await p.locator('[data-do=extra]').count(),Number(bonus))
+    await go(bonus?'extra':'roll')
+    assert.equal(await p.locator('.die').count(),bonus?4:3)
+    assert((await body()).includes(width===320?'Missed':'Passed'))
+    if(width===320)assert((await body()).includes('Unused'))
+    await p.click('summary')
+    await fit()
+    assert((await body()).includes('You needed'))
+    if(chapter===1)await go('advance')
+   }
+   await go('again')
+   await go('reset')
+   await go('confirm')
+   assert(await p.isVisible('[data-do=duo]'))
+   await p.close()
+  }
+  assert.deepEqual(failures,[])
+  console.log(engine.name(),'· solo, handoffs, hidden clues, background cover, both outcomes, AP, replay and reset at 320, 390 and 1180 passed')
+ }finally{await browser.close()}
+}

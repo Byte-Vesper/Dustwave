@@ -65,8 +65,8 @@ function joinScreen(reason,pending=null){
  $('joinError').textContent=''
  document.body.dataset.access='join'
 }
-async function phoneCall(type,data={}){
- const res=await tableFetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type,boot:state.boot,...data})})
+async function phoneCall(type,data={},signal){
+ const res=await tableFetch('/api',{signal,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type,boot:state.boot,...data})})
  const reply=await res.json()
  if(!res.ok)throw Error(reply.error||'Unable to update phone access.')
  return reply
@@ -521,7 +521,8 @@ function render(update){
   }
  }
  const {who,ready,present,busy}=state,q=g.pending,e=g.enemy
- $('connect').innerHTML='<span class="dot '+(ready?'on':'')+'"></span>Qwen '+(ready?'online':'offline')
+ $('connect').innerHTML='<span class="dot '+(ready?'on':'')+'"></span>'+(ready?'Qwen online':g.mode==='guide'?'Guided':'Qwen offline')
+ $('connect').title=ready?'Connected to your local game master':'Guided play works without AI. Open local AI settings for more options.'
  $('invite').hidden=$('reset').hidden=!admin()
  $('forget').hidden=admin()
  const account=player(state,who)
@@ -939,7 +940,7 @@ function phoneStatus(){
  const rows=requests.map(p=>'<section class="pairRow"><div><small>'+esc(playerName(state,p.seat))+' requests access</small><strong>'+esc(p.label)+'</strong></div>'+btn('approve-'+p.id,'Approve '+esc(playerName(state,p.seat)),'primary')+btn('deny-'+p.id,'Decline')+'</section>').join('')
  const cards=['Seat1','Seat2'].map(seat=>{
   const approvals=devices.filter(d=>d.seat===seat)
-  return '<section class="phoneCard"><h3>'+esc((roomId?'P'+(ids.indexOf(seat)+1)+' · ':'')+playerName(state,seat))+'</h3><span id="status-'+seat+'">'+(state.phoneOnline[seat]?'Connected':approvals.length?'Offline':'No devices yet')+'</span>'+approvals.map(d=>'<div class="paired"><span><i class="dot '+(d.online?'on':'')+'"></i>'+esc(d.label)+'</span>'+btn('revoke-'+d.id,'Remove')+'</div>').join('')+'</section>'
+  return '<section class="phoneCard"><h3>'+esc('P'+(ids.indexOf(seat)+1)+' · '+playerName(state,seat))+'</h3><span id="status-'+seat+'">'+(state.phoneOnline[seat]?'Connected':approvals.length?'Offline':'No devices yet')+'</span>'+approvals.map(d=>'<div class="paired"><span><i class="dot '+(d.online?'on':'')+'"></i>'+esc(d.label)+'</span>'+btn('revoke-'+d.id,'Remove')+'</div>').join('')+'</section>'
  }).join('')
  if($('requests').lastHTML!==rows){$('requests').innerHTML=rows;$('requests').lastHTML=rows}
  if($('phoneCards').lastHTML!==cards){$('phoneCards').innerHTML=cards;$('phoneCards').lastHTML=cards}

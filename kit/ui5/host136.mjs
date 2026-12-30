@@ -46,11 +46,15 @@ export function hostTools({current,esc,modal,toast,problem,send,request,connecti
    if(!s.setup)return
    const {adventures}=await call('list')
    const choices=adventures.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.title)+'</option>').join('')
-   panel('Welcome to Dustwave',group('1 of 2 · Friends and family beta','Who’s playing?')+field('title','Table name',40,'Home table')+
+   panel('Welcome to Dustwave',group('1 of 2 · Dustwave 14.1','Who’s playing?')+field('title','Table name',40,'Home table')+
     '<div class="fields135">'+field('p1','Player 1 · Host',24)+field('p2','Player 2',24)+'</div>'+
     '<label>Starting campaign<select name="adventure"><option value="dead-air">Dead Air · guided start</option>'+choices+'</select></label>'+
     hint('These names also appear on your starting sheets. Edit them later in Table & players. Phone access starts off.'),
     'Continue',d=>open('setupModel',d),'')
+   if(id&&typeof id==='object'){
+    const fields=$('modal').elements
+    for(const field of ['p1','p2','title','adventure'])if(typeof id[field]==='string')fields.namedItem(field).value=id[field]
+   }
    return
   }
   if(key==='setupModel'){
@@ -61,15 +65,21 @@ export function hostTools({current,esc,modal,toast,problem,send,request,connecti
     await call('setup',b,s)
     await request('state')
     panel('Table ready',group(id.title,id.p1+' + '+id.p2)+hint('Open your table name for player settings and host tools. Use Phones to approve a device when sharing is configured.')+
-     '<button type="button" class="pick135" data-beta="welcome"><span><b>First session</b><small>Connect, practice and play together</small></span><i aria-hidden="true">›</i></button>'+pick('tools','Host tools','Add a rulebook, import an adventure or restore a backup')+(!connect?hint('You can connect a model later from the Qwen button.'):''),
+     '<button type="button" class="pick135" data-beta="welcome"><span><b>First session</b><small>Connect, practice and play together</small></span><i aria-hidden="true">›</i></button>'+pick('tools','Host tools','Add a rulebook, import an adventure or restore a backup')+(!connect?hint('Use Guided in the header to connect a local model later.'):''),
      'Open table',()=>true,'')
    }
-   panel('Local game master',group('2 of 2 · Optional AI',id.p1+' + '+id.p2)+hint('New to Dustwave? Choose Set up AI later to play the guided adventure and practice together.')+modelFields(s),
-    'Test & finish',d=>save(d,true),'<button type="button" data-host="setup">‹ Back</button><button type="button" id="later136">Set up AI later</button>')
-   $('later136').onclick=async e=>{
-    const btn=e.currentTarget
-    btn.disabled=true
-    try{await save(null,false)}catch(error){problem(error.message)}finally{btn.disabled=false}
+   const editNames='<button type="button" id="names141">‹ Edit names</button>'
+   const edit=()=>$('names141').onclick=()=>open('setup',id).catch(e=>problem(e.message))
+   panel('Local game master',group('2 of 2 · Choose how to play',id.p1+' + '+id.p2)+
+    '<h3>Start with the guided adventure</h3>'+hint('Learn the dice in Last Light, then make choices together in Dead Air. Both work without a model. You can connect one later.')+
+    '<button type="button" id="ai141" class="pick135"><span><b>Connect local AI now</b><small>Optional · for freeform play</small></span><i aria-hidden="true">›</i></button>',
+    'Set up AI later',()=>save(null,false),editNames)
+   $('bottom').querySelector('.primary').id='later136'
+   edit()
+   $('ai141').onclick=()=>{
+    panel('Connect local AI',group('Optional · Local game master',id.p1+' + '+id.p2)+modelFields(s),
+     'Test & finish',d=>save(d,true),'<button type="button" id="back141">‹ Play options</button>')
+    $('back141').onclick=()=>open('setupModel',id).catch(e=>problem(e.message))
    }
    return
   }

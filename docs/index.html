@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'sha256-fd99s65MHnjLGgZxEkrHHBNvu4MuLLROvbSiHHAFhrU='; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1919">
+<meta name="description" content="Save a convoy and deliver its medicine in this short 2d20 tabletop adventure. Play solo or pass one device between two people.">
+<title>Last Light · Dustwave</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1919'/%3E%3Cpath d='M9 28L16 8L23 28M12 20H20' stroke='%238ce6b1' fill='none' stroke-width='3'/%3E%3Ccircle cx='16' cy='8' r='5' fill='%23ffc16a'/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#0a1718;--panel:#102323;--edge:#304844;--white:#fbf2d8;--paper:#e7eee1;--muted:#b2cabe;--green:#a1edb3;--gold:#ffc477;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace;font:16px/1.5 system-ui,-apple-system,sans-serif;background:#0b1919;color:var(--paper)}
+body{margin:0;background:radial-gradient(ellipse at 80% 18%,#173532,transparent 65%),linear-gradient(135deg,#0f2422 0,#081213 85%);min-height:100vh;min-height:100svh}
+[hidden]{display:none!important}
+.frame{max-width:1110px;margin:auto;padding:0 32px 16px}
+header,footer,nav,.controls,.brand,.meta,.steps,.who,.phase,.meter,.meter span,button,.pairline,.replay{display:flex;align-items:center}
+header,footer,.who,.steps,.phase,.pairline{justify-content:space-between;gap:12px}
+header{min-height:83px}
+.brand{color:var(--green);gap:9px;font-size:1.55rem;font-weight:920;font-style:italic;letter-spacing:-.048em}
+button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{appearance:none;cursor:pointer;color:inherit;border:0;border-radius:6px;padding:12px 17px;background:none;min-height:48px;font:inherit;font-weight:680;line-height:1.3;text-align:left;gap:12px;justify-content:center}
+button:disabled{opacity:.6;cursor:default}
+button,a{transition:background .14s,color .14s,border-color .14s}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+a{color:var(--green);text-decoration:underline;text-underline-offset:.21em}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+svg:not(#landscape):not(.defs){width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.brand svg:not(#landscape){width:32px;height:32px;color:var(--gold)}
+.controls{gap:10px}
+.controls button{color:#d4e2d6;border:1px solid var(--edge);padding:8px 14px;min-height:44px;font-size:.93rem;gap:8px}
+.controls svg:not(#landscape){width:19px;height:19px}
+main{overflow:hidden;border-radius:14px;background:var(--panel);border:1px solid #435b4e;box-shadow:0 16px 60px #040a0b47}
+.panorama{position:relative;height:clamp(266px,27vw,326px);overflow:hidden;border-bottom:1px solid #686246;background:#112122}
+#landscape{position:absolute;inset:0;width:100%;height:100%}
+.clinic,.night .bridge,.walking .truck{display:none}
+.night .clinic{display:initial}
+.night .sky1{stop-color:#0a1423}
+.night .sky2{stop-color:#25435a}
+.night .sky3{stop-color:#729995}
+.night #glow{opacity:.28}
+.title{position:absolute;left:5%;top:50%;transform:translateY(-50%);color:var(--white);text-shadow:0 2px 12px #0812138a}
+.mono,.frequency,.meta,.steps,.kicker,.die small,.who,.eyebrow,.pill,.meter,.stat{font:700 .83rem/1.4 var(--mono);letter-spacing:.075em;text-transform:uppercase}
+.mono,.kicker,.eyebrow,.stat{color:var(--gold)}
+.title .mono:before{content:'';display:inline-block;width:30px;height:2px;margin:0 12px 4px 0;background:var(--gold)}
+.frequency{letter-spacing:.13em;color:var(--muted);font-size:.76rem}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(3.2rem,6.6vw,5.65rem);font-weight:950;letter-spacing:-.065em;line-height:1.04;margin:7px 0 14px}
+h2{font-size:clamp(1.58rem,3.2vw,2.25rem);line-height:1.14;letter-spacing:-.034em;color:var(--white)}
+h3{line-height:1.2;font-size:1.12rem;color:var(--white)}
+#game{outline:none;padding:38px 5% 40px}
+.intro,.split{display:grid;grid-template-columns:1.14fr 1fr;align-items:center;gap:6%}
+.meta{gap:14px;color:var(--green);margin-bottom:15px}
+.meta i{width:4px;height:4px;background:currentColor;border-radius:50%}
+.copy{color:#c9dcd1;line-height:1.55;font-size:1.06rem}
+h2+.copy,h3+p,.who+p,.clue p{margin-top:12px}
+.stack{display:grid;gap:12px;min-width:0}
+.option,.primary,.secondary,.primaryLink{width:100%;border:1px solid #517166;border-radius:7px;display:flex;gap:16px;align-items:center;padding:16px 19px;min-height:55px;background:#162e2c}
+.option{justify-content:space-between;color:#e7f3e7}
+.option span{flex:1}
+.option b{font-size:1.1rem;letter-spacing:-.015em;display:block}
+.option small{display:block;font-size:.92rem;color:var(--muted);font-weight:450;margin-top:4px;line-height:1.32}
+.primary,.primaryLink{color:#0a271b;border-color:var(--green);background:var(--green)}
+.primary small{color:#255139}
+.primaryLink{font-weight:750;justify-content:center;text-decoration:none}
+.secondary{background:none;color:var(--green)}
+.hint,.note,footer,dialog p{font-size:.94rem;color:var(--muted)}
+.hint{margin-top:15px}
+.note{text-align:center;line-height:1.4}
+footer{font-size:.875rem;padding:21px 0;flex-wrap:wrap;gap:8px}
+nav{gap:20px;flex-wrap:wrap}
+nav a{display:inline-block;text-decoration:none;padding:10px 0}
+.playing .panorama{height:157px}
+.playing #landscape{height:282px;top:-70px}
+.playing h1{font-size:3rem;margin-bottom:0}
+.playing .frequency{display:none}
+.playing #game{padding-top:28px;padding-bottom:32px}
+.steps{border-bottom:1px solid var(--edge);padding-bottom:15px;margin-bottom:26px;color:var(--gold)}
+.meter{gap:9px;color:var(--muted)}
+.meter span{gap:6px;letter-spacing:.025em;font-size:.76rem}
+.meter i{height:7px;width:7px;border-radius:50%;border:1px solid currentColor}
+.meter .now{color:var(--green)}
+.now i{background:currentColor}
+.who{color:var(--green);margin-bottom:10px}
+.clue{padding:15px 18px;border-left:3px solid var(--gold);background:#292d23;color:#f6e8c5;margin-top:18px}
+.clue .kicker{display:flex;align-items:center;gap:10px}
+.clue p{margin-top:6px}
+.eyebrow{margin-bottom:10px}
+.stack .eyebrow{margin:0}
+.center{max-width:520px;margin:auto;display:grid;gap:16px;text-align:center}
+.center .kicker,.center p,.center .eyebrow{margin:0}
+.center>svg:not(#landscape){margin:0 auto;width:44px;height:44px;color:var(--green)}
+.center button{margin-top:5px}
+.stat{background:#0b1c1a;border:1px solid var(--edge);border-radius:4px;padding:7px 9px;display:inline-block;margin:14px 0 0;letter-spacing:.025em}
+.dice{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:9px}
+.die{background:#0a1c1b;border:1px solid #3b6253;border-radius:8px;display:grid;text-align:center;gap:5px;padding:11px 0;color:var(--green)}
+.die:last-child{color:var(--gold);border-color:#796539}
+.die small{font-size:.73rem;letter-spacing:0}
+.die b{font:700 2rem/1.2 var(--mono)}
+.die em{font:600 .86rem var(--mono)}
+.die.quiet{color:#bac9c1;border-color:#394d47}
+details{border-block:1px solid var(--edge);padding:0 3px}
+summary{color:var(--muted);font-size:.94rem;cursor:pointer;padding:12px 0}
+details p{font-size:.93rem;margin:0 0 12px}
+.replay{gap:9px}.replay button{flex:1;font-size:.92rem;gap:5px;padding:9px}
+dialog{width:min(460px,92vw);background:var(--panel);border:1px solid #4b6960;padding:27px;border-radius:12px;color:var(--paper);max-height:88vh}
+dialog::backdrop{background:#020909da}
+dialog h2{font-size:1.58rem}dialog p{margin:13px 0 0}dialog strong{color:var(--white)}dialog form{margin-top:20px}dialog button{margin:14px 0 0}
+@media(hover:hover){.controls button:hover,.secondary:hover,.option:hover{border-color:var(--green);background:#214139}.primary:hover,.primaryLink:hover{color:var(--ink);background:#c2fad1}nav a:hover,summary:hover{color:var(--white);text-decoration:underline}}
+@media(max-width:845px){
+ .frame{padding-inline:21px}.panorama{height:235px}.title h1{font-size:3.55rem}.option{gap:11px;padding:14px}
+ .intro,.split{grid-template-columns:1fr 1fr;gap:4%}#game{padding:27px 4%}.copy{font-size:1rem}
+ .playing #landscape{height:225px;top:-39px}
+}
+@media(max-width:720px){
+ .frame{padding-inline:14px;max-width:580px}header{min-height:68px}.brand{font-size:1.25rem;gap:5px}
+ .controls{gap:7px}.controls button{padding:7px 10px;gap:6px;font-size:.85rem}
+ #reset{width:42px}main{border-radius:10px}
+ .panorama{height:clamp(180px,52vw,240px)}.title{top:auto;bottom:0;left:0;width:100%;padding:40px 21px 18px;transform:none;background:linear-gradient(transparent,#081516e0 76%)}
+ .title .mono,.frequency{display:none}
+ .title h1{font-size:2.65rem;margin:0;line-height:1}
+ #game,.playing #game{padding:21px}
+ .intro,.split{display:grid;grid-template-columns:1fr;gap:20px}
+ .meta{gap:10px;font-size:.75rem;margin-bottom:11px}.option{min-height:70px;padding:13px 15px}
+ .playing .panorama{height:82px}
+ .playing #landscape{height:155px;top:-36px}
+ .playing .title{padding:16px 20px;background:linear-gradient(90deg,#0c1a1eeb,transparent);height:100%;display:flex;align-items:center}
+ .playing h1{font-size:1.8rem}
+ .steps{margin-bottom:18px;padding-bottom:13px;font-size:.77rem}
+ .meter{gap:7px}.meter span{font-size:.7rem}
+ .who,.kicker,.eyebrow{font-size:.77rem}
+ .hint{margin-top:10px}.note,.hint{font-size:.91rem}footer{padding:15px 1px;justify-content:center;gap:0 14px}
+ .option b{font-size:1.04rem}h2+.copy{margin-top:9px}.clue{padding:13px 14px;margin-top:14px}
+ .die{gap:4px}.die b{font-size:1.65rem}.die small{font-size:.68rem}.dice{gap:6px}
+}
+@media(max-width:400px){
+ .frame{padding-inline:10px}.brand{font-size:1.12rem}.brand svg:not(#landscape){width:24px}
+ header{min-height:60px}.controls button{font-size:.8rem;padding:6px 8px}
+ #game,.playing #game{padding:17px}
+ .meter span{font-size:0;gap:0}.meter .now{font-size:.73rem;gap:4px}
+ .intro,.split{gap:16px}
+ .option{gap:10px;padding:12px}.option svg:not(#landscape):last-child{width:16px}
+ .hint,.note,.option small{font-size:.875rem}
+ .copy{font-size:.96rem}.meta{font-size:.71rem}
+ .replay{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+<symbol id="signal" viewBox="0 0 32 32"><path d="m10 29 6-19 6 19M13 22h6M8 3a11 11 0 0 0 0 16M24 3a11 11 0 0 1 0 16M11 6a7 7 0 0 0 0 10M21 6a7 7 0 0 1 0 10"/><circle cx="16" cy="11" r="2" fill="currentColor"/></symbol>
+<symbol id="single" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></symbol>
+<symbol id="crew" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.8"/><path d="M2 21c0-9 14-9 14 0M16 3a4 4 0 0 1 0 8m1 4c3 .6 5 2 5 6"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="die" viewBox="0 0 24 24"><path d="m12 1 10 6v10l-10 6-10-6V7zM12 5l6 11H6zM2 7l10-2 10 2M2 17l4-1 6 7 6-7 4 1M12 1v4"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M1 12Q12-4 23 12 12 28 1 12Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+<symbol id="guide" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 3h.01"/></symbol>
+<symbol id="restart" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></symbol>
+</svg>
+<div class="frame">
+<header><div class="brand"><svg><use href="#signal"/></svg>DUSTWAVE</div><div class="controls"><button data-do="reset" id="reset" aria-label="Restart story" hidden><svg><use href="#restart"/></svg></button><button data-do="help"><svg><use href="#guide"/></svg>How to play</button></div></header>
+<main id="main">
+<section class="panorama" aria-label="Last Light">
+<svg id="landscape" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1">
+ <stop class="sky1" stop-color="#344454"/><stop class="sky2" offset=".28" stop-color="#b56952"/><stop class="sky3" offset=".59" stop-color="#ffad58"/><stop offset="1" stop-color="#342e33"/>
+</linearGradient>
+<linearGradient id="shadow"><stop stop-color="#071819"/><stop offset=".26" stop-color="#091a1cf0"/><stop offset=".55" stop-color="#121e2000"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#fff7a0" stop-opacity=".58"/><stop offset="1" stop-color="#ffa038" stop-opacity="0"/></radialGradient>
+<pattern id="lines" width="6" height="5" patternUnits="userSpaceOnUse"><path fill="#0d1419" opacity=".1" d="M0 0h6v1H0z"/></pattern>
+<pattern id="stars" width="193" height="103" patternUnits="userSpaceOnUse"><path stroke="#acffda" stroke-linecap="round" stroke-width="2" d="M9 57h.01M75 21h.01M188 62h.01M115 77h.01M152 30h.01M37 96h.01"/></pattern>
+<clipPath id="disc"><circle cx="973" cy="165" r="108"/></clipPath>
+<g id="mast" stroke="#132427" fill="none" stroke-linejoin="round">
+ <path stroke-width="5" d="M-42 270-14 65-7 35h14l7 30 28 205m-42-236v-34"/>
+ <path stroke-width="3" d="M-10 53h20M-13 68h26M-17 92h34M-20 116h40M-24 145h48M-27 177h54M-32 213h64M-38 251h76M-42 269l80-18-70-38 59-36-51-32 44-29-37-24 30-24-23-15 17-18M42 269l-80-18 70-38-59-36 51-32-44-29 37-24-30-24 23-15-17-18"/>
+ <path stroke-width="2" d="M-9 42-119 260M9 42l110 218M-22 132l-92 138M22 132l92 138M5 35v222m-10 0V35m-9 42h-14V47m42 30h15V48"/>
+ <path stroke-width="4" d="M-36 112h72M-29 91h58M28 41v21m-56-21v21"/>
+ <circle cy="4" r="5" stroke="none" fill="#fff3b1"/><circle cy="4" r="12" stroke="#ffbf74" opacity=".45"/>
+</g>
+<g id="post" stroke="#0d1b1e" fill="none">
+ <path d="m0 0-3 152M-30 17h60M-33 33h66" stroke-width="6"/>
+ <path d="m-23 17 23 42 24-42M-25 10v7M25 10v7M-28 26v7M28 26v7" stroke-width="3"/>
+</g>
+<g id="tire"><circle r="14" fill="#071414"/><circle r="8" fill="#35403b" stroke="#162322" stroke-width="2"/><circle r="4" fill="#101818"/></g>
+<g id="van">
+ <path d="M0-13v-34l11-10h75l5 4v40z" fill="#1b2b29"/>
+ <path d="M3-46l10-10h71l5 3M4-20h83" fill="none" stroke="#b68654" stroke-width="2"/>
+ <path d="M17-53v32m37-32v32m17-32v32" stroke="#4e493a" stroke-width="2"/>
+ <path d="M38-47h9v7h7v8h-7v7h-9v-7h-7v-8h7z" fill="#ffc87f"/>
+ <path d="M-4-19h96v-31h28l14 19 17 4 5 12-4 9H0z" fill="#0d2020"/>
+ <path d="M98-46h19l11 15H98z" fill="#eb9950"/><path d="M105-47v17" stroke="#0d2020" stroke-width="3"/>
+ <path d="M100-25h24l-4 16h-20z" fill="#273631"/>
+ <path d="M152-24h5v7h-5zM110-55h8v5h-8zM0-19h4v7H0z" fill="#ffb759"/>
+ <path d="M133-30h15l5 5m-57-26h24l12 20" stroke="#d0985f" stroke-width="2" fill="none"/>
+ <path d="M88-50v-20" stroke="#1d2524" stroke-width="2"/>
+ <use href="#tire" x="16" y="-4"/><use href="#tire" x="47" y="-4"/><use href="#tire" x="131" y="-4"/>
+</g>
+<g id="yucca" fill="#0a191b"><path d="M-3 4-8-17-35-47-8-31-22-69-5-44-4-85 4-41 25-66 12-34 38-51 14-20 32-26 8-7 8 2z"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h1280v400H0z"/>
+<path class="clinic" fill="url(#stars)" opacity=".65" d="M0 0h1280v185H0z"/>
+<circle cx="973" cy="165" r="270" fill="url(#glow)"/>
+<g clip-path="url(#disc)" class="bridge"><path d="M860 55h226v102H860zM860 160h226v13H860zM860 176h226v10H860zM860 190h226v8H860zM860 203h226v7H860zM860 217h226v5H860zM860 230h226v5H860z" fill="#ffe394"/></g>
+<circle class="clinic" fill="#dbefd2" cx="899" cy="101" r="42"/>
+<path d="m531 92 131-9 43 6 19 7 52 10 49 4-217 1zM805 139l42-7 25 2 47 6-154 2zM1082 70l72-15 87 2 39 11v7l-160-2-91-3zM962 122l80-6 44 4 30-5 21 6 49 5z" fill="#ffcf9c" opacity=".27"/>
+<path d="M0 194h510l134-18 60 10 40-12 77 7 38-13 20 2 11 14 38 9 29 14 89-32 39-4 41-32 75-7 79 8v260H0z" fill="#72464a"/>
+<path d="M0 185h546l64-25 7-55 45-8 17 9 8 39 40 17 47 34 40 8 21-17 17-32 17-8 11 8 7 34 68 40 58 4 62-21 89-34 21-79 18-7 33 4 12 15 32-5v294H0z" fill="#543b3e"/>
+<path d="m652 104 10-6 18 11 6 35 26 16-28-4-13-25-6 15-2-33zM867 150l12 10 8 30 29 18-37-8zm315-32 5-19 28-4-24 19-16 47z" fill="#a66543"/>
+<path d="M0 214h550l94-37 76 22 77 23 43-14 36 9 64 31 60 3 116-43 39-4 53-24 72-9v229H0z" fill="#342f34"/>
+<path d="M0 234h565l211 4 94 18 90 19 106-31 53 6 76-35 85-13v198H0z" fill="#243033"/>
+<g class="bridge">
+<use href="#mast" transform="translate(733 24) scale(.93)"/>
+<path d="M604 285v-59h38v-17h26l18 16v60zm118-7v-54h48v-7h68v59z" fill="#142425"/>
+<path fill="#f5bc6f" d="M633 235h6v7h-6zm13 0h6v7h-6zm143-6h15v5h-15zm19 0h15v5h-15z"/>
+<path fill="#152123" d="M0 256h762l50 8 51 6 19 21-1 15 22 21 48 17 23 56H0zm1280-21-131 16-22 26-51 14-12 30-36 17-22 62h274z"/>
+<path d="m804 270 133 9 30 24m16-6 139-32" stroke="#0d191a" stroke-width="13" fill="none"/>
+<path d="m866 265 68 6 20 14 6 2m32 3 45-12 14-2 8-9 66-11M869 264v11m25-8v11m24-9v10m109-1v8m33-20v10m26-15v11" fill="none" stroke="#172124" stroke-width="2"/>
+<path d="m906 275 6 71 12 9 4-76m134-7 1 56 14-13 3-45" fill="#172124"/>
+<path d="m972 301-25 10m17-17 11 11m12-19-16 23m44-22-24 35m-65-40 16 38" stroke="#0d1d1c" stroke-width="3"/>
+</g>
+<g class="clinic">
+<use href="#mast" transform="translate(1132 10) scale(1)"/>
+<path fill="#102123" d="M0 255h1280v145H0zM730 257v-74h32v-30h99v14h80v-62h134v17h63v38h107v97z"/>
+<path fill="#1f403b" d="M933 118h57v133h-57zm150 19h59v112h-59zm-325 30h91v83h-91z"/>
+<path fill="#ffdc8e" d="M956 136h10v11h11v10h-11v11h-10v-11h-11v-10h11zM1010 190h38v61h-38zm91-29h10v29h-10zm17 0h10v29h-10zm-343 38h11v17h-11zm19 0h11v17h-11z"/>
+<path fill="#0f2122" d="M1025 185h6v75h-6zm-21 32h50v6h-50zm-19-38h94v8h-94z"/>
+<path fill="#779282" opacity=".6" d="m1010 251-119 69h236l-79-69z"/>
+</g>
+<path d="M1280 109c-28 4-37-8-74-25-36 67-96 85-148 99l-52 49m274-101c-28 4-37-8-74-25-36 64-96 77-148 89l-52 45" fill="none" stroke="#142427" stroke-width="2"/>
+<use href="#post" transform="translate(1206 65) rotate(4) scale(1.32)"/><use href="#post" transform="translate(1058 176) scale(.56)"/>
+<path fill="#08191b" d="M0 285h794l37 15 99 39 122-4 105-65 123-15v145H0z"/>
+<path fill="#343738" d="M365 291l434-5 55 19-622 95H0z"/>
+<path fill="#c67c4e" d="m702 303 134-9 7 2-102 11zm-165 24 83-12 42 2-82 14zm-303 51 185-33 35 4-177 36z"/>
+<g class="truck"><use href="#van" transform="translate(461 280) scale(.88)"/>
+<use href="#van" transform="translate(654 282) scale(1.18)"/>
+<path fill="#ffcd73" opacity=".26" d="m838 255 135 12-28 10-108-14z"/>
+</g><g class="bridge"><path d="M892 292v-87" stroke="#132022" stroke-width="6"/><path d="m873 217 19-19 19 19-19 19z" fill="#ffbe65" stroke="#402e2a" stroke-width="3"/><path d="M892 209v9m0 5v3" stroke="#442721" stroke-width="4"/></g>
+<path d="m650 400 134-33 78-30 31 4 92 21 144-45 151-21v104z" fill="#071317"/>
+<use href="#yucca" transform="translate(1151 346) scale(1.23)"/><use href="#yucca" transform="translate(1000 390) scale(.69)"/>
+<path d="M0 0h1280v400H0z" fill="url(#shadow)"/><path d="M0 0h1280v400H0z" fill="url(#lines)"/>
+</svg>
+
+<div class="title"><span class="mono">A Dustwave short</span><h1>Last Light</h1><span class="frequency">FM &nbsp;107.9 &nbsp; / &nbsp; RELAY NINE</span></div>
+</section>
+<section id="game" tabindex="-1" aria-live="polite" aria-atomic="true"><noscript>Enable JavaScript to play Last Light in this browser.</noscript></section>
+</main>
+<footer><span>Dustwave 14.1 &nbsp;·&nbsp; Browser edition</span><nav><a id="full" href="https://github.com/Byte-Vesper/Dustwave/releases/tag/v14.1.0-beta.1" rel="noreferrer" target="_blank">Full game ↗</a><a href="https://github.com/Byte-Vesper/Dustwave/issues/new?template=playtest.yml" rel="noreferrer" target="_blank">Feedback ↗</a></nav></footer>
+</div>
+<dialog id="dialog" aria-labelledby="helpTitle"><div id="detail"></div><form method="dialog"><button class="primary" value="close">Back to game</button></form></dialog>
+<script>'use strict'
+const seats=['Seat1','Seat2']
+function check(ok,msg){if(!ok)throw Error(msg)}
+const scenes=[{"title":"The broken span","clues":["Under the rust, one wire is marked BELL. It still runs to the warning light.","Your map shows a washed-out span. The yellow service lane goes around it."],"moves":[[{"label":"Patch the broken wire","skill":"Repair","attr":"I","difficulty":1,"target":11,"double":3},{"label":"Talk the crew across","skill":"Speech","attr":"C","difficulty":2,"target":10,"double":2}],[{"label":"Hold a light over the cable","skill":"Survival","attr":"E","target":10,"double":3},{"label":"Trace the safe route","skill":"Science","attr":"I","target":11,"double":3}]]},{"title":"The midnight delivery","clues":["The dispatcher says the clinic’s old radio still answers on channel six. A hand crank can power it.","A faded dispatch slip lists the clinic’s call sign as Nightjar. Green markers point to its cellar."],"moves":[[{"label":"Call for a medic","skill":"Speech","attr":"C","difficulty":1,"target":10,"double":2},{"label":"Power the cold room","skill":"Repair","attr":"I","difficulty":2,"target":11,"double":3}],[{"label":"Identify the clinic on air","skill":"Science","attr":"I","target":11,"double":3},{"label":"Follow the green markers","skill":"Survival","attr":"E","target":10,"double":3}]]}]
+const score=(face,target,crit)=>face<=crit?2:face<=target?1:0
+function combine(lead,aid,difficulty){
+ const counted=lead.hits>0?aid.hits:0,hits=lead.hits+counted
+ return {...lead,hits,comp:lead.comp+aid.complications,ok:hits>=difficulty,gain:Math.max(0,hits-difficulty),assist:{...aid,counted,leadHits:lead.hits}}
+}
+function makeSession({seats,scenes,check,score,combine,die,randomId}){
+ const partner=who=>seats.find(k=>k!==who)
+ const fresh=(lead,prior)=>({
+  id:randomId(),lead,plans:{},round:(prior?.round||0)+1,result:null,
+  // Carry only the public outcome for one scene. Never retain a chain of turns.
+  before:prior&&!prior.before?{truck:prior.result.ok,listener:!!prior.result.comp,ap:prior.result.gain}:null
+ })
+ let duo=fresh(seats[0])
+ const demos=new Map()
+ function get(who,demo){
+  check(seats.includes(who),'Join a player first.')
+  if(!demo)return duo
+  if(!demos.has(who))demos.set(who,fresh(who))
+  return demos.get(who)
+ }
+ function opening(before){
+  if(!before)return 'A convoy carrying medicine is racing toward a broken bridge in a dust storm. You have a radio, a frayed cable and seconds to warn them.'
+  return (before.truck?'You pull up at the clinic with a truck full of medicine.':'You reach the clinic on foot. One case of medicine made it out with you.')+
+   (before.listener?' The stranger on the radio is repeating your last transmission.':' The clinic doors are bolted from inside.')+
+   ' The ice is melting. Get a medic to the door or bring the cold room back online.'
+ }
+ function ending(before,r,action,aid){
+  let text
+  if(!before){
+   text=r.ok?(action.skill==='Repair'?'The wire catches. Two amber lamps blink to life.':'The driver repeats your directions over the radio.')+
+    ' The last truck turns onto the service lane as the bridge drops into the river.':
+    'The lead truck brakes on the lip of the gap. Everybody gets out, but you can only carry one case of medicine on foot.'
+   if(r.comp)text+=' A second voice answers on your frequency. Someone else was listening.'
+  }else{
+   const supplies=before.truck?'the entire shipment':'the last case'
+   text=r.ok?(action.skill==='Speech'?'A medic in a patched raincoat unbolts the door and takes '+supplies+' inside.':
+    'The compressor rattles to life. You get '+supplies+' on ice just in time.')+
+    (before.truck?' There’s enough for the next settlement, too.':' The night shift can treat the patients until dawn.'):
+    'By the time the night nurse finds you, the ice has melted. She sorts out the usable doses. Tomorrow you’ll ride with her to find more.'
+   if(before.listener)text+=' The voice from the bridge comes through again. “My kid’s in there. Thank you.”'
+   if(r.comp)text+=' A siren wakes the whole valley. Something answers from the hills.'
+  }
+  if(r.assist.counted){
+   const assist={
+    'Hold a light over the cable':'In the beam of the flashlight, the frayed end gleams.',
+    'Trace the safe route':'A pencil line on the map shows the way around the gap.',
+    'Identify the clinic on air':'“Nightjar, come in.” A green lamp flickers at the window.',
+    'Follow the green markers':'A trail of green chevrons leads you to the cellar door.'
+   }
+   text=assist[aid.label]+' '+text
+  }
+  return text
+ }
+ function finish(scene,extra){
+  const first=scene.lead,second=partner(first)
+  const moves=scenes[scene.before?1:0].moves
+  const action=moves[0][scene.plans[first]],aid=moves[1][scene.plans[second]]
+  const dice=Array.from({length:2+extra},()=>die(20))
+  const points=dice.map(face=>score(face,action.target,action.double))
+  const hit=die(20)
+  const r=combine({dice,target:action.target,hits:points.reduce((a,b)=>a+b,0),comp:dice.filter(f=>f===20).length},
+   {...aid,face:hit,hits:score(hit,aid.target,aid.double),complications:Number(hit===20)},action.difficulty)
+  return {...r,points,story:ending(scene.before,r,action,aid),action,aid,spent:extra}
+ }
+ function view(who,demo=false){
+  const scene=get(who,demo),main=scene.lead===who,other=partner(who),role=main?0:1
+  const chapter=scene.before?2:1,content=scenes[chapter-1]
+  return {id:scene.id,demo,round:scene.round,chapter,title:content.title,opening:opening(scene.before),
+   onFoot:scene.before?.truck===false,ap:scene.before?.ap||0,lead:main,clue:content.clues[role],moves:content.moves[role],
+   mine:scene.plans[who]??null,partner:scene.plans[other]!=null,
+   both:seats.every(k=>scene.plans[k]!=null),replay:!!scene.replay?.[who],partnerReplay:!!scene.replay?.[other],result:scene.result}
+ }
+ function run(who,b){
+  const demo=b.demo===true,scene=get(who,demo)
+  if(b.op==='read')return view(who,demo)
+  check(scene.id===b.id,'Practice changed. Open the drill again.')
+  if(b.op==='again'){
+   check(scene.result,'Finish the practice roll first.')
+   if(!demo){
+    scene.replay??={}
+    scene.replay[who]=true
+    if(!scene.replay[partner(who)])return view(who,false)
+   }
+   const next=fresh(demo?who:partner(scene.lead),scene)
+   if(demo)demos.set(who,next)
+   else duo=next
+  }else{
+   check(!scene.result,'This roll is complete.')
+   const other=partner(who)
+   if(b.op==='plan'){
+    check((b.choice===0||b.choice===1)&&scene.plans[who]==null,'Choose one practice action.')
+    scene.plans[who]=b.choice
+    if(demo)scene.plans[other]=b.choice
+   }else if(b.op==='withdraw'){
+    check(scene.plans[who]!=null&&scene.plans[other]==null,'Both moves are locked.')
+    delete scene.plans[who]
+   }else{
+    check(b.op==='roll'&&scene.lead===who&&seats.every(k=>scene.plans[k]!=null),'Only the lead can roll after both moves are ready.')
+    const extra=b.extra??0
+    check(extra===0||extra===1&&scene.before?.ap>0,'That practice die needs 1 earned action point.')
+    scene.result=finish(scene,extra)
+   }
+  }
+  return view(who,demo)
+ }
+ return {run,view}
+}
+// The whole short runs in this tab. Only explicit links can navigate away.
+const get=id=>document.getElementById(id)
+const game=get('game'),main=get('main'),dialog=get('dialog')
+const [one,two]=seats
+let round,lead,helper,mode,screen,player,stamp,locked=false
+function die(sides){
+ const n=new Uint32Array(1),bound=2**32-2**32%sides
+ do{crypto.getRandomValues(n)}while(n[0]>=bound)
+ return n[0]%sides+1
+}
+const glyph=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>'
+const name=key=>key===one?'Player 1':'Player 2'
+const duo=()=>mode==='duo'
+const move=(action,title,more='',mark='',primary=false)=>
+ '<button type="button" class="option'+(primary?' primary':'')+'" data-do="'+action+'">'+(mark?glyph(mark):'')+
+ '<span><b>'+title+'</b>'+(more?'<small>'+more+'</small>':'')+'</span>'+glyph('next')+'</button>'
+const button=(id,title,primary=true,mark='next')=>'<button type="button" class="'+(primary?'primary':'secondary')+'" data-do="'+id+'">'+title+(mark?glyph(mark):'')+'</button>'
+const view=k=>round.view(k,!duo())
+const send=(who,op,values={})=>round.run(who,{op,demo:!duo(),id:stamp,...values})
+const count=n=>n+(n===1?' success':' successes')
+const actionPoints=n=>n+(n===1?' action point':' action points')
+function display(html,phase=0){
+ const p=round&&view(lead)
+ main.classList.toggle('playing',!!p)
+ main.classList.toggle('night',p?.chapter===2)
+ main.classList.toggle('walking',!!p?.onFoot)
+ get('reset').hidden=!p
+ const steps=p?'<div class="steps"><span>Scene 0'+p.chapter+' / 02</span><div class="meter">'+['Plan','Roll','Result'].map((label,i)=>
+  '<span '+(phase===i?'class="now" aria-current="step"':'')+'><i></i>'+label+'</span>').join('')+'</div></div>':''
+ game.innerHTML=steps+html
+ if(p)game.focus({preventScroll:true})
+ window.scrollTo(0,0)
+}
+function home(){
+ round=null;mode=null;screen='start'
+ display('<div class="intro"><div><div class="meta">1–2 players<i></i>3 minutes<i></i>2d20</div>'+
+  '<h2>Can you save the convoy?</h2><p class="copy">A truck carrying medicine is headed for a broken bridge. Use your radio to warn the crew and get the cargo to the clinic before the ice melts.</p></div>'+
+  '<div class="stack">'+move('solo','Play solo','A radio operator will help you.','single',true)+move('duo','Pass &amp; play','Two players share this device.','crew')+'</div></div>')
+}
+function start(kind){
+ mode=kind
+ let index=0
+ round=makeSession({seats,scenes,combine,score,die,check,randomId:()=>String(++index)})
+ begin()
+}
+function begin(){
+ lead=view(one).lead?one:two
+ helper=lead===one?two:one
+ stamp=view(lead).id
+ if(duo())handoff(lead)
+ else plan(lead)
+}
+function handoff(who){
+ player=who;screen='cover'
+ const isLead=who===lead
+ display('<div class="center">'+glyph('crew')+'<p class="kicker">'+(isLead?(view(lead).chapter===1?'First up':'Roles swapped'):'Lead move hidden')+'</p>'+
+  '<h2>Hand to '+name(who)+'</h2><p class="copy">'+(isLead?'You lead this scene.':'You assist this time.')+' Let the other player look away before you reveal your clue.</p>'+
+  button('reveal','I’m '+name(who)+' · Show clue')+'</div>')
+}
+function plan(who){
+ player=who;screen='plan'
+ const p=view(who)
+ display('<div class="split"><section><div class="who">'+(duo()?name(who)+' · ':'Solo · ')+(p.lead?'You lead':'You assist')+'</div>'+
+  '<h2>'+p.title+'</h2><p class="copy">'+p.opening+'</p>'+
+  '<div class="clue"><div class="kicker">'+glyph('eye')+(duo()?'Your private clue':'Your clue')+'</div><p>'+p.clue+'</p></div></section>'+
+  '<section class="stack"><h3>'+(p.lead?'Choose your approach':'Choose how to help')+'</h3>'+
+  p.moves.map((m,i)=>move('plan'+i,m.label,m.skill+' · Roll '+m.target+' or less<br>'+(p.lead?'Need '+count(m.difficulty):'One assist die'))).join('')+
+  '<p class="note">'+(duo()?'Talk it over. Your move stays hidden until both of you are ready.':'Lower rolls are better. Your partner adds one die.')+'</p></section></div>')
+}
+function choose(i){
+ send(player,'plan',{choice:i})
+ if(duo()&&player===lead)return handoff(helper)
+ ready()
+}
+function ready(){
+ screen='ready'
+ const p=view(lead),a=p.moves[p.mine]
+ // One-device play shows both plans only after both people have selected.
+ const help=duo()?view(helper).moves[view(helper).mine]:null
+ display('<div class="split"><section><div class="who">'+(duo()?'Both players · Look together':'Your plan is ready')+'</div>'+
+  '<h2>'+a.label+'</h2><p class="copy">'+(help?name(helper)+' will help. '+help.label+'.':'Your radio operator will roll one assist die.')+'</p>'+
+  '<span class="stat">'+a.skill+' · Need '+count(a.difficulty)+'</span>'+
+  '<p class="hint">Each lead die at '+a.target+' or below scores one success. A '+a.double+' or below scores two. Your assist counts if the lead scores at least once.</p></section>'+
+  '<section class="stack">'+(p.ap?'<p class="eyebrow">'+actionPoints(p.ap)+' earned at the bridge</p><p>Spend one for an extra die or keep the free roll. Practice points expire after this scene.</p>':'<p class="eyebrow">'+(duo()?name(lead)+' rolls for both of you':'Roll for the team')+'</p>')+
+  button('roll','Roll 2d20 + assist'+(p.ap?' · Free':''),true,'die')+
+  (p.ap?button('extra','Roll 3d20 + assist · 1 AP',false,'die'):'')+'</section></div>',1)
+}
+function scoreCard(label,face,hits){
+ return '<div class="die'+(hits?'':' quiet')+'"><small>'+label+'</small><b>'+face+'</b><em>'+(hits==null?'Unused':hits?'+'+hits:'Miss')+'</em></div>'
+}
+function results(){
+ screen='result'
+ const p=view(lead),r=p.result,h=r.assist,done=p.chapter===2
+ const earned=!done&&r.gain?'You earned '+actionPoints(r.gain)+'. You can spend one in the next scene.':''
+ const dice=r.dice.map((n,i)=>scoreCard(i===2?'Bonus':'Lead '+(i+1),n,r.points[i])).join('')+scoreCard('Assist',h.face,h.leadHits?h.counted:null)
+ const line=!h.leadHits?'The lead scored zero, so the assist couldn’t count.':
+  !h.counted?'The assist missed its target of '+h.target+'.':
+  h.leadHits<r.action.difficulty&&r.ok?'Your partner’s assist turned a miss into a success.':'Your partner added '+count(h.counted)+'.'
+ const summary=done?(r.ok?'Delivery made':'A long night ahead'):(r.ok?'Across the bridge':'On foot from here')
+ display('<div class="split"><section><div class="who">'+(done?'Last Light complete':'The broken span')+'</div><h2>'+summary+'</h2><p class="copy">'+r.story+'</p>'+
+ (earned?'<p class="stat">'+earned+'</p>':'')+'</section>'+
+ '<section class="stack"><h3>'+(r.ok?'Passed':'Missed')+' · '+count(r.hits)+'</h3><div class="dice">'+dice+'</div>'+
+ '<p>'+line+'</p><details><summary>How did the dice add up?</summary>'+
+ '<p>Lead · '+r.action.skill+'. '+r.target+' or less scores one. '+r.action.double+' or less scores two.</p>'+
+ '<p>Assist · '+r.aid.skill+'. '+h.target+' or less scores one. '+r.aid.double+' or less scores two. The lead must score first.</p>'+
+ '<p>'+count(h.leadHits)+' from the lead + '+h.counted+' from the assist = '+r.hits+'. You needed '+r.action.difficulty+'.</p>'+
+ (r.spent?'<p>You spent one action point on the third die.</p>':'')+
+ (r.comp?'<p>A 20 brought a complication into the story, even if the team passed.</p>':'')+'</details>'+
+ (done?'<a class="primaryLink" target="_blank" rel="noreferrer" href="'+get('full').href+'">Play the full game '+glyph('next')+'</a>'+
+ '<p class="note">Dead Air adds separate phones and saved campaigns. Host it on a computer with Docker.</p><div class="replay">'+button('again','Play again',false,'restart')+button('home','Change mode',false,'')+'</div>':
+ button('advance',duo()?'Swap roles · To the clinic':'Continue to the clinic'))+'</section></div>',2)
+}
+function info(reset){
+ get('detail').innerHTML=reset?'<h2 id="helpTitle">Restart Last Light?</h2><p>This clears the current practice run on this device.</p>'+button('confirm','Start over',false,'restart'):
+ '<h2 id="helpTitle">How to play</h2><p><strong>Two scenes, one team.</strong> Play solo with a simulated helper or pass the device to a friend. Read your own clue, then decide what to tell your partner.</p>'+
+ '<p><strong>Roll low.</strong> The lead rolls two twenty-sided dice. Each result at or below the target is a success. Very low rolls count twice.</p>'+
+ '<p><strong>Help your partner.</strong> The assist die counts only if the lead scores. A 20 adds trouble, even on a successful roll.</p>'+
+ '<p><strong>Spend a point.</strong> Extra successes in the first scene give you action points. One buys a third lead die in the final scene.</p>'+
+ '<p>This short runs in this tab. Refreshing starts over. For a saved game on two phones, use the full download.</p>'
+ dialog.showModal()
+}
+document.addEventListener('click',event=>{
+ const b=event.target.closest('[data-do]')
+ if(!b||locked||!b.isConnected)return
+ const id=b.dataset.do
+ if(id==='help'||id==='reset')return info(id==='reset')
+ if(id==='confirm'){dialog.close();home();return}
+ if(dialog.open)return
+ locked=true
+ try{
+  if(screen==='start'&&(id==='solo'||id==='duo'))start(id)
+  else if(screen==='cover'&&id==='reveal')plan(player)
+  else if(screen==='plan'&&/^plan[01]$/.test(id))choose(Number(id.at(-1)))
+  else if(screen==='ready'&&(id==='roll'||id==='extra')){send(lead,'roll',{extra:Number(id==='extra')});results()}
+  else if(screen==='result'&&id==='advance'){send(lead,'again');if(duo())send(helper,'again');begin()}
+  else if(screen==='result'&&id==='again')start(mode)
+  else if(screen==='result'&&id==='home')home()
+ }finally{locked=false}
+})
+// Leave a privacy screen, not a private clue, when the browser goes into the background.
+function hideCard(){
+ if(duo()&&screen==='plan'){if(dialog.open)dialog.close();handoff(player)}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hideCard()})
+window.addEventListener('pagehide',hideCard)
+home()
+</script>
+</body></html>

@@ -1,9 +1,9 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Dustwave 14.0 - Friends and family
+title Dustwave 14.1 - Two-player beta
 echo.
-echo   DUSTWAVE   /   PRIVATE TWO-PLAYER BETA
+echo   DUSTWAVE   /   TWO-PLAYER BETA
 echo.
 docker compose version >nul 2>&1
 if errorlevel 1 goto docker

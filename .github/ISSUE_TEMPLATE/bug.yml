@@ -9,7 +9,7 @@ body:
     id: version
     attributes:
       label: Dustwave version
-      placeholder: "14.0 beta or unknown"
+      placeholder: "14.1 browser demo, full game or unknown"
     validations:
       required: true
   - type: dropdown
@@ -17,6 +17,7 @@ body:
     attributes:
       label: Where did it happen?
       options:
+        - Browser game or offline HTML
         - Download or installation
         - First table setup
         - Joining from a phone

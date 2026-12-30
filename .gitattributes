@@ -1,5 +1,6 @@
 # Preserve release bytes on every platform, including Windows launchers.
 kit/** -text
+docs/index.html -text
 *.png binary
 *.md text eol=lf
 kit/README.md -text
