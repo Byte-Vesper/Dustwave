@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#09130c"><meta name="apple-mobile-web-app-title" content="Dustwave"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/touch.png"><link rel="icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><title>Dustwave · Friends and family</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/console.css"><link rel="stylesheet" href="/phosphor.css"><script type="module" src="/app.js"></script></head>
+<body data-access="starting">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="radio" viewBox="0 0 32 32"><path d="M5 3a16 16 0 0 0 0 21M27 3a16 16 0 0 1 0 21M9 7a10 10 0 0 0 0 13M23 7a10 10 0 0 1 0 13M11 30l5-15 5 15M13 25h6"/><circle cx="16" cy="13" r="3"/></symbol>
+<symbol id="dice" viewBox="0 0 24 24"><path d="M12 1l10 6v11l-10 5-10-5V7zM12 1l6 15H6zM2 7l7 1m6 0 7-1M6 16l-4 2m16-2 4 2M6 16l6 7 6-7"/></symbol>
+<symbol id="person" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2q0-6 7-6t7 6v2M19 7v8m-4-4h8"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M2 3l20 9-20 9 4-9zM6 12h16"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M4 19V5q0-2 3-2h13v14H7q-3 0-3 2t3 2h13M9 8h6m-6 4h4"/></symbol>
+<symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 21 3 12C-3 5 6-2 12 5c6-7 15 0 9 7Z"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="m14 2-11 12h8l-1 8 11-13h-8z"/></symbol>
+<symbol id="team" viewBox="0 0 24 24"><circle cx="8" cy="7" r="4"/><path d="M1 21v-2q0-6 7-6t7 6v2M15 3a4 4 0 0 1 0 8m2 3q6 0 6 6v1"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+<symbol id="pulse" viewBox="0 0 24 24"><path d="M1 13h5l3-9 5 16 3-10 2 3h4"/></symbol>
+<symbol id="pack" viewBox="0 0 24 24"><path d="M8 5V3h8v2M5 21h14V8l-3-3H8L5 8zm0-9h14m-11 4h8M5 11H2v8h3m14-8h3v8h-3"/></symbol>
+<symbol id="map" viewBox="0 0 24 24"><path d="m2 5 7-2 6 3 7-2v15l-7 2-6-3-7 2zM9 3v15m6-12v15"/></symbol>
+</defs></svg>
+<header><div class="wrap bar"><div class="brand"><svg><use href="#radio"/></svg>DUSTWAVE<span id="version">v14.0</span></div><span class="system">FAMILY BETA</span><div class="push"></div><button id="seat" type="button" data-pair="home" hidden></button><button id="connect" data-do="connect">Qwen</button><button id="invite" data-do="invite" hidden><svg><use href="#person"/></svg><span id="phoneLabel">Phones</span></button></div></header>
+<main class="wrap">
+<nav id="deck" aria-label="Table sections">
+<button data-page="game" aria-current="page"><svg><use href="#radio"/></svg>Game</button>
+<button data-page="stats"><svg><use href="#pulse"/></svg>Stats</button>
+<button data-page="items"><svg><use href="#pack"/></svg>Items</button>
+<button data-page="data"><svg><use href="#book"/></svg>Data</button>
+<button data-page="map"><svg><use href="#map"/></svg>Map</button>
+</nav>
+<section id="device" hidden aria-label="Wrist terminal"></section>
+<section class="hero"><div class="eyebrow"><i></i> RELAY NINE &nbsp; / &nbsp; 107.9 FM</div><h1 id="campaignTitle">Dead Air</h1><button type="button" id="pinnedQuest" data-do="pinnedQuest" hidden></button><div id="subtitle">A wasteland adventure for two</div><span id="mobileMode" class="mobile"></span><button type="button" data-do="scene" id="goScene" hidden aria-label="Read latest scene"><svg><use href="#book"/></svg> Scene</button></section>
+<div id="welcome">
+<p id="loading" role="status">Connecting to the table…</p>
+<section id="join" class="panel">
+<svg aria-hidden="true"><use href="#radio"/></svg>
+<h2>Join the table</h2>
+<p id="joinReason" role="status"></p>
+<div id="seatChoices">
+<button type="button" data-seat="Seat1"><b aria-hidden="true">1</b>Join as player 1 <svg><use href="#next"/></svg></button>
+<button type="button" data-seat="Seat2"><b aria-hidden="true">2</b>Join as player 2 <svg><use href="#next"/></svg></button>
+</div>
+<div id="pendingPhone" hidden>
+<small>DEVICE NAME</small><strong id="deviceName"></strong>
+<p>On the host PC, open <b>Phones</b> and approve the matching device. This page will open your game automatically.</p>
+<button type="button" id="cancelPair">Cancel request</button>
+</div>
+<span id="joinError" role="alert"></span>
+<small>Bookmark this page in Safari. This browser stays signed in for up to a year.</small>
+</section>
+</div>
+<nav class="mobile" id="quick" aria-label="Player shortcuts">
+<button data-do="mine" id="mine" aria-label="My sheet"><svg><use href="#heart"/></svg><span id="health">HP</span><span id="myName">Sheet</span><span id="radCount" hidden></span></button>
+<button type="button" class="battleLink" data-do="battle" aria-label="Combat"><svg><use href="#target"/></svg><span>Combat</span></button>
+<button data-do="party" id="partyToggle" aria-controls="partyView" aria-expanded="false"><span id="apCount">AP</span><span id="partyLabel">Party</span><svg><use href="#next"/></svg></button>
+</nav>
+<div class="layout">
+<section class="panel story"><div class="row heading"><h2>Session log</h2><div class="push"></div><span id="mode"></span><button type="button" class="battleLink" data-do="battle" aria-label="Combat"><svg><use href="#target"/></svg><span>Combat</span></button></div>
+<button id="stormBand" data-do="exposure" type="button" aria-live="polite" hidden></button>
+<div id="feed"><div id="log" tabindex="0" aria-label="Session log"><div id="entries"></div><div id="actions"></div></div>
+<button data-do="latest" id="latest" hidden><svg><use href="#down"/></svg><span id="latestLabel">Latest</span></button></div>
+<form id="composer"><div id="signal" role="status" hidden><span id="signalText"></span><button type="button" data-do="rejoin">Reconnect</button></div><button type="button" id="pathBand" data-do="paths" hidden></button><div id="roundBar" hidden></div><div id="gmTiming" hidden><span></span><time></time></div>
+<div class="input"><textarea id="message" maxlength="2000" rows="2" aria-label="Your action" placeholder="Describe your action or talk to the party…"></textarea><button type="button" id="mic" aria-label="Voice input" title="Voice input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0014 0v-1M12 18v4m-3 0h6"/></svg></button><button class="primary" id="post" title="Send to table" aria-label="Send to table"><svg><use href="#send"/></svg></button></div>
+<div class="row controls"><button type="button" data-do="roll" id="roll"></button><button type="button" data-do="journal" id="journal">Journal</button><div class="push"></div><button type="button" id="waitingGM" data-do="talkGM" hidden>Ask GM</button><button type="button" id="ask" data-do="gm"><svg><use href="#radio"/></svg>Ask Qwen</button></div></form>
+</section>
+<aside id="partyView" aria-label="Party and action points">
+<div class="row books"><button data-do="rules"><svg><use href="#book"/></svg>Rulebooks</button><button data-do="manual" id="manual">GM response</button></div>
+<section class="panel party"><div class="row heading"><h2>Party</h2><span class="push"></span><span id="count"></span></div><button type="button" id="pathLaunch" data-do="paths" hidden>Separate Paths</button><div id="players"></div></section>
+<section class="panel resources"><div class="row"><h2>Action points</h2><button type="button" id="editPools" data-do="editPools" aria-controls="poolChanges" aria-expanded="false">Adjust</button></div><div id="pools"></div><div id="poolChanges" hidden></div></section>
+<div class="row foot"><button data-do="help"><svg><use href="#book"/></svg>How to play</button><button id="forget" data-do="forget" hidden>Sign out</button><button id="reset" data-do="reset" hidden>New game</button></div>
+</aside></div></main>
+<section id="tv" hidden><div id="tvContent"></div><div class="tvTools"><button type="button" id="tvSound">Sound</button><button type="button" id="tvExit">Exit TV</button></div></section>
+<dialog id="dialog" aria-labelledby="title"><form id="modal"><div class="row heading"><h2 id="title"></h2><div class="push"></div><button type="button" data-do="x" aria-label="Close">×</button></div><div id="body"></div><div id="err" role="alert"></div><div id="bottom"></div></form></dialog>
+<div id="toast" role="status"></div>
+</body></html>

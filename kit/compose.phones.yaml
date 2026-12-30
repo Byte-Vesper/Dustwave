@@ -1,0 +1,6 @@
+services:
+  dustwave:
+    environment:
+      TABLE_PHONE_IP: "${DUSTWAVE_PHONE_IP:?Set DUSTWAVE_PHONE_IP to the host LAN IPv4 address}"
+    ports:
+      - "${DUSTWAVE_PHONE_IP:?Set your LAN IPv4 address}:14789:14789"

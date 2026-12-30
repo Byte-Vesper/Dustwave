@@ -1,0 +1,7 @@
+# Preserve release bytes on every platform, including Windows launchers.
+kit/** -text
+*.png binary
+*.md text eol=lf
+kit/README.md -text
+.github/** text eol=lf
+tools/** text eol=lf

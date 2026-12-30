@@ -1,0 +1,48 @@
+name: Report a bug
+description: Tell us what went wrong during setup or play.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "Treat this report as public. Use invented examples. Leave out names, addresses, keys, book content, screenshots, logs, private notes and files."
+  - type: input
+    id: version
+    attributes:
+      label: Dustwave version
+      placeholder: "14.0 beta or unknown"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it happen?
+      options:
+        - Download or installation
+        - First table setup
+        - Joining from a phone
+        - Practice
+        - Guided story
+        - Local AI
+        - Saving or returning
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Computer or phone and browser
+      placeholder: "Windows host, iPhone using Safari"
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you try?
+      description: List the buttons you tapped and where things stopped.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+      description: Describe it in your own words. Keep private information out of the report.
+    validations:
+      required: true

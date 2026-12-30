@@ -1,0 +1,28 @@
+# Local configuration, libraries and personal game state
+.env
+.env.*
+node_modules/
+friends-data/
+saves/
+private/
+backups/
+books.local.*
+*.pdf
+*.epub
+*.log
+*.key
+*.pem
+*.pfx
+*.zip
+*.tgz
+*.sqlite*
+*.dustwave.json
+Dustwave-feedback-*.json
+Dustwave-*-summary.json
+.DS_Store
+Thumbs.db
+__pycache__/
+# Keep local table exports out of the repository.
+*.json
+!kit/package.json
+!kit/package-lock.json

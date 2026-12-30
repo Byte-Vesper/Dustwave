@@ -1,0 +1,1 @@
+Use the host’s player references when relevant. Distinguish house rulings from printed rules. If no rule is available, say so and do not invent a source.

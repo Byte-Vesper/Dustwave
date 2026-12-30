@@ -1,0 +1,21 @@
+name: dustwave-friends-140
+services:
+  dustwave:
+    build: .
+    ports:
+      - "127.0.0.1:14788:14788"
+    volumes:
+      - friends:/beta
+    environment:
+      QWEN_URL: http://host.docker.internal:11434/v1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 192
+volumes:
+  friends:

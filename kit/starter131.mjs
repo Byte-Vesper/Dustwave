@@ -1,0 +1,1 @@
+export const starter={},starterPair=()=>{throw Error('Tutorial unavailable.')},starterTest=()=>{},starterOptions=()=>[],starterBlock=()=>{},starterTeam=()=>{},joinSameTest=()=>{},freeStarterMove=()=>false,graduateStarter=()=>{},rememberStarter=()=>{},lessonView=()=>{},starterBrief=()=>({}),starterReward=()=>{},mutualTruce=()=>false

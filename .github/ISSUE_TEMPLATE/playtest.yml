@@ -1,0 +1,50 @@
+name: Share playtest feedback
+description: Tell us how your first session went, even if you got stuck during setup.
+title: "[Playtest] "
+body:
+  - type: markdown
+    attributes:
+      value: "Treat this report as public. Please summarize your experience without names, addresses, keys, private scenes or book content. Keep all files, including feedback JSON, off this issue."
+  - type: dropdown
+    id: experience
+    attributes:
+      label: How familiar are you with tabletop games?
+      options:
+        - First time
+        - A few games
+        - Regular player
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: How far did you get?
+      options:
+        - Download and setup
+        - Created a table
+        - Connected phones
+        - Practiced solo
+        - Practiced together
+        - Played Dead Air
+        - Tried a local AI
+    validations:
+      required: true
+  - type: textarea
+    id: experience_notes
+    attributes:
+      label: What was the first confusing step, or what worked especially well?
+      description: Was it clear who should roll and what the other player could do?
+    validations:
+      required: true
+  - type: dropdown
+    id: replay
+    attributes:
+      label: Would you play again?
+      options:
+        - "Yes"
+        - "Maybe"
+        - "No"
+  - type: textarea
+    id: wish
+    attributes:
+      label: What one change would make the next game more enjoyable?
