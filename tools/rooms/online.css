@@ -1,0 +1,13 @@
+.stack,.split>section,.llgrid>div,.llstack>*{min-width:0}
+.manual{display:grid;gap:6px;min-width:0;color:var(--muted);font-size:.92rem}
+.manual input{color:var(--paper);background:var(--ink);width:100%;border:1px solid var(--edge);border-radius:6px;padding:12px;font:1rem var(--mono);min-width:0}
+#updates:has(:not([hidden])){padding:14px 5%;background:#243933;color:var(--gold);display:flex;align-items:center;justify-content:space-between;gap:8px}
+#retry{border:1px solid var(--gold)}
+#detail button{margin:16px 0}
+.stack .hint{margin:0}
+.stack .option{margin:0}
+.controls button,.steps span,.lltag,.llhint,.meta,.who,.kicker,.eyebrow{font-size:.875rem}
+button.option>span{min-width:0}
+#game[inert]{cursor:progress}
+.manual input:focus-visible{outline:2px solid var(--gold)}
+@media(max-width:450px){.steps{flex-wrap:wrap;gap:6px}.copy{font-size:1rem}.meta{gap:7px;font-size:.82rem}}

@@ -19,6 +19,7 @@ const js=[
  lastMile.toString(),
  radioCards.toString(),
  makeSession.toString(),
+ part('cards.js'),
  part('play.js')
 ].join('\n')
 const fields={css:part('style.css')+'\n'+readFileSync('kit/ui5/lastlight145.css','utf8').replaceAll('\r',''),scene:part('road.svg'),hash:createHash('sha256').update(js).digest('base64'),script:js}

@@ -1,6 +1,12 @@
-# Testing Dustwave 14.5
+# Testing Dustwave 15.0
 
 Try the [eight-minute browser story](https://byte-vesper.github.io/Dustwave/) first. Verify that the handoff covers the previous clue, that Player 2 leads the second scene and that refreshing starts over. The same game runs offline from **PLAY NOW.html**. Use the Docker kit to try independent screens and a saved campaign.
+
+## Test private rooms
+
+Follow [the Wi-Fi host instructions](../kit/README.md#private-two-phone-practice). Open an invitation without joining. Replace it on the first phone and check that the old link fails. Use the new one. Reload after locking a plan. Both screens should see exactly the same dice. Try opposing votes, then agree and defend the mast. Play again together, then close the room. The original link should no longer work.
+
+For a saved table, try **Phones → Create Player 2 link**. The second player should have a single seat choice, then see a device name. Confirm it on the host. Reopening the link in a third browser must not bypass approval.
 
 ## Play with a partner
 
@@ -11,7 +17,7 @@ Try the [eight-minute browser story](https://byte-vesper.github.io/Dustwave/) fi
 
 </details>
 
-Use the [ready-to-run beta](https://github.com/Byte-Vesper/Dustwave/releases/download/v14.5.0-beta.1/Dustwave-Beta-14.5.zip) or open the [kit](../kit/) folder after cloning this repository. Start with [the host guide](../kit/README.md). Use a spare table and fictional names when writing reports.
+Use the [ready-to-run beta](https://github.com/Byte-Vesper/Dustwave/releases/download/v15.0.0-beta.1/Dustwave-Beta-15.0.zip) or open the [kit](../kit/) folder after cloning this repository. Start with [the host guide](../kit/README.md). Use a spare table and fictional names when writing reports.
 
 | Try this | What to look for |
 | --- | --- |
@@ -39,19 +45,21 @@ Use Node.js 24 or newer from the root of a clean checkout.
 
 ```sh
 node tools/build-demo.mjs --check
+node tools/build-rooms.mjs --check
+node tools/check-rooms.mjs
 node tools/check.mjs
 ```
 
 This verifies the kit manifest, checks practice privacy, stale rolls and role changes, runs both leads through four synthetic pairs and tests the guided campaign. It needs no model, host, game data or package installation.
 
-The checks compare 192,000 dice pools across six opening moves and four background pairings with the campaign rules. They also cover 1,712 completed paths, the blocked deliveries, four support options, combat, 20 guided pairings across both leads and Nell’s saved reactions. To exercise the interface, install Playwright with Chromium and WebKit outside the kit and run `node tools/check-demo.mjs`. The browser checks use isolated contexts and fixed dice.
+The checks compare 192,000 dice pools across six opening moves and four background pairings with the campaign rules. They also cover 1,712 completed paths, the blocked deliveries, four support options, combat, 20 guided pairings across both leads and Nell’s saved reactions. To exercise the interface, install Playwright with Chromium and WebKit outside the kit and run `node tools/check-demo.mjs` and `node tools/check-online.mjs`. The second test opens an isolated, temporary loopback room. The browser checks use isolated contexts and fixed dice.
 
-After changing the preview scripts, art or shared practice rules, run `node tools/build-demo.mjs` to refresh the standalone page and offline file together. Rebuild the manifest only from reviewed kit paths.
+After changing the preview scripts, art or shared practice rules, run `node tools/build-demo.mjs` to refresh the standalone page and offline file together. Run `node tools/build-rooms.mjs --kit` to rebuild the Wi-Fi host. The host and the Worker build share the same engine, room service and UI. For the Worker, pass an output filename instead of `--kit` and bind a D1 database as `DB` with the schema in `tools/rooms/0000_rooms.sql`. Rebuild the manifest only from reviewed kit paths.
 
 For just the pair checks inside an already running **test** host, run `docker compose exec dustwave node check-pairs.mjs` from the kit directory. Avoid running a second installation against a volume that contains real games.
 
 ## Rebuild the download
 
-From the repository root with Python 3.10 or later, run `python tools/package.py`. The script requires a clean kit directory. It checks every file against the manifest, rejects unexpected files and validates the generated ZIP. Compare its SHA-256 to the checksum on the [beta release](https://github.com/Byte-Vesper/Dustwave/releases/tag/v14.5.0-beta.1). Compression library versions may affect the ZIP digest. Individual file hashes are in [SHA256SUMS](../kit/SHA256SUMS).
+From the repository root with Python 3.10 or later, run `python tools/package.py`. The script requires a clean kit directory. It checks every file against the manifest, rejects unexpected files and validates the generated ZIP. Compare its SHA-256 to the checksum on the [beta release](https://github.com/Byte-Vesper/Dustwave/releases/tag/v15.0.0-beta.1). Compression library versions may affect the ZIP digest. Individual file hashes are in [SHA256SUMS](../kit/SHA256SUMS).
 
 The source archives that GitHub generates contain the repository, documentation and tests. The release ZIP contains just the installer and the runtime. Everything needed by Docker is in the kit directory.

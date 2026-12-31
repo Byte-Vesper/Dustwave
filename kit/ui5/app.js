@@ -31,8 +31,9 @@ const select=(name,label,items,val)=>'<label>'+label+'<select name="'+name+'">'+
 const hostPage=['127.0.0.1','localhost'].includes(location.hostname)
 let showPhones=location.hash==='#phones'&&hostPage
 if(showPhones)history.replaceState({},'','/')
-// Remove obsolete v3 invitation fragments and storage from upgraded browsers.
-if(!hostPage&&location.hash)history.replaceState({},'','/')
+// Invitation links only request a seat. The host still approves a matching device label.
+let invitation=hostPage?null:/^#guest=([-_A-Za-z0-9]{43})$/.exec(location.hash)?.[1]
+if(!hostPage&&location.hash)history.replaceState({},'',location.pathname+location.search)
 try{sessionStorage.removeItem('seat');localStorage.removeItem('dustwave.seat')}catch{}
 const cast=castView()
 let numbered=!!roomId
@@ -58,7 +59,9 @@ function joinScreen(reason,pending=null){
  accessId++;g=null;state={}
  lastJournal=undefined;document.body.removeAttribute('data-new-clue')
  waiting=pending
- $('joinReason').textContent=reason
+ if(waiting)invitation=null
+ $('joinReason').textContent=invitation?'You’re invited as Player 2. Join, then tell the host your device name.':reason
+ $('seatChoices').children[0].hidden=!!invitation
  $('seatChoices').hidden=!!waiting
  $('pendingPhone').hidden=!waiting
  $('deviceName').textContent=waiting?.label||''
@@ -75,9 +78,12 @@ async function pair(seat){
  if(sending)return
  sending=true;accessId++;clearTimeout(pollTimer)
  try{
-  const result=await phoneCall('pair',{seat})
+  const result=await phoneCall('pair',{seat,invitation:invitation||undefined})
   joinScreen('Waiting for approval as '+joining(result.waiting)+'.',result.waiting)
- }catch(e){$('joinError').textContent=e.message}
+ }catch(e){
+  if(invitation){invitation=null;joinScreen('Ask for a new link or choose your player manually.')}
+  $('joinError').textContent=e.message
+ }
  finally{sending=false;pollTimer=setTimeout(poll,1200)}
 }
 async function signOut(){
@@ -191,6 +197,7 @@ async function request(type,data={}){
   if(reply.numbered)numberSeats()
   if(waiting&&waiting.id===reply.waiting?.id){$('joinError').textContent='';return}
   const reason=reply.waiting?'Waiting for approval as '+joining(reply.waiting)+'.':waiting?'Request expired or declined. Choose a player to try again.':g?'This device was signed out. Choose your player to reconnect.':'Choose your player. The host will ask for approval once.'
+  if(!invitation&&!waiting&&document.body.dataset.access==='join'&&!reply.waiting&&$('joinError').textContent)return
   joinScreen(reason,reply.waiting)
   return
  }
@@ -976,7 +983,7 @@ function phoneStatus(){
  if($('phoneCards').lastHTML!==cards){$('phoneCards').innerHTML=cards;$('phoneCards').lastHTML=cards}
 }
 function phonePanel(){
- modal('Phone access','<p data-literal>'+esc(state.room.title)+' · '+esc(state.room.profiles.map((p,i)=>(i+1)+' · '+p.name).join(' / '))+'</p><p>Open this address on each phone and choose your player. Bookmark the page.</p>'+(state.remote?'<p>Private HTTPS · '+esc(state.remote)+'</p>':'')+'<div class="row"><input id="phoneAddress" aria-label="Table address" readonly value="'+esc(state.access.address||state.remote)+'">'+btn('copyAddress','Copy')+'</div><p>Approve only the matching device name on each phone. It will reconnect automatically after a restart.</p><div id="requests"></div><div id="phoneCards"></div><p class="info">Remove a device to sign it out. Stop sharing signs out phones on every table.</p>','',null,btn('stopSharing','Stop sharing'))
+ modal('Phone access','<p data-literal>'+esc(state.room.title)+' · '+esc(state.room.profiles.map((p,i)=>(i+1)+' · '+p.name).join(' / '))+'</p><p>Invite Player 2 on your network. A new link replaces the previous one. It works once for 15 minutes.</p>'+btn('guestLink','Create Player 2 link','primary')+'<div id="guestInvite" hidden><div class="row"><input id="guestAddress" aria-label="Player 2 invitation" readonly>'+btn('copyGuest','Copy link')+'</div></div><p>Or open the table address on either phone and choose a player.</p>'+(state.remote?'<p>Private HTTPS · '+esc(state.remote)+'</p>':'')+'<div class="row"><input id="phoneAddress" aria-label="Table address" readonly value="'+esc(state.access.address||state.remote)+'">'+btn('copyAddress','Copy')+'</div><p>Approve only the matching device name on each phone. It will reconnect automatically after a restart.</p><div id="requests"></div><div id="phoneCards"></div><p class="info">Remove a device to sign it out. Stop sharing signs out phones on every table.</p>','',null,btn('stopSharing','Stop sharing'))
  phoneStatus()
 }
 // A queued close event can run after the next sheet has already opened.
@@ -1118,9 +1125,23 @@ document.addEventListener('click',async ev=>{
  if(action==='connect')connection()
  if(action==='invite'&&admin()&&!state.phoneOption)return beta.phones()
  if(action==='invite'&&(state.access||await send('invite')))return phonePanel()
- if(action==='copyAddress'){
-  const field=$('phoneAddress')
-  try{await navigator.clipboard.writeText(field.value);ev.target.textContent='Copied';setTimeout(()=>ev.target.textContent='Copy',1600)}
+ if(action==='guestLink'){
+  const field=$('guestAddress')
+  try{
+   ev.target.disabled=true
+   const {link}=await phoneCall('playerInvite')
+   if(!field.isConnected)return
+   field.value=link
+   $('guestInvite').hidden=false
+   ev.target.textContent='Replace Player 2 link'
+   field.select()
+  }catch(e){problem(e.message)}
+  finally{ev.target.disabled=false}
+  return
+ }
+ if(action==='copyAddress'||action==='copyGuest'){
+  const field=$(action==='copyGuest'?'guestAddress':'phoneAddress')
+  try{await navigator.clipboard.writeText(field.value);ev.target.textContent='Copied';setTimeout(()=>ev.target.textContent=action==='copyGuest'?'Copy link':'Copy',1600)}
   catch{field.select();problem('Press Ctrl+C to copy the selected address.')}
  }
  if(action==='stopSharing')return modal('Stop sharing?','<p>All approved phones on every table will be signed out. They will need fresh approval to rejoin.</p>','Sign out all phones',()=>send('close'))

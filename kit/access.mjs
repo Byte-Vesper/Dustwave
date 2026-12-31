@@ -12,7 +12,7 @@ const badge=()=>pick(colors)+' '+pick(badges)+' '+randomInt(10,100)
 export function accessStore(dir,port,now=Date.now){
  const file=join(dir,'phone-access.json'),cookie='dustwave_'+port
  let data=existsSync(file)?JSON.parse(readFileSync(file,'utf8')):{address:'',devices:[]}
- const pending=new Map(),lastSeen=new Map()
+ const pending=new Map(),lastSeen=new Map(),invitations=new Map()
  function save(address,devices){
   const next={address,devices:devices.filter(d=>d.expires>now())}
   writeFileSync(file+'.tmp',JSON.stringify(next,null,2),{mode:0o600})
@@ -20,6 +20,7 @@ export function accessStore(dir,port,now=Date.now){
   data=next
  }
  function prune(){
+  for(const [id,p] of invitations)if(p.expires<=now())invitations.delete(id)
   for(const [hash,p] of pending)if(p.expires<=now())pending.delete(hash)
  }
  function identity(req){
@@ -38,13 +39,24 @@ export function accessStore(dir,port,now=Date.now){
  return {
   get address(){return data.address},
   enable(address){save(address,data.devices)},
-  close(){save('',[]);pending.clear();lastSeen.clear()},
+  close(){save('',[]);pending.clear();lastSeen.clear();invitations.clear()},
   find,
   pending(req){prune();const p=pending.get(identity(req));return p?summary(p):null},
-  request(req,res,seat,room=''){
+  invite(room=''){
+   check(data.address,'Enable phone sharing first.')
+   prune()
+   const key=randomBytes(32).toString('base64url')
+   invitations.set(room,{hash:digest(key),expires:now()+900000})
+   return key
+  },
+  request(req,res,seat,room='',invitation){
    check(seats.includes(seat),'Choose your player.')
    check(!find(req),'This browser is already connected. Refresh to continue.')
    prune()
+   if(invitation!==undefined){
+    check(seat===seats[1]&&typeof invitation==='string'&&invitations.get(room)?.hash===digest(invitation),'Invitation used, replaced or expired. Ask the host for a new link.')
+    check(!pending.has(identity(req)),'Cancel the other request first.')
+   }
    const prior=pending.get(identity(req))
    if(prior){check((prior.room||'')===room,'Cancel the other request first.');return summary(prior)}
    check(pending.size<8,'Too many pending requests. Try again in five minutes.')
@@ -53,6 +65,7 @@ export function accessStore(dir,port,now=Date.now){
    while([...pending.values(),...data.devices].some(p=>p.label===label))label=badge()
    const item={id:randomBytes(12).toString('hex'),seat,label,...(room?{room}:{}),expires:now()+300000}
    pending.set(digest(key),item);setCookie(req,res,key)
+   if(invitation!==undefined)invitations.delete(room)
    return summary(item)
   },
   decide(id,approve){

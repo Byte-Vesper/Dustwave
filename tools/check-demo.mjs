@@ -32,6 +32,9 @@ for(const engine of [chromium,webkit]){
    const go=async id=>{await p.locator('[data-do='+id+']').click();await fit()}
    await p.goto(url)
    await fit()
+   await go('rooms')
+   assert.match(await p.innerText('#detail'),/Start Rooms\.cmd/)
+   await p.click('dialog form button')
    await go('help')
    assert(await p.isVisible('#dialog'))
    await p.click('dialog form button')

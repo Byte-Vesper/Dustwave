@@ -1,20 +1,30 @@
 # Dustwave
 
-**[Play Last Light in your browser →](https://byte-vesper.github.io/Dustwave/)** &nbsp; · &nbsp; [Download the full 14.5 beta](https://github.com/Byte-Vesper/Dustwave/releases/download/v14.5.0-beta.1/Dustwave-Beta-14.5.zip) &nbsp; · &nbsp; [Release notes](https://github.com/Byte-Vesper/Dustwave/releases/tag/v14.5.0-beta.1)
+**[Play Last Light in your browser →](https://byte-vesper.github.io/Dustwave/)** &nbsp; · &nbsp; [Download the full 15.0 beta](https://github.com/Byte-Vesper/Dustwave/releases/download/v15.0.0-beta.1/Dustwave-Beta-15.0.zip) &nbsp; · &nbsp; [Release notes](https://github.com/Byte-Vesper/Dustwave/releases/tag/v15.0.0-beta.1)
 
 Three cases of medicine are headed for a broken bridge. One of you has a map. The other has a radio. You both made promises about who gets the shipment. What will you do if only one case makes it?
 
 [![Last Light. Start a solo or pass-and-play story in your browser.](docs/last-light.png)](https://byte-vesper.github.io/Dustwave/)
 
+## New in 15.0 · Invite a friend
+
+Try **Last Light** together on separate phones. One computer runs the short on your trusted Wi-Fi using Node.js 24 or newer. Neither phone needs an installation. This mode works independently of the saved game and Docker.
+
+1. Extract the [beta ZIP](https://github.com/Byte-Vesper/Dustwave/releases/download/v15.0.0-beta.1/Dustwave-Beta-15.0.zip). Open **Start Rooms.cmd** or run `node rooms150.mjs` and select your home network.
+2. On your phone, open the address it prints and tap **Create private room**. Share your one-use link privately. The link expires after 15 minutes.
+3. Your friend opens it on the same Wi-Fi and taps **Join as Finch**. Keep both tabs open. Reload the original tab to reconnect. Rooms last up to two hours.
+
+[How invitations and room privacy work](kit/README.md#private-two-phone-practice)
+
 ## Choose how to play
 
 | | Browser short | Full game |
 | --- | --- | --- |
-| Get started | [Play now](https://byte-vesper.github.io/Dustwave/) or open **PLAY NOW.html** offline | [Download the ZIP](https://github.com/Byte-Vesper/Dustwave/releases/download/v14.5.0-beta.1/Dustwave-Beta-14.5.zip) and open **START HERE.html** |
-| Players | Solo or two people passing one device | A computer with a phone or two phones on trusted Wi-Fi |
-| Setup | A browser with JavaScript | One computer running Docker and Compose v2 |
+| Get started | [Play now](https://byte-vesper.github.io/Dustwave/) or open **PLAY NOW.html** offline | [Download the ZIP](https://github.com/Byte-Vesper/Dustwave/releases/download/v15.0.0-beta.1/Dustwave-Beta-15.0.zip) and open **START HERE.html** |
+| Players | Solo, pass & play or two phones on trusted Wi-Fi | A computer with a phone or two phones on trusted Wi-Fi |
+| Setup | Just a browser for solo or pass play. Node.js 24+ on one computer for separate screens | One computer running Docker and Compose v2 |
 | Story | Last Light, three connected scenes | Last Light, Dead Air and your own adventures |
-| Progress | Refresh to start over | Local campaign saves and backups |
+| Progress | Solo and pass play reset on refresh. Rooms resume in the same tab | Local campaign saves and backups |
 
 Neither version needs a rulebook or AI model for the opening adventure. A compatible local AI can run freeform turns in the full game.
 
@@ -32,12 +42,12 @@ The lead rolls two dice. If at least one scores, the helper’s die can contribu
 
 In solo play, you control both crew members during the defense. On two phones, each player controls their own character. Last Light uses temporary characters and never changes a campaign save.
 
-The browser game runs in one tab. It sends no game actions or clues to a server. The full game and feedback links open GitHub when you choose them.
+Solo and pass play run in one tab without sending actions or clues anywhere. Wi-Fi rooms synchronize through the computer running the short. The full game and feedback links open GitHub when you choose them.
 
 ## Start a saved table
 
-1. Extract the [beta ZIP](https://github.com/Byte-Vesper/Dustwave/releases/download/v14.5.0-beta.1/Dustwave-Beta-14.5.zip). On Windows, start Docker Desktop in Linux container mode and run **Start Dustwave.cmd**. Choose **1** for computer only or **2** for phones. For other systems see [Docker commands](kit/README.md#docker-commands).
-2. Enter two different nicknames and choose **Set up AI later**. For separate phones, open **Phones** on the host, use the displayed address on each phone and approve the matching device labels.
+1. Extract the [beta ZIP](https://github.com/Byte-Vesper/Dustwave/releases/download/v15.0.0-beta.1/Dustwave-Beta-15.0.zip). On Windows, start Docker Desktop in Linux container mode and run **Start Dustwave.cmd**. Choose **1** for computer only or **2** for phones. For other systems see [Docker commands](kit/README.md#docker-commands).
+2. Enter two different nicknames and choose **Set up AI later**. For separate phones, open **Phones** on the host, choose **Create Player 2 link** and share it privately. The host must still approve the matching device label. The ordinary address also works for either player.
 3. Choose **First session → Practice together** on both devices. In guided **Dead Air**, tap a choice directly or use **Plan together** to propose a move. Your partner can decline or agree and contribute a complementary skill on a test. Nell remembers who helped her on the phone. Earning her trust can make the final broadcast easier.
 
 The admin address stays on the computer. Phone mode uses plain HTTP on your trusted local network. Keep both ports off the public internet. To stop the game and keep your saves use **Stop Dustwave.cmd** or `docker compose stop`. See [the host guide](kit/README.md) for updates, imports, backups and local AI.

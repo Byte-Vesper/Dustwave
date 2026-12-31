@@ -1,25 +1,14 @@
 // The whole short runs in this tab. Only explicit links can navigate away.
-const get=id=>document.getElementById(id)
-const game=get('game'),main=get('main'),dialog=get('dialog')
-const [one,two]=seats
-const cards=radioCards()
 let round,lead,helper,mode,screen,player,stamp,locked=false
 function die(sides){
  const n=new Uint32Array(1),bound=2**32-2**32%sides
  do{crypto.getRandomValues(n)}while(n[0]>=bound)
  return n[0]%sides+1
 }
-const glyph=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>'
 const name=key=>key===one?'Player 1':'Player 2'
 const duo=()=>mode==='duo'
-const move=(action,title,more='',mark='',primary=false)=>
- '<button type="button" class="option'+(primary?' primary':'')+'" data-do="'+action+'">'+(mark?glyph(mark):'')+
- '<span><b>'+title+'</b>'+(more?'<small>'+more+'</small>':'')+'</span>'+glyph('next')+'</button>'
-const button=(id,title,primary=true,mark='next')=>'<button type="button" class="'+(primary?'primary':'secondary')+'" data-do="'+id+'">'+title+(mark?glyph(mark):'')+'</button>'
 const view=k=>round.view(k,!duo())
 const send=(who,op,values={})=>round.run(who,{op,demo:!duo(),id:stamp,...values})
-const count=n=>n+(n===1?' success':' successes')
-const actionPoints=n=>n+(n===1?' action point':' action points')
 function display(html,phase=0){
  const p=round&&view(lead)
  main.classList.toggle('playing',!!p)
@@ -42,7 +31,8 @@ function home(){
  round=null;mode=null;screen='start'
  display('<div class="intro"><div><div class="meta">1–2 players<i></i>8 minutes<i></i>2d20</div>'+
   '<h2>Can you save the convoy?</h2><p class="copy">Three cases of medicine. A broken bridge. Two communities counting on you. Pick your backgrounds, deliver the last doses and defend the valley’s only radio mast.</p></div>'+
-  '<div class="stack">'+move('solo','Play solo','Lead Rowan and Finch.','single',true)+move('duo','Pass &amp; play','Two players share this device.','crew')+'</div></div>')
+  '<div class="stack">'+move('solo','Play solo','Lead Rowan and Finch.','single',true)+move('duo','Pass &amp; play','Two players share this device.','crew')+
+   move('rooms','Play on two phones','Start a private Wi-Fi room.','signal')+'</div></div>')
 }
 function start(kind){
  mode=kind
@@ -51,9 +41,6 @@ function start(kind){
  begin()
 }
 let revealStep
-const cases=n=>n+' '+(n===1?'case':'cases')
-const party=p=>'<div class="stock"><span>Cargo</span><b>'+cases(p.cargo)+'</b>'+(p.ap&&!p.bridge?'<span>· '+p.ap+' AP</span>':'')+'</div>'
-const promise=p=>'<div class="promise"><div class="kicker">'+glyph('eye')+'Your promise</div>'+p.promise+'</div>'
 const who=p=>'<div class="who">'+(duo()?name(player):'Solo')+' · '+(p.lead?'You lead':'You assist')+party(p)+'</div>'+cards.roster(p,player)
 const task=(m,i)=>move('plan'+i,m.label,'<span class="consequence">'+m.effect+'</span>'+m.skill+' · '+m.target+' or less'+(m.bonus?' (+2)':'')+' · '+(m.difficulty?'Need '+count(m.difficulty):'Assist'))
 function begin(){
@@ -119,28 +106,10 @@ function ready(){
   button('roll','Roll 2d20 + assist'+(p.ap?' · Free':''),true,'die')+
   (p.ap?button('extra','Roll 3d20 + assist · 1 AP',false,'die'):'')+(!duo()?button('rethink','Change my plan',false,''):'')+'</section></div>',1)
 }
-function scoreCard(label,face,hits){
- return '<div class="die'+(hits?'':' quiet')+'"><small>'+label+'</small><b>'+face+'</b><em>'+(hits==null?'Unused':hits?'+'+hits:'Miss')+'</em></div>'
-}
 function results(){
  screen='result'
- const p=view(lead),r=p.result,h=r.assist,done=p.chapter===2
- const earned=!done&&r.gain?'You earned '+actionPoints(r.gain)+'. You can spend one in the next scene.':''
- const dice=r.dice.map((n,i)=>scoreCard(i===2?'Bonus':'Lead '+(i+1),n,r.points[i])).join('')+scoreCard('Assist',h.face,h.leadHits?h.counted:null)
- const line=!h.leadHits?'The lead scored zero, so the assist couldn’t count.':
-  !h.counted?'The assist missed its target of '+h.target+'.':
-  h.leadHits<r.action.difficulty&&r.ok?'Your partner’s assist turned a miss into a success.':'Your partner added '+count(h.counted)+'.'
- const summary=done?'The last shipment':r.outcome.truck?'Across the bridge':'On foot from here'
- display('<div class="split"><section><div class="who">'+(done?'Nightjar clinic':'The broken span')+party(r.outcome)+'</div><h2>'+summary+'</h2><p class="copy">'+r.story+'</p>'+
- cards.voice(p.voice)+cards.bonds(p)+'<p class="eyebrow">'+r.outcome.trace+'</p>'+(earned?'<p class="stat">'+earned+'</p>':'')+'</section>'+
- '<section class="stack"><h3>'+(r.ok?'Passed':'Missed')+' · '+count(r.hits)+'</h3><div class="dice">'+dice+'</div>'+
- '<p>'+line+'</p><details><summary>How did the dice add up?</summary>'+
- '<p>Lead · '+r.action.skill+'. '+r.target+' or less scores one. '+r.action.double+' or less scores two.</p>'+
- '<p>Assist · '+r.aid.skill+'. '+h.target+' or less scores one. '+r.aid.double+' or less scores two. The lead must score first.</p>'+
- '<p>'+count(h.leadHits)+' from the lead + '+h.counted+' from the assist = '+r.hits+'. You needed '+r.action.difficulty+'.</p>'+
- (r.spent?'<p>You spent one action point on the third die.</p>':'')+
- (r.comp?'<p>A 20 brought a complication into the story, even if the team passed.</p>':'')+'</details>'+
-  (done?button('decide','Decide who gets the medicine'):button('advance',duo()?'Swap roles · To the clinic':'Continue to the clinic'))+'</section></div>',2)
+ const p=view(lead)
+ display(resultCard(p,p.chapter===2?button('decide','Decide who gets the medicine'):button('advance',duo()?'Swap roles · To the clinic':'Continue to the clinic')),2)
 }
 function ballot(){
  screen='vote'
@@ -210,6 +179,15 @@ document.addEventListener('click',event=>{
  const b=event.target.closest('[data-do]')
  if(!b||locked||!b.isConnected)return
  const id=b.dataset.do
+ if(id==='rooms'){
+  get('detail').innerHTML='<h2 id="helpTitle">Play on two phones</h2>'+
+   '<p><strong>Already invited?</strong> Open your friend’s private link on the same Wi-Fi and tap Join as Finch.</p>'+
+   '<p><strong>Hosting?</strong> Extract the beta ZIP on one computer with Node.js 24 or newer. On Windows, open <b>Start Rooms.cmd</b>. On Mac or Linux, run <code>node rooms150.mjs</code>. Choose your trusted home network.</p>'+
+   '<p>On the first phone, visit the address that appears and tap <strong>Create private room</strong>. Share the single-use link privately. Each player keeps their own tab open. The room closes after two hours or when you stop the host.</p>'+
+   '<a class="primaryLink" target="_blank" rel="noreferrer" href="'+get('full').href+'">Get the beta ZIP</a>'
+  dialog.showModal()
+  return
+ }
  if(id==='help'||id==='reset')return info(id==='reset')
  if(id==='confirm'){dialog.close();home();return}
  if(dialog.open)return

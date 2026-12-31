@@ -176,7 +176,7 @@ export function lastMile({seats,score,damage,check,die}){
  }
  return {roster,train,voice,contacts,start,field,command}
 }
-export function makeSession({seats,scenes,check,score,combine,die,randomId}){
+export function makeSession({seats,scenes,check,score,combine,die,randomId,saved}){
  const story=lastMile({seats,score,damage,check,die})
  const partner=who=>seats.find(k=>k!==who)
  const promises=[
@@ -190,7 +190,7 @@ export function makeSession({seats,scenes,check,score,combine,die,randomId}){
    before:previous?{...previous.outcome,ap:previous.gain}:null,
    jobs:previous?{...prior.jobs}:{},votes:{},revision:0,delivery:null,yard:null,ending:null}
  }
- let duo=fresh(seats[0])
+ let duo=saved??fresh(seats[0])
  const demos=new Map()
  function get(who,demo){
   check(seats.includes(who),'Join a player first.')
@@ -376,7 +376,7 @@ export function makeSession({seats,scenes,check,score,combine,die,randomId}){
   }
   return view(who,demo)
  }
- return {run,view}
+ return {run,view,snapshot:()=>structuredClone(duo)}
 }
 export function practice(die=n=>randomInt(1,n+1)){
  return makeSession({seats,scenes,check,score,combine,die,randomId:randomUUID})

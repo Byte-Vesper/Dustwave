@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 const base=resolve('kit')
 const load=f=>import(pathToFileURL(join(base,f+'.mjs')).href)
 const manifest=readFileSync(join(base,'SHA256SUMS'),'utf8').trimEnd().split('\n')
-assert.equal(manifest.length,156)
+assert.equal(manifest.length,158)
 for(const line of manifest){
  const f=line.slice(66)
  assert(!f.includes(".."))

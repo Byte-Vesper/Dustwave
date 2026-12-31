@@ -188,7 +188,7 @@ async function handle(req,res){
  // to a table. Browsers returning via the home screen can omit the link.
  if(!local&&b.type==='pair'){
   rooms.get(requested)
-  return send({waiting:access.request(req,res,b.seat,requested)})
+  return send({waiting:access.request(req,res,b.seat,requested,b.invitation)})
  }
  if(!who)return send({waiting:local?null:access.pending(req),numbered:!!requested||rooms.get('').data.profiles.some((p,i)=>p.name!==seats[i]),error:'Choose a seat to request access.'},403)
  const id=admin?requested:device.room||''
@@ -345,6 +345,12 @@ async function respond({b,who,device,admin,send,req,res}){
  if(b.type==='playtest'){
   check(admin,'Host only.')
   return send(testRequest(b))
+ }
+ if(b.type==='playerInvite'){
+  check(admin&&b.boot===boot,'Open Phones on the host.')
+  const key=access.invite(roomId)
+  const address=proxy?proxy.origin+'/'+(roomId?'?table='+roomId:''):accessPanel().address
+  return send({link:address+'#guest='+key})
  }
  if(['approve','deny','revoke'].includes(b.type)){
   check(admin,'Host only.')
@@ -527,7 +533,7 @@ async function respond({b,who,device,admin,send,req,res}){
  const panel=accessPanel()
  const phoneOnline=Object.fromEntries(seats.map(id=>[id,panel.devices.some(d=>d.seat===id&&d.online)]))
  const present={Seat1:phoneOnline.Seat1||Date.now()-desktopSeen<6500,Seat2:phoneOnline.Seat2}
- const common={room:room.view(who,admin),profileEdits,diagnostics:progress.status(game)||(!game.duo.job?game.duo.lastReport:null),app:'dustwave',version:5,release:'14.5',phoneOption:admin&&!!process.env.TABLE_PHONE_IP,setup:admin&&setup,pdf:admin&&pdf,serverNow:Date.now(),cue,stage,remembered:admin&&!!saved,authError:admin?authError:'',remote:admin?proxy?.origin||'':'',pushKey:device?push.publicKey:'',alerts:push.enabled(device),admin,who,rev,boot,busy,ready,present,phoneOnline,model:ready?model:'',access:admin&&lan?panel:null,endpoint:admin?url:'',lastError}
+ const common={room:room.view(who,admin),profileEdits,diagnostics:progress.status(game)||(!game.duo.job?game.duo.lastReport:null),app:'dustwave',version:5,release:'15.0',phoneOption:admin&&!!process.env.TABLE_PHONE_IP,setup:admin&&setup,pdf:admin&&pdf,serverNow:Date.now(),cue,stage,remembered:admin&&!!saved,authError:admin?authError:'',remote:admin?proxy?.origin||'':'',pushKey:device?push.publicKey:'',alerts:push.enabled(device),admin,who,rev,boot,busy,ready,present,phoneOnline,model:ready?model:'',access:admin&&lan?panel:null,endpoint:admin?url:'',lastError}
  if(admin&&b.watchTest===true)Object.assign(common,trialStatus())
  if(common.diagnostics?.active)common.diagnostics.active=estimate(common.diagnostics.active,game.duo.lastReport)
  if(game.paths)Object.assign(common,{busy:pathRuns.has(who),stage:pathRuns.has(who)?'Private narration':'',lastError:game.paths[who].job?pathErrors.get(who)||'':'',diagnostics:null,cue:null,pathSeconds:pathRuns.has(who)?Math.floor((Date.now()-pathRuns.get(who))/1000):null})

@@ -1,17 +1,28 @@
-# Dustwave 14.5 · Two-player beta
+# Dustwave 15.0 · Two-player beta
 
 **Try the short first.** Open **PLAY NOW.html** in a browser. Play Last Light by yourself or pass a device between two players. The first roll changes the second scene. A refresh starts over. For phones that cannot open local HTML, [play the same short online](https://byte-vesper.github.io/Dustwave/).
 
+## Private two-phone practice
+
+For **Last Light** only, one computer with [Node.js](https://nodejs.org/) 24 or newer can host both browsers. No Docker, local model, accounts or campaign files are involved.
+
+1. Open **Start Rooms.cmd** on Windows or run `node rooms150.mjs` on macOS or Linux. Choose the number beside your home Wi-Fi or Ethernet connection. Keep the window open.
+2. On the first phone, open the printed address and choose **Create private room**. Send the invitation to one friend on the same trusted network. If copying is unavailable, select the private link and copy it manually.
+3. On the second phone, open the link and choose **Join as Finch**. The first person to join claims the seat. A preview won’t claim it. **Replace link** cancels the old invitation. Invitations work once and expire in 15 minutes.
+4. Each of you should stay in the original browser tab. You can reload to reconnect. If you lose a seat, start a new room. To finish early, the host opens **Room → Close room for both**. Rooms expire after two hours. Closing the host window clears every room.
+
+This mode uses plain HTTP. Only run it on a trusted private network. Anyone who can reach the host can create a room, and anyone with an unused link can take its guest seat. Keep links private and never forward a port. If a phone can't connect, check that both devices are on the same network and that guest isolation isn't blocking access.
+
 ## Updating from an earlier beta
 
-This beta uses the same Docker project, volume and ports as 14.0, 14.1 and 14.3. Finish any active roll or reply, then back up the table under **Tables → Host tools → Back up table**. Stop the previous beta and keep its Docker volume. Extract 14.5 into a fresh folder and use the same connection mode. On a manual install, reuse your previous Compose project name and private phone address. Confirm the header says v14.5. Practice resets on restart.
+This beta uses the same Docker project, volume and ports as 14.0, 14.1, 14.3 and 14.5. Finish any active roll or reply, then back up the table under **Tables → Host tools → Back up table**. Stop the previous beta and keep its Docker volume. Extract 15.0 into a fresh folder and use the same connection mode. On a manual install, reuse your previous Compose project name and private phone address. Confirm the header says v15.0. Practice resets on restart.
 
 ## The first ten minutes
 
 1. Extract this whole folder. Install and start Docker with Linux containers and Compose v2. Keep the computer awake while playing. The first build downloads dependencies. You can read **START HERE.html** before Docker is ready.
 2. **On Windows**, double-click **Start Dustwave.cmd**. Choose 1 to try it on this computer or 2 for phones on trusted Wi-Fi. With 2, enter the computer’s Wi-Fi or Ethernet IPv4 address from the list. Choose the same mode next time. **On other systems**, follow the commands below.
 3. Open [the host table](http://127.0.0.1:14788/) on the computer. Choose two different nicknames. The host is Player 1. Choose **Set up AI later** for the quickest start.
-4. Choose **First session → Connect two phones** if using Wi-Fi. The host displays a separate address for players. Open that exact address on each phone, choose different player numbers, then approve each matching device label on the host. A single browser remembers one player. Use the host and a second player’s phone, or use two phones.
+4. Choose **First session → Connect two phones** if using Wi-Fi. The host displays a separate address for players. Choose **Create Player 2 link** for a one-use invitation valid for 15 minutes. Send it privately. Player 1 can use the computer or the displayed table address. Approve the matching device labels on the host. Both phones can still choose a player manually via the table address. A single browser remembers one player. Use the host and a second player’s phone, or use two phones.
 5. On both devices, select **First session → Practice together**. Pick a background for Rowan or Finch. Read your private clue and promise. **Send radio tip** shares only the short message under the button. Exchange both tips before locking moves to open another route. The lead rolls once. Confirm the role swap at the clinic, where one earned action point buys a third die. Each player votes on the delivery. If you disagree, discuss it and change a vote. Once you agree, Finch calls for help. Rowan gets the first turn to defend the mast. Aim for a low roll and check the combat report to see how ammunition, damage and armor worked. A lost fight still leads to a complete ending. No second player yet? Choose **Practice on my own**.
 6. Open **Game** to start Dead Air. Without a model, tap any story choice or try **Plan together** at the gate. Propose a move and have the other player accept or decline it. On a paired skill test the proposer rolls and a matching support die is added automatically if the lead scores. With AI connected, each player plans a separate action and taps Ready. The GM responds when both are ready.
 7. Open your name on the phone or **Tables** on the computer to revisit First session and **Give feedback**. If setup fails, use the feedback form in **START HERE.html**. The optional JSON stays on your device. Use the [feedback form on GitHub](https://github.com/Byte-Vesper/Dustwave/issues/new?template=playtest.yml) for a written summary. Never attach your JSON, backups or screenshots. No telemetry or automatic uploads. Keep names, keys, addresses, journals, backups and screenshots private.
