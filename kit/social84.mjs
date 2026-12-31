@@ -130,6 +130,47 @@ const gestures=[
  [/\b(?:thanks|thanked|vouches for|vouched for)$/,/\b(?:thank\w*|vouch\w*)\b/,{respect:5,loyalty:3}],
  [/\b(?:insults|insulted|mocks|mocked|humiliates|humiliated)$/,/\b(?:insult|mock|humiliat)\w*\b/,{trust:-6,respect:-6}]
 ]
+// Only confirmed guided choices reach this path. Capture the actual participants
+// so reading a broadcast or swapping a character cannot award a personal bond.
+export function rememberRelay(g,scene,k,ally,skill){
+ const n=g.world?.people?.Nell,d=g.duo
+ if(!n||n.dead||g.table?.adventure||g.mode!=='guide'||g.paths||scene===g.scene)return
+ function reply(text){
+  const current=g.log.findLast(row=>row.who==='Guide'&&row.kind==='story')
+  const end='\n\nEnd of the short adventure.'
+  const line='\n\nNell · '+text
+  if(current){
+   current.text=current.text.includes(end)?current.text.replace(end,line+end):current.text+line
+   return current.id
+  }
+  log(g,'Guide','Nell · '+text)
+  return g.log.at(-1).id
+ }
+ if(scene==='phone'&&['guard','tower'].includes(g.scene)){
+  const kind=!skill?'forced':g.scene==='guard'?'lost':skill==='Speech'?'trusted':'traced'
+  const [line,text,values]={
+   trusted:['“Lantern One to the two real voices. When you hit Broadcast, I’ll hold the carrier open for you.”\n\nNell’s help · Broadcast a warning drops from difficulty 2 to 1.','Helped Nell tell real voices from copies at the service gate.',{trust:12,respect:4}],
+   traced:['“There’s half a second between my words and the echo. You caught it. I’ll mark that frequency for the next caravan.”','Traced the false broadcast for Nell.',{trust:4,respect:12}],
+   forced:['“You could have waited three seconds. Now every gun on that fence knows we’re here.”','Forced the gate while Nell was opening a channel.',{trust:-8}],
+   lost:['“Lost you in the static. I’m still here. Get away from that turret!”','Stayed on the line with Nell until the crawler woke up.',{respect:2}]
+  }[kind]
+  const entry=reply(line)
+  d.relay145={entry,kind}
+  for(const who of new Set([k,ally]))if(seats.includes(who))memory(g,'Nell',who,text,values,entry)
+ }else if(scene==='tower'&&['quiet','signal','echo'].includes(g.scene)){
+  const old=d.relay145
+  if(!old||!valid(g,old))return
+  const heard={
+   trusted:'“I’d know those voices anywhere now.”',traced:'“Half a second. That’s how I knew it was you.”',
+   forced:'“Next gate, let me finish a sentence first.”',lost:'“There you are. I kept calling after the line went dead.”'
+  }[old.kind]
+  if(!heard)return
+  const response={quiet:'“The little ones are asleep. First time in three nights.”',signal:'“Three camps called back. That’s thirty-seven people who know where to go.”',echo:'“I caught the first five words. I’ll carry them the rest of the way.”'}
+  const entry=reply(heard+' '+response[g.scene])
+  const [text,values]={quiet:['Silenced the relay above Nell’s caravan.',{trust:5}],signal:['Warned the valley with Nell on the line.',{loyalty:8,respect:6}],echo:['Tried to send a warning before the amplifier burnt out.',{loyalty:2}]}[g.scene]
+  for(const who of new Set([k,ally]))if(seats.includes(who))memory(g,'Nell',who,text,values,entry)
+ }
+}
 export function observePeople(g,r,story,job={}){
  if(g.enemy||g.pending||!story)return
  const people=knownPeople(g),lines=sentences(story.text).filter(l=>l.length<=280&&!/\b(?:not|never|may|asks?|heard|rumor|claims?|denies|might|says|before|remembers?|tries|plans|nearly|fails?|told|talks? about)\b|n['’]t\b/i.test(l))

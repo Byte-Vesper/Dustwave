@@ -17,7 +17,7 @@ for(const engine of [chromium,webkit]){
    p.on('request',r=>{if(r.url()!==url&&!r.url().startsWith('data:'))failures.push('Unexpected request '+r.url().slice(0,75))})
    // Fixed faces in the test page only. Exercise carry-over, missed rolls and a bonus die.
    await p.addInitScript(win=>{
-    const dice=win?[1,8,3,4,15,3,4]:[19,20,1,20,19,2]
+    const dice=win?[1,8,3,4,15,3,4,10,17,1,3,4,17,19,1,8]:[19,20,1,20,19,2,19,19,2,2,2,2,2,2]
     Object.defineProperty(crypto,'getRandomValues',{value(array){
      if(!dice.length)throw Error('Unexpected reroll')
      array[0]=dice.shift()-1
@@ -25,7 +25,7 @@ for(const engine of [chromium,webkit]){
     }})
    },width!==320)
    const body=()=>p.innerText('#game')
-   const fit=async()=>assert(await p.evaluate(()=>['html','body','main','#game','.stack','.clue','.dice','footer'].every(sel=>{
+   const fit=async()=>assert(await p.evaluate(()=>['html','body','main','#game','.stack','.clue','.dice','.llstats','.llgrid','.llreceipt','.llcrew','footer'].every(sel=>{
     const box=document.querySelector(sel)
     return !box||box.scrollWidth<=box.clientWidth+2
    })),engine.name()+' '+width+'px overflow')
@@ -37,6 +37,12 @@ for(const engine of [chromium,webkit]){
    await p.click('dialog form button')
    await p.waitForSelector('dialog',{state:'hidden'})
    await go(duo?'duo':'solo')
+   assert((await body()).includes('Rowan Pike'))
+   await go('job0')
+   if(duo){
+    assert((await body()).includes('Finch Hale'))
+    await go('job1')
+   }
    for(const chapter of [1,2]){
     const first=chapter===1?'BELL':'channel six',second=chapter===1?'washed-out':'back road'
     const cover=async()=>{
@@ -86,7 +92,7 @@ for(const engine of [chromium,webkit]){
     assert.equal(await p.locator('.die').count(),bonus?4:3)
     assert((await body()).includes(width===320?'Missed':'Passed'))
     if(width===320)assert((await body()).includes('Unused'))
-    await p.click('summary')
+    await p.locator('summary').filter({hasText:'How did the dice'}).click()
     await fit()
     assert((await body()).includes('You needed'))
     if(chapter===1)await go('advance')
@@ -110,6 +116,24 @@ for(const engine of [chromium,webkit]){
     await go('change0')
     await go('reveal')
     await go('vote1')
+   }else await go('vote2')
+   assert(/hold the frequency/i.test(await body()))
+   assert(!/You promised|brother Kit/i.test(await body()))
+   assert.equal(await p.locator('[data-do=backing0]').count(),Number(duo))
+   await go(duo?'backing0':'backing2')
+   await p.locator('.llnotes summary').first().click()
+   assert((await body()).includes('Damage resistance'))
+   await go('strike0')
+   if(width===320)assert(/mast down/i.test(await body()))
+   else{
+    assert(/turn 2 of 2/i.test(await body()))
+    await go('strike2')
+    assert(/gun offline/i.test(await body()))
+   }
+   await go('dawn')
+   assert(/After the last transmission/i.test(await body()))
+   assert((await p.locator('.llvoice').count())>=3)
+   if(duo){
     assert(/light in the ward/i.test(await body()))
     await go('review0')
     await go('reveal')
@@ -120,7 +144,6 @@ for(const engine of [chromium,webkit]){
     assert(/promise kept/i.test(await body()))
     await go('return')
    }else{
-    await go('vote2')
     assert(/price of passage/i.test(await body()))
     assert(/two new checkpoints/i.test(await body()))
    }
@@ -132,6 +155,6 @@ for(const engine of [chromium,webkit]){
    await p.close()
   }
   assert.deepEqual(failures,[])
-  console.log(engine.name(),'· solo, handoffs, hidden clues, background cover, route unlocks, private votes, consensus, promises, AP, replay and reset at 320, 390 and 1180 passed')
+  console.log(engine.name(),'· solo, handoffs, hidden clues, background cover, route unlocks, private votes, consensus, backgrounds, radio favors, combat, three epilogues, AP, replay and reset at 320, 390 and 1180 passed')
  }finally{await browser.close()}
 }

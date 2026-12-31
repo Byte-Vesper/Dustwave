@@ -85,12 +85,18 @@ const risks={
  'Cut the power':'Silence the relay without broadcasting a warning.',
  'Broadcast a warning':'Warn the valley. A miss burns out the amplifier.'
 }
+function nellHelps(g,label){
+ const call=g.duo?.relay145
+ return label==='Broadcast a warning'&&g.mode==='guide'&&!g.table?.adventure&&!g.world?.people?.Nell?.dead&&
+  call?.kind==='trusted'&&!g.duo.amendments?.some(a=>a.entry===call.entry&&a.target==='Story')
+}
 export function guidedMoves(g){
  const labels=choices(g)
  if(!labels.length)return []
  return scenes[g.scene].options.map(([label,skill,diff])=>{
   const [help,task]=supports[skill]||[]
-  return {label,risk:risks[label],skill,diff,...(skill?{attr:skills[skill],help,task,helpAttr:skills[help]}:{})}
+  const support=nellHelps(g,label)
+  return {label,risk:(support?'Nell holds the channel open. ':'')+risks[label],skill,diff:support?1:diff,...(skill?{attr:skills[skill],help,task,helpAttr:skills[help]}:{})}
  })
 }
 export function fresh(){
@@ -363,9 +369,10 @@ export function act(g,who,b){
  if(b.type==='cancel'){check(who==='Seat1');g.pending=null;g.enemy=null;if(g.scene==='fight')g.scene='guard';return log(g,'Table','Current check or combat ended by host.','event')}
  if(b.type==='choose'){
  check(choices(g).includes(b.choice),'That scene has changed.')
- const [label,skill,diff,yes,no]=scenes[g.scene].options.find(o=>o[0]===b.choice)
+ const [label,skill,base,yes,no]=scenes[g.scene].options.find(o=>o[0]===b.choice)
+ const support=nellHelps(g,label),diff=support?1:base
  log(g,who,label,'chat')
- if(skill)g.pending={who,skill,attr:skills[skill],diff,yes,no,source:'Dustwave house rule',reason:'Guided scene · '+label}
+ if(skill)g.pending={who,skill,attr:skills[skill],diff,yes,no,source:'Dustwave house rule',reason:'Guided scene · '+label+(support?' · Nell helps (D2 → D1)':''),...(support?{stakes:'Nell holds the channel open. Warn the valley or lose the amplifier.'}:{})}
  else scene(g,yes,who)
  return
  }

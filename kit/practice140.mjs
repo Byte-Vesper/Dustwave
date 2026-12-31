@@ -1,7 +1,7 @@
 // The self-hosted table and the offline short share this state machine.
 // Only the view for the authenticated seat may cross the network.
 import {randomInt,randomUUID} from 'node:crypto'
-import {seats,check} from './game.mjs'
+import {seats,check,damage} from './game.mjs'
 import {combine,critical,score} from './ui5/team.mjs'
 import {testTarget} from './ui5/items.mjs'
 
@@ -36,10 +36,151 @@ export const scenes=[
           move('Repack the ice','Survival','E',0,'Protect every remaining case even if the test fails.')]]
  }
 ]
+// Shared by the self-hosted game and the self-contained browser build.
+// All visible numbers, dialogue and attack results originate in this engine.
+export function lastMile({seats,score,damage,check,die}){
+ const crew=[
+  {key:'rowan',name:'Rowan Pike',job:'Dry Creek · Convoy guide',
+   intro:'You know every pothole between the salt flats and Dry Creek. Today the road ends forty feet sooner than it did yesterday.',
+   line:'That bridge held up my wedding party. It ought to hold up a truck.'},
+  {key:'finch',name:'Finch Hale',job:'Nightjar · Radio operator',
+   intro:'You grew up under the clinic’s radio mast. Your first words went out over three counties when the talk switch stuck.',
+   line:'I’ve got a weather report, two marriage proposals and a distress call. Guess which one’s for us.'}
+ ]
+ const jobs=[
+  {label:'Road mechanic',detail:'+2 to Repair and Science. Better at fixing the crossing and shutting down the gun.',skills:['Repair','Science']},
+  {label:'Caravan scout',detail:'+2 to Speech, Survival and Small Guns. Better at talking the truck through and shooting.',skills:['Speech','Survival','Small Guns']}
+ ]
+ const radio={
+  nix:{key:'nix',name:'Nix',job:'Jackal outrider'},
+  mae:{key:'mae',name:'Mae',job:'Nightjar nurse'},
+  ruth:{key:'ruth',name:'Ruth',job:'Dry Creek midwife'}
+ }
+ const message=(key,line)=>({...radio[key],line})
+ function roster(s){
+  const people=crew.map((p,i)=>({...p,seat:seats[i],background:jobs[s.jobs[seats[i]]]?.label||null}))
+  return {people,ready:people.every(p=>p.background),jobs}
+ }
+ function train(s,k,m){
+  const bonus=jobs[s.jobs[k]]?.skills.includes(m.skill)?2:0
+  return {...m,target:m.target+bonus,bonus}
+ }
+ function voice(s){
+  const r=s.result?.outcome
+  if(!s.before){
+   if(!r)return message('mae','At mile forty-two, hit the brakes. There isn’t a forty-three anymore.')
+   return r.nix?message('nix','My bike’s at the bottom of the river. You saved the loud half. Keep this channel open.'):
+    message('ruth','Your driver says you chose the cooler. That rider’s still calling. I can hear the river getting louder.')
+  }
+  if(!r)return message('ruth','The schoolhouse has eight cots and nine kids. I’ve got the little one on my lap. What can you spare?')
+  return r.exposed?message('mae','That was my patient list on the air. I’ve got to move an entire ward before the Jackals get here.'):
+   message('mae','Nobody out there heard a single name. There’s a kid in bed six who gets to stay a kid tonight.')
+ }
+ function contacts(s){
+  const r=s.result?.outcome||s.before
+  if(!r)return []
+  const links=[{...radio.nix,ok:r.nix,why:r.nix?'You pulled Nix off the bridge.':'You saved the cooler and left Nix on the bank.',
+    bond:r.nix?'Owes you one':'Out of reach',gift:'Strip the gun’s armor to 0 DR',
+    line:'Same lock as the toll gates. Count to three. On second thought, duck.'}]
+  if(s.before&&s.result)links.push({...radio.mae,ok:!r.exposed,why:r.exposed?'The register leaked. Mae is moving patients.':'You kept the ward register private.',
+    bond:r.exposed?'Busy evacuating':'Trusts you',gift:'Close the blast shutters for +3 mast HP',
+    line:'Stole these shutters off an armored car. Let’s find out what the warranty covers.'})
+  if(s.delivery){
+   const ok=s.delivery.creek>0
+   links.push({...radio.ruth,ok,bond:ok?'Grateful':'Still waiting',
+    why:ok?'A case is on its way to Dry Creek.':'All the medicine stayed at Nightjar.',
+    gift:'Send 2 spare rounds for a second burst',
+    line:'Look under the driver’s seat. My husband stashed a box there in the winter of ’82.'})
+  }
+  return links
+ }
+ function response(s){
+  const r=s.result.outcome,f=s.yard,w=f.mast>0
+  const key=f.call?.key
+  const nix=!r.nix?'Next morning, a Jackal boat finds Nix alive. The rider reads your callsign once, then goes silent.':
+   key==='nix'?'Nix turns a brass key into a necklace for Kit. “That’s the last gate I’m opening for those bastards.”':
+   'Nix leaves a brass badge on your seat. It buys one trip through the Jackal lines.'
+  const mae=r.exposed?'Mae relocates the ward under cover of dark. Your next message comes back unopened.':
+   key==='mae'?'Mae paints both your names on the shutters. “Cheaper than a plaque, and a lot harder to steal.”':
+   s.delivery.ward?'Mae puts two cups beside the night kettle. “For the next time you’re passing.”':
+   'Mae makes beds out of the empty packing crates. “Next trip, save me a case.”'
+  const ruth=s.delivery.creek?(key==='ruth'?'Ruth sends a photo of nine kids in the schoolyard. On the back she’s written “Consider us square.”':
+   'Ruth keeps two seats for you at the schoolhouse supper.'):'Ruth takes the long road to the next settlement. She leaves the porch light off.'
+  return {title:w?'Still on the air':'A quieter dawn',line:w?'The mast holds. Dry Creek and Nightjar set up a nightly roll call. You get the first two callsigns.':
+   'The mast folds into the yard. The medicine gets through, but news will travel by bicycle until the next thaw.',
+   notes:[message('nix',nix),message('mae',mae),message('ruth',ruth)]}
+ }
+ function start(s){
+  const r=s.result.outcome
+  s.yard={version:0,gun:4,mast:4,maxMast:4,armor:r.patrol?2:1,ammo:2,call:null,log:[],finished:false}
+ }
+ function options(s){
+  const f=s.yard,seat=seats[f.log.length]
+  const base=[['Single shot','Small Guns',1,1,3],['Burst fire','Small Guns',1,2,5],['Override the yard gun','Science',2,0,0]]
+  return base.map(([label,skill,difficulty,ammo,cd])=>train(s,seat,{label,skill,target:11,double:2,difficulty,ammo,cd,available:ammo<=f.ammo}))
+ }
+ function field(s){
+  const f=s.yard
+  if(!f)return null
+  const actor=f.finished?null:!f.call?seats[1]:seats[f.log.length]
+  return {...f,actor,choices:f.finished||!f.call?[]:options(s),
+    destination:s.delivery.choice===2?'Both settlements':s.delivery.creek?'Dry Creek':'Nightjar',
+    ending:f.finished?response(s):null}
+ }
+ function attack(target,crit,diff){
+  const dice=[die(20),die(20)]
+  const hits=dice.reduce((n,d)=>n+score(d,target,crit),0)
+  return {dice,hits,target,crit,diff,ok:hits>=diff,comp:dice.includes(20)}
+ }
+ function command(s,who,b,demo){
+  const f=s.yard
+  check(f&&!f.finished&&b.revision===f.version,'Review the latest move first.')
+  const actor=field(s).actor
+  check(demo||who===actor,'Wait for your turn in the yard.')
+  check(Number.isInteger(b.choice),'Choose a move.')
+  if(!f.call){
+   check(b.op==='backing','Choose who to call first.')
+   const person=contacts(s)[b.choice]
+   check(b.choice===3||person?.ok,'That contact is unavailable.')
+   f.call=person||{key:'crew',name:'Your crew',job:'No call',line:'You stack the empty crates around the mast. It’s one more layer between the gun and the only radio for miles.'}
+   if(f.call.key==='nix')f.armor=0
+   if(f.call.key==='ruth')f.ammo+=2
+   if(f.call.key==='mae'||f.call.key==='crew'){f.mast+=f.call.key==='mae'?3:1;f.maxMast=f.mast}
+  }else{
+   const move=options(s)[b.choice]
+   check(b.op==='strike'&&move?.available,'Check the ammunition and choose an available move.')
+   const roll=attack(move.target,move.double,move.difficulty)
+   const prior=f.gun,shield=f.mast
+   f.ammo-=move.ammo
+   if(roll.ok){
+    if(!move.cd)f.gun=0
+    else{
+     roll.damage=damage(move.cd,f.armor,die,'torso')
+     f.gun=Math.max(0,f.gun-roll.damage.total)
+    }
+   }
+   let counter=null
+   if(f.gun){
+    counter=attack(13,1,1)
+    if(counter.ok){
+     counter.damage=damage(4+Number(roll.comp),0,die,'torso')
+     f.mast=Math.max(0,f.mast-counter.damage.total)
+    }
+    if(counter.comp)f.gun=Math.max(0,f.gun-1)
+   }
+   f.log.push({actor,move,roll,counter,prior,shield,gun:f.gun,mast:f.mast,ammo:f.ammo})
+   f.finished=!f.gun||!f.mast||f.log.length===2
+   if(f.finished)s.ending=s.delivery
+  }
+  f.version++
+ }
+ return {roster,train,voice,contacts,start,field,command}
+}
 export function makeSession({seats,scenes,check,score,combine,die,randomId}){
+ const story=lastMile({seats,score,damage,check,die})
  const partner=who=>seats.find(k=>k!==who)
  const promises=[
-  'You promised the Dry Creek midwife one case for the families cut off by the flood.',
+  'You promised Ruth, the Dry Creek midwife, one case for the families cut off by the flood.',
   'Your little brother Kit is in the Nightjar ward. Make sure the clinic keeps a case.'
  ]
  const cases=n=>n+(n===1?' case':' cases')
@@ -47,7 +188,7 @@ export function makeSession({seats,scenes,check,score,combine,die,randomId}){
   const previous=prior&&!prior.before?prior.result:null
   return {id:randomId(),lead,plans:{},sent:{},round:(prior?.round||0)+1,result:null,
    before:previous?{...previous.outcome,ap:previous.gain}:null,
-   votes:{},revision:0,ending:null}
+   jobs:previous?{...prior.jobs}:{},votes:{},revision:0,delivery:null,yard:null,ending:null}
  }
  let duo=fresh(seats[0])
  const demos=new Map()
@@ -60,7 +201,7 @@ export function makeSession({seats,scenes,check,score,combine,die,randomId}){
  function opening(before){
   if(!before)return 'Three cases of fever medicine. One collapsing bridge. Your driver can’t see the gap through the dust. Nix, a wounded Jackal rider, waves from the shoulder.'
   return (before.truck?'The truck pulls up at Nightjar':'You reach Nightjar on foot')+' with '+cases(before.cargo)+'. '+
-   (before.nix?'Nix points to a cot beside a child. “My crew gets treated here too.”':'A Jackal jacket hangs beside a child’s coat. “We treat everyone,” says the nurse.')+
+   (before.nix?'Nix points to a cot beside a child. “My crew gets treated here too.”':'A Jackal jacket hangs beside a child’s coat. “We treat everyone,” says Mae.')+
    ' A child called Kit shivers by the stove. The ice is melting.'
  }
  function crossing(r,route,rescue){
@@ -89,8 +230,8 @@ export function makeSession({seats,scenes,check,score,combine,die,randomId}){
   const lost=!r.ok&&scrub&&before.cargo>1?1:0
   const cargo=before.cargo-lost
   const story=[]
-  story.push(r.ok?(call?'“Nightjar here.” A nurse unbolts the door.':'The compressor coughs. Frost spreads over the coils.'):
-   (lost?'The ice gives out. One case spoils before the nurse gets there.':scrub?'The nurse cracks the last case open in time, but the delay costs the ward its night shift.':'You lose precious minutes, but the fresh ice saves every dose.'))
+  story.push(r.ok?(call?'“Nightjar here.” Mae unbolts the door.':'The compressor coughs. Frost spreads over the coils.'):
+   (lost?'The ice gives out. One case spoils before Mae gets there.':scrub?'Mae cracks the last case open in time, but the delay costs the ward its night shift.':'You lose precious minutes, but the fresh ice saves every dose.'))
   if(call)story.push(scrub?'The scrubbed register broadcasts only bed numbers.':'A Jackal lookout repeats the patients’ names back to you.')
   if(r.comp)story.push('A siren brings a patrol to the gate. The night courier demands two checkpoints.')
   const trace=exposed?'Register broadcast':'Names protected'
@@ -101,15 +242,15 @@ export function makeSession({seats,scenes,check,score,combine,die,randomId}){
   const first=scene.lead,second=partner(first)
   const moves=scenes[scene.before?1:0].moves
   const route=scene.plans[first],support=scene.plans[second]
-  const action=moves[0][route],aid=moves[1][support]
+  const action=story.train(scene,first,moves[0][route]),aid=story.train(scene,second,moves[1][support])
   const dice=Array.from({length:2+extra},()=>die(20))
   const points=dice.map(face=>score(face,action.target,action.double))
   const hit=die(20)
   const r=combine({dice,target:action.target,hits:points.reduce((a,b)=>a+b,0),comp:dice.filter(f=>f===20).length},
    {...aid,face:hit,hits:score(hit,aid.target,aid.double),complications:Number(hit===20)},action.difficulty)
   const outcome=scene.before?clinic(scene.before,r,route===0,support===0):crossing(r,route,support===0)
-  const {story,...facts}=outcome
-  return {...r,points,story,outcome:facts,action,aid,spent:extra}
+  const {story:narration,...facts}=outcome
+  return {...r,points,story:narration,outcome:facts,action,aid,spent:extra}
  }
  const linked=(scene,demo)=>demo?!!scene.sent[scene.lead]:seats.every(k=>scene.sent[k])
  const agreed=scene=>seats.every(k=>scene.votes[k]!=null)
@@ -126,12 +267,11 @@ export function makeSession({seats,scenes,check,score,combine,die,randomId}){
  function end(r,choice){
   const creek=choice===0?r.cargo:choice===2?1:0,ward=r.cargo-creek
   const text=[
-   'At dawn the midwife rings the school bell. Families line up for treatment. At Nightjar, the nurse crosses your name off the supply board.',
-   'Kit gets a dose. So does a wounded Jackal. The nurse leaves a light on for you. At Dry Creek a runner sets out empty-handed for the next town.',
-   'The midwife calls at dawn. “It arrived.” Kit is sleeping through the fever. Outside, the Jackals are painting toll signs for '+(r.patrol?'two new checkpoints.':'their new checkpoint.')
+   'At dawn Ruth rings the school bell. Families line up for treatment. At Nightjar, Mae crosses your name off the supply board.',
+   'Kit gets a dose. So does a wounded Jackal. Mae leaves a light on for you. At Dry Creek a runner sets out empty-handed for the next town.',
+   'Ruth calls at dawn. “It arrived.” Kit is sleeping through the fever. Outside, the Jackals are painting toll signs for '+(r.patrol?'two new checkpoints.':'their new checkpoint.')
   ][choice]
-  const echo=r.exposed?' The families on the leaked register will have to move.':
-   r.nix?' Nix slips you a gate key. “You came back for me. I’ll remember that.”':' A rider returns alone to look for Nix.'
+  const echo=r.exposed?' The families on the leaked register will have to move.':''
   return {choice,creek,ward,title:['The long road home','A light in the ward','The price of passage'][choice],text:text+echo+(choice===2?'':r.patrol?' Jackal scouts now watch the road.':' The back road is still a secret.')}
  }
  function ballot(scene,who,demo){
@@ -141,7 +281,7 @@ export function makeSession({seats,scenes,check,score,combine,die,randomId}){
   const blocked=choices.length===3?'':scene.result.outcome.cargo<2?'There’s only one case. You can’t split it.':'The courier route needs both clinic tips.'
   const final=scene.ending
   return {choices,blocked,revision:scene.revision,pick,partnerVoted:other!==null,
-   other:agreed(scene)?other:null,conflict:!final&&agreed(scene),final,
+   other:agreed(scene)?other:null,conflict:!scene.delivery&&agreed(scene),final,
    kept:final?(who===seats[0]?final.creek:final.ward)>0:null}
  }
  function view(who,demo=false){
@@ -149,24 +289,42 @@ export function makeSession({seats,scenes,check,score,combine,die,randomId}){
   const chapter=scene.before?2:1,content=scenes[chapter-1],team=linked(scene,demo)
   const mine=scene.plans[who]??null,ally=scene.plans[other]??null
   const both=mine!==null&&ally!==null
-  const choices=content.moves[role]
+  const choices=content.moves[role].map(m=>story.train(scene,who,m))
+  const crew=story.roster(scene)
   return {id:scene.id,demo,round:scene.round,chapter,title:content.title,opening:opening(scene.before),
    onFoot:scene.before?.truck===false,cargo:scene.before?.cargo??3,ap:scene.before?.ap||0,
+   crew,voice:story.voice(scene),contacts:story.contacts(scene),fight:story.field(scene),
    lead:main,clue:content.clues[role],promise:promises[seats.indexOf(who)],tip:content.tips[role],link:content.link,
    sent:!!scene.sent[who],signal:demo||scene.sent[other]?content.tips[1-role]:'',linked:team,
    moves:team?choices:choices.slice(0,2),mine,partner:ally!==null,both,
    // The private clues and promises never become part of the joint plan.
-   joint:both?{action:content.moves[0][scene.plans[scene.lead]],aid:content.moves[1][scene.plans[partner(scene.lead)]]}:null,
-   aides:demo?content.moves[1]:undefined,
+   joint:both?{action:story.train(scene,scene.lead,content.moves[0][scene.plans[scene.lead]]),
+    aid:story.train(scene,partner(scene.lead),content.moves[1][scene.plans[partner(scene.lead)]])}:null,
+   aides:demo?content.moves[1].map(m=>story.train(scene,other,m)):undefined,
    replay:!!scene.replay?.[who],partnerReplay:!!scene.replay?.[other],result:scene.result,decision:ballot(scene,who,demo)}
  }
  function run(who,b){
   const demo=b.demo===true,scene=get(who,demo)
   if(b.op==='read')return view(who,demo)
   check(scene.id===b.id,'Practice changed. Open the drill again.')
-  if(b.op==='vote'||b.op==='undoVote'){
+  if(b.op==='background'||b.op==='reselect'){
+   check(!scene.before&&!story.roster(scene).ready,'Your crew is already on the road.')
+   if(b.op==='reselect'){
+    check(scene.jobs[who]!=null,'Choose a background first.')
+    delete scene.jobs[who]
+   }else{
+    check(scene.jobs[who]==null&&(b.choice===0||b.choice===1),'Choose a background for your own character.')
+    scene.jobs[who]=b.choice
+    if(demo)scene.jobs[partner(who)]=1-b.choice
+   }
+   return view(who,demo)
+  }
+  check(story.roster(scene).ready,'Choose a background for each character first.')
+  if(b.op==='backing'||b.op==='strike'){
+   story.command(scene,who,b,demo)
+  }else if(b.op==='vote'||b.op==='undoVote'){
    const v=ballot(scene,who,demo)
-   check(v&&!v.final&&b.revision===v.revision,'Review the latest decision first.')
+   check(v&&!scene.delivery&&b.revision===v.revision,'Review the latest decision first.')
    if(b.op==='undoVote'){
     check(v.pick!==null&&!v.partnerVoted,'Discuss the two votes together.')
     delete scene.votes[who]
@@ -176,7 +334,10 @@ export function makeSession({seats,scenes,check,score,combine,die,randomId}){
     if(demo)scene.votes[partner(who)]=b.choice
     if(agreed(scene)){
      scene.revision++
-     if(scene.votes[partner(who)]===b.choice)scene.ending=end(scene.result.outcome,b.choice)
+     if(scene.votes[partner(who)]===b.choice){
+      scene.delivery=end(scene.result.outcome,b.choice)
+      story.start(scene)
+     }
     }
    }
   }else if(b.op==='again'){

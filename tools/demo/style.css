@@ -23,7 +23,15 @@ main{overflow:hidden;border-radius:14px;background:var(--panel);border:1px solid
 .panorama{position:relative;height:clamp(266px,27vw,326px);overflow:hidden;border-bottom:1px solid #686246;background:#112122}
 #landscape{position:absolute;inset:0;width:100%;height:100%}
 .clinic,.night .bridge,.walking .truck{display:none}
-.night .clinic{display:initial}
+.night .clinic,.yard .sentry{display:initial}
+.sentry,.noMast .radioMast,.yard .truck{display:none}
+.yard .sky2{stop-color:#583d4a}
+.yard .sky3{stop-color:#c86848}
+.dawn .sky1{stop-color:#28465b}
+.dawn .sky2{stop-color:#bb7961}
+.dawn .sky3{stop-color:#ffcb79}
+.dawn .moon{fill:#ffdf8a}
+.llvoice+.eyebrow,.llnotes+.eyebrow{margin-top:12px}
 .night .sky1{stop-color:#0a1423}
 .night .sky2{stop-color:#25435a}
 .night .sky3{stop-color:#729995}

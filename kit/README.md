@@ -1,10 +1,10 @@
-# Dustwave 14.3 · Two-player beta
+# Dustwave 14.5 · Two-player beta
 
 **Try the short first.** Open **PLAY NOW.html** in a browser. Play Last Light by yourself or pass a device between two players. The first roll changes the second scene. A refresh starts over. For phones that cannot open local HTML, [play the same short online](https://byte-vesper.github.io/Dustwave/).
 
-## Updating from 14.0 or 14.1
+## Updating from an earlier beta
 
-This beta uses the same Docker project, volume and ports as 14.0 and 14.1. Finish any active roll or reply, then back up the table under **Tables → Host tools → Back up table**. Stop the previous beta and keep its Docker volume. Extract 14.3 into a fresh folder and use the same connection mode. On a manual install, reuse your previous Compose project name and private phone address. Confirm the header says v14.3. Practice resets on restart.
+This beta uses the same Docker project, volume and ports as 14.0, 14.1 and 14.3. Finish any active roll or reply, then back up the table under **Tables → Host tools → Back up table**. Stop the previous beta and keep its Docker volume. Extract 14.5 into a fresh folder and use the same connection mode. On a manual install, reuse your previous Compose project name and private phone address. Confirm the header says v14.5. Practice resets on restart.
 
 ## The first ten minutes
 
@@ -12,7 +12,7 @@ This beta uses the same Docker project, volume and ports as 14.0 and 14.1. Finis
 2. **On Windows**, double-click **Start Dustwave.cmd**. Choose 1 to try it on this computer or 2 for phones on trusted Wi-Fi. With 2, enter the computer’s Wi-Fi or Ethernet IPv4 address from the list. Choose the same mode next time. **On other systems**, follow the commands below.
 3. Open [the host table](http://127.0.0.1:14788/) on the computer. Choose two different nicknames. The host is Player 1. Choose **Set up AI later** for the quickest start.
 4. Choose **First session → Connect two phones** if using Wi-Fi. The host displays a separate address for players. Open that exact address on each phone, choose different player numbers, then approve each matching device label on the host. A single browser remembers one player. Use the host and a second player’s phone, or use two phones.
-5. On both devices, select **First session → Practice together**. Read your private clue and promise. **Send radio tip** shares only the short message under the button. Exchange both tips before locking moves to open another route. The lead rolls once. Confirm the role swap at the clinic, where one earned action point buys a third die. Each player votes on the delivery. If you disagree, discuss it and change a vote to finish. No second player yet? Choose **Practice on my own**.
+5. On both devices, select **First session → Practice together**. Pick a background for Rowan or Finch. Read your private clue and promise. **Send radio tip** shares only the short message under the button. Exchange both tips before locking moves to open another route. The lead rolls once. Confirm the role swap at the clinic, where one earned action point buys a third die. Each player votes on the delivery. If you disagree, discuss it and change a vote. Once you agree, Finch calls for help. Rowan gets the first turn to defend the mast. Aim for a low roll and check the combat report to see how ammunition, damage and armor worked. A lost fight still leads to a complete ending. No second player yet? Choose **Practice on my own**.
 6. Open **Game** to start Dead Air. Without a model, tap any story choice or try **Plan together** at the gate. Propose a move and have the other player accept or decline it. On a paired skill test the proposer rolls and a matching support die is added automatically if the lead scores. With AI connected, each player plans a separate action and taps Ready. The GM responds when both are ready.
 7. Open your name on the phone or **Tables** on the computer to revisit First session and **Give feedback**. If setup fails, use the feedback form in **START HERE.html**. The optional JSON stays on your device. Use the [feedback form on GitHub](https://github.com/Byte-Vesper/Dustwave/issues/new?template=playtest.yml) for a written summary. Never attach your JSON, backups or screenshots. No telemetry or automatic uploads. Keep names, keys, addresses, journals, backups and screenshots private.
 
@@ -34,4 +34,4 @@ For phones on a private LAN, put `DUSTWAVE_PHONE_IP=192.168.1.40` in a text file
 - **Add your own files** · In **Tables → Host tools → Library**, import only material you have permission to use. Rulebooks are searchable by everyone at this table. Text PDFs up to 16 MB, UTF-8 text, Markdown and JSON are supported. Scanned pages need OCR. Use Add adventure to download an example for a custom game. Private GM scene notes guide the local model. Adventures require a connected GM. The host confirms an objective on the Map after play.
 - **Backups** · **Host tools → Back up table** downloads an unencrypted file including private notes, campaign saves, restore points and imports. Keep it private. **Restore a copy** accepts a trusted backup from this edition and creates a separate table with fresh approvals. Imported files from other installations or personal campaign builds may be incompatible.
 
-This public beta includes an original guided story and a two-scene practice adventure. It excludes commercial adventure books, book indexes, private saves and access credentials. Use device keyboard dictation for voice input.
+This public beta includes an original guided story and a three-scene practice adventure. It excludes commercial adventure books, book indexes, private saves and access credentials. Use device keyboard dictation for voice input.

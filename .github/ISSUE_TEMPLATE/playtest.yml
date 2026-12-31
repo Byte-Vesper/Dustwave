@@ -35,7 +35,7 @@ body:
     id: experience_notes
     attributes:
       label: What was the first confusing step, or what worked especially well?
-      description: Did your partner’s tip or move change your plan? Was it clear how to settle different votes?
+      description: Did an earlier choice change who helped you? Was it clear how to protect the mast?
     validations:
       required: true
   - type: dropdown

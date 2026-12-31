@@ -1,0 +1,61 @@
+/* Crew, contacts and radio mast. Shared by both editions. */
+.llgrid,.llstack,.llstats,.llcrew,.llreceipt{display:grid;gap:14px;min-width:0}
+.llgrid{grid-template-columns:1fr 1fr;align-items:start;gap:5%}
+.llgrid,.llvoice,.llnotes,.llpilot,.llstack,.llstats,.llreceipt{--accent:var(--green,#a4f597);--amber:var(--gold,#ffcb80);--dim:var(--muted,#bdd9bf);--llcard:#0b1c1a;--rim:var(--edge,#416444)}
+.llgrid :is(p,h2,h3),.llstack :is(h2,h3,p),.llvoice p,.llreceipt p,.llcontact p{margin:0}
+.llgrid h2{font-size:clamp(1.6rem,4vw,2.25rem);line-height:1.1;text-transform:none;letter-spacing:-.025em}
+.lltag,.llpilot,.llstats span{font:700 .78rem/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.llcrew,.llreceipt{padding:18px;border-radius:7px;background:var(--llcard);border:1px solid var(--rim)}
+.llcrew{background:linear-gradient(110deg,#21413a50,transparent),var(--llcard)}
+.llcrew p{line-height:1.52}.llcrew q{display:block;font-style:italic;color:var(--amber);margin-top:8px}
+#dialog .beta140 .llcrew summary{padding:4px 0}
+#dialog .beta140 .llcrew p{font-size:.94rem}
+#dialog .beta140 .llcrew{gap:9px}
+#dialog .beta140 .llmeter i{display:block;width:auto;height:auto;border-radius:0;background:var(--rim)}
+#dialog .beta140 .llmeter b{background:var(--accent);border-radius:0}
+#dialog .beta140 .llstats>div:first-child .llmeter b{background:#ee9954}
+.llhead,.llpilot,.llpartner,.llcontact,.llvoice,.llpool{display:flex;align-items:center;gap:13px;min-width:0}
+.llpilot{gap:8px;margin-bottom:12px}
+.llhead strong{display:block;font-size:1.38rem;margin-top:4px;letter-spacing:-.02em}
+.llhead .lltag,.llvoice .lltag,.llreceipt .lltag{color:var(--amber)}
+svg.llface:not(#landscape):not(.defs),#dialog .beta140 svg.llface{display:block;width:52px;height:auto;flex:none;stroke:none;fill:none;border:1px solid #54685a;border-radius:4px}
+.llhead svg.llface:not(#landscape):not(.defs),#dialog .beta140 .llhead svg.llface{width:86px}
+.llpilot svg.llface:not(#landscape):not(.defs),#dialog .beta140 .llpilot svg.llface{width:28px}
+.llvoice,.llcontact{background:var(--llcard);border-left:2px solid var(--amber);padding:12px 14px;border-radius:2px 6px 6px 2px}
+.llvoice p,.llcontact p{font-size:.96rem;line-height:1.4;margin-top:3px}
+.llcontact{border-color:var(--rim);color:var(--dim)}
+.llnotes .llcontact,.llnotes p,.llnotes .llreceipt,.copy+.llvoice,.clue+.llvoice,.copy+.llnotes,.llvoice+.llnotes,.llnotes+.llpilot{margin-top:12px}
+.llnotes p,.llhint,.llpartner small,.llstats small{color:var(--dim);font-size:.9rem;line-height:1.45}
+.llnotes summary{color:var(--accent);cursor:pointer}
+.llstats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.llstats>div{background:var(--llcard);padding:9px 10px;border:1px solid var(--rim);border-radius:5px}
+.llstats :first-child>span,.llstats :last-child>span,.llwarn{color:var(--amber)}
+.llstats strong{display:block;font:700 1.7rem ui-monospace,monospace;margin:2px 0}
+.llstats .llmeter{display:flex;gap:3px;height:6px;margin-block:5px}
+.llmeter>*{flex:1;background:var(--rim)}
+.llmeter b{background:var(--accent)}.llstats div:first-child .llmeter b{background:#ee9954}
+.llreceipt{gap:8px;padding:14px}
+.llreceipt p{font-size:.92rem;color:var(--dim)}
+.llreceipt p+.lltag{margin-top:5px;border-top:1px dashed var(--rim);padding-top:12px}
+.llpool{font-size:.92rem;gap:8px;color:var(--accent)}
+.llpool b{display:grid;place-items:center;border:1px solid var(--accent);border-radius:5px;width:34px;height:34px;font:700 1rem ui-monospace,monospace}
+.llpool b.llmiss{border-color:var(--rim);color:var(--dim)}
+#dialog .beta140 :is(.llgrid,.llvoice,.llnotes,.llpilot,.llstack,.llstats,.llreceipt){--llcard:#0a1e10;--accent:#a8f29f;--amber:#ffcf80;--dim:#b4d3b6;--rim:#3c6146}
+#dialog .beta140 .llgrid{grid-template-columns:1fr;gap:15px}
+#dialog .beta140 .llgrid h2{font-size:1.4rem}
+#dialog .beta140 .llstats small{font-size:.76rem}
+#dialog .beta140 .llstats strong small{display:inline}
+#dialog .beta140 .llstats span{font-size:.7rem}
+#dialog .beta140 .llstats>div{padding:8px}
+#dialog .beta140 .llstack h3{margin:0}
+#dialog .beta140 .llstack .llhint,#dialog .beta140 .llcontact p{font-size:.9rem}
+@media(max-width:720px){
+ .llgrid{grid-template-columns:1fr;gap:18px}.llstack{gap:12px}
+ .llcrew,.llreceipt{padding:13px}.llvoice,.llcontact{padding:11px;gap:10px}
+ .llhead svg.llface:not(#landscape):not(.defs),#dialog .beta140 .llhead svg.llface{width:68px}
+ .lltag{font-size:.72rem}
+ .llgrid.llmeet>.llstack:first-child{display:contents}
+ .llmeet .llpartner{order:3;border-top:1px solid var(--rim);padding-top:14px}
+ .llhead strong{font-size:1.2rem}
+ .llstats{gap:6px}.llstats>div{padding:8px}.llstats span{font-size:.71rem}.llstats small{font-size:.78rem}
+}

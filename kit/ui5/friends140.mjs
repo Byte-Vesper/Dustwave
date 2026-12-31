@@ -1,8 +1,10 @@
+import {radioCards} from './lastlight145.mjs'
 import {ids} from './table-options.mjs'
 import {form140,review140,report140,file140,save140} from './feedback140.mjs'
 const $=id=>document.getElementById(id)
 export function friends({state,modal,esc,problem,phoneCall}){
- let last=null,serial=0,clock,feedback
+ const cards=radioCards()
+ let last=null,serial=0,clock,feedback,dawn
  const paragraph=x=>'<p>'+esc(x)+'</p>'
  const tip=x=>'<p class="fine140">'+esc(x)+'</p>'
  const btn=(k,t,desc='')=>'<button type="button" class="pick135" data-beta="'+k+'"><span><b>'+esc(t)+'</b>'+(desc?'<small>'+esc(desc)+'</small>':'')+'</span><i aria-hidden="true">›</i></button>'
@@ -14,11 +16,11 @@ export function friends({state,modal,esc,problem,phoneCall}){
   exit()
   const s=state(),player=s.room.profiles[ids.indexOf(s.who)].name
   const linked=s.access?.address
-  show('First session','<section><small>First game · 14.3</small><b>'+esc('Welcome, '+player)+'</b>'+
-   paragraph('One player takes the lead. The other can help. Try a practice roll, then play Dead Air together.')+'</section>'+
+  show('First session','<section><small>First game · 14.5</small><b>'+esc('Welcome, '+player)+'</b>'+
+   paragraph('Start with Last Light. Pick your crew’s backgrounds, learn the dice and defend a radio mast. Your saved game stays separate.')+'</section>'+
    (s.admin?btn('phones',linked?'Phone access':'Connect two phones',linked?'Match device labels and approve each player':'Optional · the computer can play as Player 1'):'')+
-   btn('duo','Practice together','Last Light · swap roles, trade tips and agree on a destination')+
-   btn('solo','Practice on my own','Learn the dice with a simulated partner')+
+   btn('duo','Practice together','Last Light · two screens, three scenes, about 8 minutes')+
+   btn('solo','Practice on my own','Play Last Light with a simulated partner')+
    btn('how','Play Dead Air',s.ready?'Plan together with the local GM':'Use guided choices without a model')+
    btn('feedback','Give feedback','Review a private file before sharing it')+
    (s.admin?btn('tests','Check player setups','Run the automated playtester'):''),
@@ -54,30 +56,41 @@ export function friends({state,modal,esc,problem,phoneCall}){
   return text+v.choices.map((m,i)=>v.pick===i?'':btn('vote'+i,(v.conflict&&v.other===i?'Agree · ':'')+m.label,m.cost)).join('')+(v.blocked?tip(v.blocked):'')
  }
  function draw(p){
+  const drill='<div id="drill140" role="status" hidden></div>'
+  const seat=state().who
+  const practicePanel=html=>{
+   show('Last Light',drill+html,null,null)
+   const close=$('bottom').querySelector('[data-do=x]')
+   if(close)close.textContent='Close practice'
+  }
+  if(!p.crew.ready)return practicePanel('<div class="signal140">Meet the crew</div>'+cards.intro(p,seat,btn,false))
+  if(p.fight&&(!p.fight.finished||dawn!==p.id)){
+   return practicePanel('<div class="signal140">Scene 3 of 3 · Nightjar yard</div>'+cards.yard(p,seat,btn,false))
+  }
   const r=p.result,done=p.chapter===2,v=p.decision,finished=!!v?.final
-  const step=finished||v?.pick!=null?4:r?3:p.both?2:1
+  const step=v?.pick!=null?4:r?3:p.both?2:1
   const labels=done?['Plan','Roll','Result','Vote']:['Plan','Roll','Result']
   const line='<div class="step140">'+labels.map((x,i)=>'<span class="'+(i<step?'on':'')+'">'+(i+1)+' '+x+'</span>').join('')+'</div>'
   const ally=state().room.profiles[1-ids.indexOf(state().who)].name
   const partner=p.demo?'Your simulated partner':esc(ally)
-  let text='<div class="signal140">Scene '+p.chapter+' of 2 · '+esc(p.title)+'</div>'+line+
+  let text='<div class="signal140">Scene '+p.chapter+' of 3 · '+esc(p.title)+'</div>'+line+
     '<div class="roles141">'+(r?cases(r.outcome.cargo)+' · '+esc(r.outcome.trace):(p.lead?'You lead':'You assist')+' · '+partner+(p.lead?' assists':' leads')+' · '+cases(p.cargo))+'</div>'
   if(!r){
    if(p.mine===null){
-    text+=paragraph(p.opening)+'<section class="clue140"><small>Private field note</small>'+paragraph(p.clue)+tip(p.promise)+'</section>'+
+    text+=cards.roster(p,seat)+paragraph(p.opening)+cards.voice(p.voice)+'<section class="clue140"><small>Private field note</small>'+paragraph(p.clue)+tip(p.promise)+'</section>'+
      (p.signal?'<section><small>From your partner</small>'+paragraph(p.signal)+'</section>':'')+
      (p.sent?'':btn('signal','Send radio tip',p.tip))+
      (p.linked?tip('Tips exchanged · '+(done?'Courier located':'Ferry located')):tip((p.sent?'Tip sent. Your promise stays private. ':'')+p.link))+
      '<h3>'+(p.lead?'Choose your approach':'Choose how to help')+'</h3>'+
      tip(p.lead?'Your partner’s die counts if you score. A 20 can alert the patrol.':'Your move takes effect even if your die misses. Your die counts if the lead scores.')+
-     p.moves.map((m,i)=>btn('plan'+i,m.label,m.effect+' '+m.skill+' · '+m.target+' or less · '+(p.lead?'Need '+m.difficulty:'One die'))).join('')
+     p.moves.map((m,i)=>btn('plan'+i,m.label,m.effect+' '+m.skill+' · '+m.target+' or less'+(m.bonus?' (+2)':'')+' · '+(p.lead?'Need '+m.difficulty:'One die'))).join('')
     if(p.partner)text+='<div role="status">Your partner is ready.</div>'
    }else if(!p.both){
     text+='<section><small>Your plan</small><b>'+esc(p.moves[p.mine].label)+'</b></section>'+
      '<div role="status">Waiting for your partner. On their device, open First session → Practice together.</div>'+btn('withdraw','Change my plan')
    }else{
     const {action:pick,aid}=p.joint
-    text+='<section><small>Joint plan</small><b>'+esc(pick.label)+'</b>'+tip(pick.effect)+'<b>'+esc(aid.label)+'</b>'+tip(aid.effect)+'</section>'
+    text+='<section><small>Joint plan</small><b>'+esc(pick.label)+'</b>'+tip(pick.effect)+cards.roster(p,p.lead?ids[1-ids.indexOf(seat)]:seat)+'<b>'+esc(aid.label)+'</b>'+tip(aid.effect)+'</section>'
     if(p.demo)text+='<details><summary>Change your partner’s move</summary>'+p.aides.map((m,i)=>aid.label===m.label?'':btn('aid'+i,m.label,m.effect)).join('')+'</details>'
     if(p.lead)text+=tip('You need '+pick.difficulty+(pick.difficulty===1?' success.':' successes.')+' Each die at '+pick.target+' or below scores one. A '+pick.double+' or below scores two. Your partner rolls with you.')+
       (p.ap?tip('You earned '+p.ap+' practice AP at the bridge. Spend 1 for a third die on this last roll, or roll for free. Practice points expire here.'):'')+
@@ -89,23 +102,25 @@ export function friends({state,modal,esc,problem,phoneCall}){
    text+=tip('Practice stays separate. Your campaign, supplies and private journal won’t change.')
   }else{
    const dice='<section><b>'+(r.ok?'Passed':'Missed')+' · '+r.hits+' '+(r.hits===1?'success':'successes')+'</b>'+showDice(r)+'</section>'+
-    paragraph(r.story)+tip((r.assist.leadHits?r.assist.counted?'The assist added '+r.assist.counted+'.':'The assist roll was above its target.':'The lead scored zero, so the assist can’t count.')+
+    paragraph(r.story)+cards.voice(p.voice)+cards.bonds(p)+tip((r.assist.leadHits?r.assist.counted?'The assist added '+r.assist.counted+'.':'The assist roll was above its target.':'The lead scored zero, so the assist can’t count.')+
      (r.gain&&!done?' Carry '+r.gain+' practice AP into scene two.':'')+(r.comp?' A 20 added a complication.':''))+
     '<details><summary>How did the dice add up?</summary>'+
     paragraph('Lead · '+r.action.label+' · Need '+r.action.difficulty)+tip(r.target+' or less scores one. '+r.action.double+' or less scores two.')+
     paragraph('Assist · '+r.aid.label)+tip(r.assist.target+' or less scores one. '+r.aid.double+' or less scores two.')+
     (r.spent?tip('You spent 1 practice AP for the third lead die.'):'')+'</details>'
    text+=v?.pick!=null?'<details><summary>Last roll and story</summary>'+dice+'</details>':dice
-   if(done)text+=decision(p,partner)
+   if(finished)text=decision(p,partner)+cards.dawn(p)+'<details><summary>Combat report</summary>'+cards.yard(p,seat,()=>'',false)+'</details>'
+   else if(done)text+=decision(p,partner)
    if(p.replay)text+='<div role="status">Waiting for '+partner+' to confirm.</div>'
-   else if(finished)text+=btn('again',p.demo?'Play again':p.partnerReplay?'Accept replay':'Replay together','Start again at the bridge')
+   else if(finished)text+=btn('again',p.demo?'Play again':p.partnerReplay?'Accept replay':'Replay together','Choose new backgrounds')
    else if(!done)text+=tip(p.demo?'Bring your simulated partner to the clinic.':'Both players confirm to swap roles. Your result carries over.')
    if(finished)text+=btn('feedback','Give feedback')
   }
   const next=finished||r&&!done&&!p.replay
   const nav=next?'<button type="button" data-beta="'+(done?'how':'again')+'" class="primary">'+(done?'Play Dead Air':p.demo?'To the clinic':p.partnerReplay?'Accept role swap':'Swap roles')+'</button>':''
-  show('Last Light','<div id="drill140" role="status" hidden></div>'+text,null,null,back+nav)
-  if(nav)$('bottom').querySelector('[data-do=x]')?.remove()
+  if(!nav)return practicePanel(text)
+  show('Last Light',drill+text,null,null,back+nav)
+  $('bottom').querySelector('[data-do=x]')?.remove()
  }
  // Recover by reading the server. A lost response must never replay a move,
  // spend another practice point or roll again after the phone wakes up.
@@ -116,12 +131,13 @@ export function friends({state,modal,esc,problem,phoneCall}){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6000)
   const sync=()=>{if(serial===req&&$('dialog').open&&$('drill140'))practice('read',demo).catch(e=>problem(e.message))}
   try{
-   const reply=await phoneCall('practice140',{op,demo,id:last?.id,choice,extra,revision:last?.decision?.revision},controller.signal)
+   const reply=await phoneCall('practice140',{op,demo,id:last?.id,choice,extra,revision:last?.fight?.version??last?.decision?.revision},controller.signal)
    if(!stillHere())return
    const p=reply.practice
    if(!p)throw Error('Reopen First session.')
    if(!last||!$('drill140')?.hidden||JSON.stringify(last)!==JSON.stringify(p)){
     const previous=last?.id===p.id&&last?.mine===p.mine&&!!last?.result===!!p.result&&last?.both===p.both&&
+      last?.fight?.version===p.fight?.version&&last?.crew?.ready===p.crew.ready&&
       last?.decision?.pick===p.decision?.pick&&last?.decision?.revision===p.decision?.revision
     const open=previous&&$('body').querySelector('details[open]'),scroll=$('body').scrollTop
     draw(p)
@@ -170,6 +186,10 @@ export function friends({state,modal,esc,problem,phoneCall}){
   }
   if(action==='duo'||action==='solo'){exit();return practice('read',action==='solo')}
   if(!last)return
+  if(action==='dawn'&&last.fight?.finished){dawn=last.id;return draw(last)}
+  if(action==='reselect')return practice('reselect',last.demo)
+  if(/^job[01]$/.test(action))return practice('background',last.demo,Number(action.at(-1)))
+  if(/^backing[0-3]$|^strike[0-2]$/.test(action))return practice(action.slice(0,-1),last.demo,Number(action.at(-1)))
   if(action==='bonus')return practice('roll',last.demo,undefined,1)
   if(action==='sync')return practice('read',last.demo)
   if(/^(plan|vote)[012]$|^aid[01]$/.test(action))return practice(action.slice(0,-1),last.demo,Number(action.at(-1)))

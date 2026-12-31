@@ -46,7 +46,7 @@ export function hostTools({current,esc,modal,toast,problem,send,request,connecti
    if(!s.setup)return
    const {adventures}=await call('list')
    const choices=adventures.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.title)+'</option>').join('')
-   panel('Welcome to Dustwave',group('1 of 2 · Dustwave 14.3','Who’s playing?')+field('title','Table name',40,'Home table')+
+   panel('Welcome to Dustwave',group('1 of 2 · Dustwave 14.5','Who’s playing?')+field('title','Table name',40,'Home table')+
     '<div class="fields135">'+field('p1','Player 1 · Host',24)+field('p2','Player 2',24)+'</div>'+
     '<label>Starting campaign<select name="adventure"><option value="dead-air">Dead Air · guided start</option>'+choices+'</select></label>'+
     hint('These names also appear on your starting sheets. Edit them later in Table & players. Phone access starts off.'),
@@ -71,7 +71,7 @@ export function hostTools({current,esc,modal,toast,problem,send,request,connecti
    const editNames='<button type="button" id="names141">‹ Edit names</button>'
    const edit=()=>$('names141').onclick=()=>open('setup',id).catch(e=>problem(e.message))
    panel('Local game master',group('2 of 2 · Choose how to play',id.p1+' + '+id.p2)+
-    '<h3>Start with the guided adventure</h3>'+hint('Learn the dice in Last Light, then make choices together in Dead Air. Both work without a model. You can connect one later.')+
+    '<h3>Start with the guided adventure</h3>'+hint('Meet your crew and learn combat in Last Light, then play a saved campaign in Dead Air. Both work without a model. You can connect one later.')+
     '<button type="button" id="ai141" class="pick135"><span><b>Connect local AI now</b><small>Optional · for freeform play</small></span><i aria-hidden="true">›</i></button>',
     'Set up AI later',()=>save(null,false),editNames)
    $('bottom').querySelector('.primary').id='later136'

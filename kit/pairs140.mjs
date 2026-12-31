@@ -114,6 +114,7 @@ const checks=[
  }],
  ['Practice privacy and one roll',({a,b})=>{
   const session=practice(()=>6),read=k=>session.view(k,false)
+  for(const seat of seats)session.run(seat,{id:read(seat).id,op:'background',choice:Number(seat===a)})
   if(!read(a).lead){
    for(const k of seats)session.run(k,{op:'plan',choice:0,id:read(k).id})
    session.run(b,{op:'roll',id:read(b).id})

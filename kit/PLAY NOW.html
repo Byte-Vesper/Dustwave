@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'sha256-aE3p3d26JvfWOuJmBRdh/TdzS+MJy7Db8evpdMULX7g='; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'sha256-Tlin1Sk8E+WAT/BUpGst16zcs71IE1kFPymlAh0x7zo='; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1919">
 <meta name="description" content="Save a convoy and deliver its medicine in this short 2d20 tabletop adventure. Play solo or pass one device between two people.">
@@ -33,7 +33,15 @@ main{overflow:hidden;border-radius:14px;background:var(--panel);border:1px solid
 .panorama{position:relative;height:clamp(266px,27vw,326px);overflow:hidden;border-bottom:1px solid #686246;background:#112122}
 #landscape{position:absolute;inset:0;width:100%;height:100%}
 .clinic,.night .bridge,.walking .truck{display:none}
-.night .clinic{display:initial}
+.night .clinic,.yard .sentry{display:initial}
+.sentry,.noMast .radioMast,.yard .truck{display:none}
+.yard .sky2{stop-color:#583d4a}
+.yard .sky3{stop-color:#c86848}
+.dawn .sky1{stop-color:#28465b}
+.dawn .sky2{stop-color:#bb7961}
+.dawn .sky3{stop-color:#ffcb79}
+.dawn .moon{fill:#ffdf8a}
+.llvoice+.eyebrow,.llnotes+.eyebrow{margin-top:12px}
 .night .sky1{stop-color:#0a1423}
 .night .sky2{stop-color:#25435a}
 .night .sky3{stop-color:#729995}
@@ -161,6 +169,68 @@ dialog h2{font-size:1.58rem}dialog p{margin:13px 0 0}dialog strong{color:var(--w
  .replay{flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Crew, contacts and radio mast. Shared by both editions. */
+.llgrid,.llstack,.llstats,.llcrew,.llreceipt{display:grid;gap:14px;min-width:0}
+.llgrid{grid-template-columns:1fr 1fr;align-items:start;gap:5%}
+.llgrid,.llvoice,.llnotes,.llpilot,.llstack,.llstats,.llreceipt{--accent:var(--green,#a4f597);--amber:var(--gold,#ffcb80);--dim:var(--muted,#bdd9bf);--llcard:#0b1c1a;--rim:var(--edge,#416444)}
+.llgrid :is(p,h2,h3),.llstack :is(h2,h3,p),.llvoice p,.llreceipt p,.llcontact p{margin:0}
+.llgrid h2{font-size:clamp(1.6rem,4vw,2.25rem);line-height:1.1;text-transform:none;letter-spacing:-.025em}
+.lltag,.llpilot,.llstats span{font:700 .78rem/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.llcrew,.llreceipt{padding:18px;border-radius:7px;background:var(--llcard);border:1px solid var(--rim)}
+.llcrew{background:linear-gradient(110deg,#21413a50,transparent),var(--llcard)}
+.llcrew p{line-height:1.52}.llcrew q{display:block;font-style:italic;color:var(--amber);margin-top:8px}
+#dialog .beta140 .llcrew summary{padding:4px 0}
+#dialog .beta140 .llcrew p{font-size:.94rem}
+#dialog .beta140 .llcrew{gap:9px}
+#dialog .beta140 .llmeter i{display:block;width:auto;height:auto;border-radius:0;background:var(--rim)}
+#dialog .beta140 .llmeter b{background:var(--accent);border-radius:0}
+#dialog .beta140 .llstats>div:first-child .llmeter b{background:#ee9954}
+.llhead,.llpilot,.llpartner,.llcontact,.llvoice,.llpool{display:flex;align-items:center;gap:13px;min-width:0}
+.llpilot{gap:8px;margin-bottom:12px}
+.llhead strong{display:block;font-size:1.38rem;margin-top:4px;letter-spacing:-.02em}
+.llhead .lltag,.llvoice .lltag,.llreceipt .lltag{color:var(--amber)}
+svg.llface:not(#landscape):not(.defs),#dialog .beta140 svg.llface{display:block;width:52px;height:auto;flex:none;stroke:none;fill:none;border:1px solid #54685a;border-radius:4px}
+.llhead svg.llface:not(#landscape):not(.defs),#dialog .beta140 .llhead svg.llface{width:86px}
+.llpilot svg.llface:not(#landscape):not(.defs),#dialog .beta140 .llpilot svg.llface{width:28px}
+.llvoice,.llcontact{background:var(--llcard);border-left:2px solid var(--amber);padding:12px 14px;border-radius:2px 6px 6px 2px}
+.llvoice p,.llcontact p{font-size:.96rem;line-height:1.4;margin-top:3px}
+.llcontact{border-color:var(--rim);color:var(--dim)}
+.llnotes .llcontact,.llnotes p,.llnotes .llreceipt,.copy+.llvoice,.clue+.llvoice,.copy+.llnotes,.llvoice+.llnotes,.llnotes+.llpilot{margin-top:12px}
+.llnotes p,.llhint,.llpartner small,.llstats small{color:var(--dim);font-size:.9rem;line-height:1.45}
+.llnotes summary{color:var(--accent);cursor:pointer}
+.llstats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.llstats>div{background:var(--llcard);padding:9px 10px;border:1px solid var(--rim);border-radius:5px}
+.llstats :first-child>span,.llstats :last-child>span,.llwarn{color:var(--amber)}
+.llstats strong{display:block;font:700 1.7rem ui-monospace,monospace;margin:2px 0}
+.llstats .llmeter{display:flex;gap:3px;height:6px;margin-block:5px}
+.llmeter>*{flex:1;background:var(--rim)}
+.llmeter b{background:var(--accent)}.llstats div:first-child .llmeter b{background:#ee9954}
+.llreceipt{gap:8px;padding:14px}
+.llreceipt p{font-size:.92rem;color:var(--dim)}
+.llreceipt p+.lltag{margin-top:5px;border-top:1px dashed var(--rim);padding-top:12px}
+.llpool{font-size:.92rem;gap:8px;color:var(--accent)}
+.llpool b{display:grid;place-items:center;border:1px solid var(--accent);border-radius:5px;width:34px;height:34px;font:700 1rem ui-monospace,monospace}
+.llpool b.llmiss{border-color:var(--rim);color:var(--dim)}
+#dialog .beta140 :is(.llgrid,.llvoice,.llnotes,.llpilot,.llstack,.llstats,.llreceipt){--llcard:#0a1e10;--accent:#a8f29f;--amber:#ffcf80;--dim:#b4d3b6;--rim:#3c6146}
+#dialog .beta140 .llgrid{grid-template-columns:1fr;gap:15px}
+#dialog .beta140 .llgrid h2{font-size:1.4rem}
+#dialog .beta140 .llstats small{font-size:.76rem}
+#dialog .beta140 .llstats strong small{display:inline}
+#dialog .beta140 .llstats span{font-size:.7rem}
+#dialog .beta140 .llstats>div{padding:8px}
+#dialog .beta140 .llstack h3{margin:0}
+#dialog .beta140 .llstack .llhint,#dialog .beta140 .llcontact p{font-size:.9rem}
+@media(max-width:720px){
+ .llgrid{grid-template-columns:1fr;gap:18px}.llstack{gap:12px}
+ .llcrew,.llreceipt{padding:13px}.llvoice,.llcontact{padding:11px;gap:10px}
+ .llhead svg.llface:not(#landscape):not(.defs),#dialog .beta140 .llhead svg.llface{width:68px}
+ .lltag{font-size:.72rem}
+ .llgrid.llmeet>.llstack:first-child{display:contents}
+ .llmeet .llpartner{order:3;border-top:1px solid var(--rim);padding-top:14px}
+ .llhead strong{font-size:1.2rem}
+ .llstats{gap:6px}.llstats>div{padding:8px}.llstats span{font-size:.71rem}.llstats small{font-size:.78rem}
+}
 </style>
 </head>
 <body>
@@ -219,7 +289,7 @@ dialog h2{font-size:1.58rem}dialog p{margin:13px 0 0}dialog strong{color:var(--w
 <path class="clinic" fill="url(#stars)" opacity=".65" d="M0 0h1280v185H0z"/>
 <circle cx="973" cy="165" r="270" fill="url(#glow)"/>
 <g clip-path="url(#disc)" class="bridge"><path d="M860 55h226v102H860zM860 160h226v13H860zM860 176h226v10H860zM860 190h226v8H860zM860 203h226v7H860zM860 217h226v5H860zM860 230h226v5H860z" fill="#ffe394"/></g>
-<circle class="clinic" fill="#dbefd2" cx="899" cy="101" r="42"/>
+<circle class="clinic moon" fill="#dbefd2" cx="899" cy="101" r="42"/>
 <path d="m531 92 131-9 43 6 19 7 52 10 49 4-217 1zM805 139l42-7 25 2 47 6-154 2zM1082 70l72-15 87 2 39 11v7l-160-2-91-3zM962 122l80-6 44 4 30-5 21 6 49 5z" fill="#ffcf9c" opacity=".27"/>
 <path d="M0 194h510l134-18 60 10 40-12 77 7 38-13 20 2 11 14 38 9 29 14 89-32 39-4 41-32 75-7 79 8v260H0z" fill="#72464a"/>
 <path d="M0 185h546l64-25 7-55 45-8 17 9 8 39 40 17 47 34 40 8 21-17 17-32 17-8 11 8 7 34 68 40 58 4 62-21 89-34 21-79 18-7 33 4 12 15 32-5v294H0z" fill="#543b3e"/>
@@ -237,7 +307,7 @@ dialog h2{font-size:1.58rem}dialog p{margin:13px 0 0}dialog strong{color:var(--w
 <path d="m972 301-25 10m17-17 11 11m12-19-16 23m44-22-24 35m-65-40 16 38" stroke="#0d1d1c" stroke-width="3"/>
 </g>
 <g class="clinic">
-<use href="#mast" transform="translate(1132 10) scale(1)"/>
+<use class="radioMast" href="#mast" transform="translate(1132 10) scale(1)"/>
 <path fill="#102123" d="M0 255h1280v145H0zM730 257v-74h32v-30h99v14h80v-62h134v17h63v38h107v97z"/>
 <path fill="#1f403b" d="M933 118h57v133h-57zm150 19h59v112h-59zm-325 30h91v83h-91z"/>
 <path fill="#ffdc8e" d="M956 136h10v11h11v10h-11v11h-10v-11h-11v-10h11zM1010 190h38v61h-38zm91-29h10v29h-10zm17 0h10v29h-10zm-343 38h11v17h-11zm19 0h11v17h-11z"/>
@@ -255,6 +325,14 @@ dialog h2{font-size:1.58rem}dialog p{margin:13px 0 0}dialog strong{color:var(--w
 </g><g class="bridge"><path d="M892 292v-87" stroke="#132022" stroke-width="6"/><path d="m873 217 19-19 19 19-19 19z" fill="#ffbe65" stroke="#402e2a" stroke-width="3"/><path d="M892 209v9m0 5v3" stroke="#442721" stroke-width="4"/></g>
 <path d="m650 400 134-33 78-30 31 4 92 21 144-45 151-21v104z" fill="#071317"/>
 <use href="#yucca" transform="translate(1151 346) scale(1.23)"/><use href="#yucca" transform="translate(1000 390) scale(.69)"/>
+<g class="sentry" transform="translate(830 215)">
+<path fill="#081718" d="M-48 70 -34 45H-9V28H17V45H40L55 70Z"/>
+<path fill="#34454a" d="M-35 52h73l6 8h-85zM-25 30l-8-14 7-30h51l14 30-11 14Z"/>
+<path fill="#122222" d="M-42 -11h69l12 9h-79zm10 21H1v11h-33zM8-3l68-25 4 10L12 7Z"/>
+<path fill="#ff8759" d="M-20 11h6v6h-6zm10 0h6v6h-6zM72-30l6-3 5 15-7 3z"/>
+<circle fill="#ea643f" cx="7" cy="7" r="10"/><circle fill="#ffdda2" cx="7" cy="7" r="5"/>
+<path d="M9 8 300-100" stroke="#ff8968" stroke-width="2" opacity=".65"/>
+</g>
 <path d="M0 0h1280v400H0z" fill="url(#shadow)"/><path d="M0 0h1280v400H0z" fill="url(#lines)"/>
 </svg>
 
@@ -262,7 +340,7 @@ dialog h2{font-size:1.58rem}dialog p{margin:13px 0 0}dialog strong{color:var(--w
 </section>
 <section id="game" tabindex="-1" aria-live="polite" aria-atomic="true"><noscript>Enable JavaScript to play Last Light in this browser.</noscript></section>
 </main>
-<footer><span>Dustwave 14.3 &nbsp;·&nbsp; Browser edition</span><nav><a id="full" href="https://github.com/Byte-Vesper/Dustwave/releases/tag/v14.3.0-beta.1" rel="noreferrer" target="_blank">Full game ↗</a><a href="https://github.com/Byte-Vesper/Dustwave/issues/new?template=playtest.yml" rel="noreferrer" target="_blank">Feedback ↗</a></nav></footer>
+<footer><span>Dustwave 14.5 &nbsp;·&nbsp; Browser edition</span><nav><a id="full" href="https://github.com/Byte-Vesper/Dustwave/releases/tag/v14.5.0-beta.1" rel="noreferrer" target="_blank">Full game ↗</a><a href="https://github.com/Byte-Vesper/Dustwave/issues/new?template=playtest.yml" rel="noreferrer" target="_blank">Feedback ↗</a></nav></footer>
 </div>
 <dialog id="dialog" aria-labelledby="helpTitle"><div id="detail"></div><form method="dialog"><button class="primary" value="close">Back to game</button></form></dialog>
 <script>'use strict'
@@ -274,10 +352,273 @@ function combine(lead,aid,difficulty){
  const counted=lead.hits>0?aid.hits:0,hits=lead.hits+counted
  return {...lead,hits,comp:lead.comp+aid.complications,ok:hits>=difficulty,gain:Math.max(0,hits-difficulty),assist:{...aid,counted,leadHits:lead.hits}}
 }
+function damage(count,dr,roll=die,called=''){
+ const loc=called?0:roll(20),part=called||['head','torso','left arm','right arm','left leg','right leg'][[2,8,11,14,17,20].findIndex(i=>loc<=i)]
+ const dice=Array.from({length:count},()=>roll(6)),effects=dice.filter(d=>d>4).length
+ const raw=dice.reduce((s,d)=>s+[0,1,2,0,0,1,1][d],0)
+ return {part,dice,effects,raw,total:Math.max(0,raw-dr)}
+}
+function lastMile({seats,score,damage,check,die}){
+ const crew=[
+  {key:'rowan',name:'Rowan Pike',job:'Dry Creek · Convoy guide',
+   intro:'You know every pothole between the salt flats and Dry Creek. Today the road ends forty feet sooner than it did yesterday.',
+   line:'That bridge held up my wedding party. It ought to hold up a truck.'},
+  {key:'finch',name:'Finch Hale',job:'Nightjar · Radio operator',
+   intro:'You grew up under the clinic’s radio mast. Your first words went out over three counties when the talk switch stuck.',
+   line:'I’ve got a weather report, two marriage proposals and a distress call. Guess which one’s for us.'}
+ ]
+ const jobs=[
+  {label:'Road mechanic',detail:'+2 to Repair and Science. Better at fixing the crossing and shutting down the gun.',skills:['Repair','Science']},
+  {label:'Caravan scout',detail:'+2 to Speech, Survival and Small Guns. Better at talking the truck through and shooting.',skills:['Speech','Survival','Small Guns']}
+ ]
+ const radio={
+  nix:{key:'nix',name:'Nix',job:'Jackal outrider'},
+  mae:{key:'mae',name:'Mae',job:'Nightjar nurse'},
+  ruth:{key:'ruth',name:'Ruth',job:'Dry Creek midwife'}
+ }
+ const message=(key,line)=>({...radio[key],line})
+ function roster(s){
+  const people=crew.map((p,i)=>({...p,seat:seats[i],background:jobs[s.jobs[seats[i]]]?.label||null}))
+  return {people,ready:people.every(p=>p.background),jobs}
+ }
+ function train(s,k,m){
+  const bonus=jobs[s.jobs[k]]?.skills.includes(m.skill)?2:0
+  return {...m,target:m.target+bonus,bonus}
+ }
+ function voice(s){
+  const r=s.result?.outcome
+  if(!s.before){
+   if(!r)return message('mae','At mile forty-two, hit the brakes. There isn’t a forty-three anymore.')
+   return r.nix?message('nix','My bike’s at the bottom of the river. You saved the loud half. Keep this channel open.'):
+    message('ruth','Your driver says you chose the cooler. That rider’s still calling. I can hear the river getting louder.')
+  }
+  if(!r)return message('ruth','The schoolhouse has eight cots and nine kids. I’ve got the little one on my lap. What can you spare?')
+  return r.exposed?message('mae','That was my patient list on the air. I’ve got to move an entire ward before the Jackals get here.'):
+   message('mae','Nobody out there heard a single name. There’s a kid in bed six who gets to stay a kid tonight.')
+ }
+ function contacts(s){
+  const r=s.result?.outcome||s.before
+  if(!r)return []
+  const links=[{...radio.nix,ok:r.nix,why:r.nix?'You pulled Nix off the bridge.':'You saved the cooler and left Nix on the bank.',
+    bond:r.nix?'Owes you one':'Out of reach',gift:'Strip the gun’s armor to 0 DR',
+    line:'Same lock as the toll gates. Count to three. On second thought, duck.'}]
+  if(s.before&&s.result)links.push({...radio.mae,ok:!r.exposed,why:r.exposed?'The register leaked. Mae is moving patients.':'You kept the ward register private.',
+    bond:r.exposed?'Busy evacuating':'Trusts you',gift:'Close the blast shutters for +3 mast HP',
+    line:'Stole these shutters off an armored car. Let’s find out what the warranty covers.'})
+  if(s.delivery){
+   const ok=s.delivery.creek>0
+   links.push({...radio.ruth,ok,bond:ok?'Grateful':'Still waiting',
+    why:ok?'A case is on its way to Dry Creek.':'All the medicine stayed at Nightjar.',
+    gift:'Send 2 spare rounds for a second burst',
+    line:'Look under the driver’s seat. My husband stashed a box there in the winter of ’82.'})
+  }
+  return links
+ }
+ function response(s){
+  const r=s.result.outcome,f=s.yard,w=f.mast>0
+  const key=f.call?.key
+  const nix=!r.nix?'Next morning, a Jackal boat finds Nix alive. The rider reads your callsign once, then goes silent.':
+   key==='nix'?'Nix turns a brass key into a necklace for Kit. “That’s the last gate I’m opening for those bastards.”':
+   'Nix leaves a brass badge on your seat. It buys one trip through the Jackal lines.'
+  const mae=r.exposed?'Mae relocates the ward under cover of dark. Your next message comes back unopened.':
+   key==='mae'?'Mae paints both your names on the shutters. “Cheaper than a plaque, and a lot harder to steal.”':
+   s.delivery.ward?'Mae puts two cups beside the night kettle. “For the next time you’re passing.”':
+   'Mae makes beds out of the empty packing crates. “Next trip, save me a case.”'
+  const ruth=s.delivery.creek?(key==='ruth'?'Ruth sends a photo of nine kids in the schoolyard. On the back she’s written “Consider us square.”':
+   'Ruth keeps two seats for you at the schoolhouse supper.'):'Ruth takes the long road to the next settlement. She leaves the porch light off.'
+  return {title:w?'Still on the air':'A quieter dawn',line:w?'The mast holds. Dry Creek and Nightjar set up a nightly roll call. You get the first two callsigns.':
+   'The mast folds into the yard. The medicine gets through, but news will travel by bicycle until the next thaw.',
+   notes:[message('nix',nix),message('mae',mae),message('ruth',ruth)]}
+ }
+ function start(s){
+  const r=s.result.outcome
+  s.yard={version:0,gun:4,mast:4,maxMast:4,armor:r.patrol?2:1,ammo:2,call:null,log:[],finished:false}
+ }
+ function options(s){
+  const f=s.yard,seat=seats[f.log.length]
+  const base=[['Single shot','Small Guns',1,1,3],['Burst fire','Small Guns',1,2,5],['Override the yard gun','Science',2,0,0]]
+  return base.map(([label,skill,difficulty,ammo,cd])=>train(s,seat,{label,skill,target:11,double:2,difficulty,ammo,cd,available:ammo<=f.ammo}))
+ }
+ function field(s){
+  const f=s.yard
+  if(!f)return null
+  const actor=f.finished?null:!f.call?seats[1]:seats[f.log.length]
+  return {...f,actor,choices:f.finished||!f.call?[]:options(s),
+    destination:s.delivery.choice===2?'Both settlements':s.delivery.creek?'Dry Creek':'Nightjar',
+    ending:f.finished?response(s):null}
+ }
+ function attack(target,crit,diff){
+  const dice=[die(20),die(20)]
+  const hits=dice.reduce((n,d)=>n+score(d,target,crit),0)
+  return {dice,hits,target,crit,diff,ok:hits>=diff,comp:dice.includes(20)}
+ }
+ function command(s,who,b,demo){
+  const f=s.yard
+  check(f&&!f.finished&&b.revision===f.version,'Review the latest move first.')
+  const actor=field(s).actor
+  check(demo||who===actor,'Wait for your turn in the yard.')
+  check(Number.isInteger(b.choice),'Choose a move.')
+  if(!f.call){
+   check(b.op==='backing','Choose who to call first.')
+   const person=contacts(s)[b.choice]
+   check(b.choice===3||person?.ok,'That contact is unavailable.')
+   f.call=person||{key:'crew',name:'Your crew',job:'No call',line:'You stack the empty crates around the mast. It’s one more layer between the gun and the only radio for miles.'}
+   if(f.call.key==='nix')f.armor=0
+   if(f.call.key==='ruth')f.ammo+=2
+   if(f.call.key==='mae'||f.call.key==='crew'){f.mast+=f.call.key==='mae'?3:1;f.maxMast=f.mast}
+  }else{
+   const move=options(s)[b.choice]
+   check(b.op==='strike'&&move?.available,'Check the ammunition and choose an available move.')
+   const roll=attack(move.target,move.double,move.difficulty)
+   const prior=f.gun,shield=f.mast
+   f.ammo-=move.ammo
+   if(roll.ok){
+    if(!move.cd)f.gun=0
+    else{
+     roll.damage=damage(move.cd,f.armor,die,'torso')
+     f.gun=Math.max(0,f.gun-roll.damage.total)
+    }
+   }
+   let counter=null
+   if(f.gun){
+    counter=attack(13,1,1)
+    if(counter.ok){
+     counter.damage=damage(4+Number(roll.comp),0,die,'torso')
+     f.mast=Math.max(0,f.mast-counter.damage.total)
+    }
+    if(counter.comp)f.gun=Math.max(0,f.gun-1)
+   }
+   f.log.push({actor,move,roll,counter,prior,shield,gun:f.gun,mast:f.mast,ammo:f.ammo})
+   f.finished=!f.gun||!f.mast||f.log.length===2
+   if(f.finished)s.ending=s.delivery
+  }
+  f.version++
+ }
+ return {roster,train,voice,contacts,start,field,command}
+}
+function radioCards(){
+ function portrait(key){
+  const look={
+   rowan:['#dca472','#72b6a6','#e4bb76','M21 45Q16 31 27 19L42 13 55 16 65 29 59 39 50 30 30 36 27 51Z'],
+   finch:['#995a40','#da9d54','#7fc4bc','M21 44Q12 39 19 27Q15 16 26 15Q35 4 43 11Q57 5 61 17Q75 23 62 39L54 30 46 33 37 28 27 44Z'],
+   nix:['#be754f','#dc7353','#e2bb79','M18 43Q15 13 40 11Q65 10 66 39L51 28 28 36 27 49Z'],
+   mae:['#754638','#76b297','#fff0d0','M21 48Q7 32 24 17T57 17Q71 18 63 46L55 38 53 27Q36 39 26 34L27 52Z'],
+   ruth:['#c28b62','#ceb783','#80bfb0','M18 52Q10 12 41 12T63 45L56 34 43 26 26 33 22 48Z'],
+   crew:['#eca25d','#9ad4a2','#eca25d','']
+  }[key]
+  if(!look)return ''
+  const [skin,tone,paper,hair]=look
+  const start='<svg class="llface" viewBox="0 0 84 92" aria-hidden="true" stroke="none" fill="none"><rect width="84" height="92" fill="#142426"/>'+
+   '<circle cx="42" cy="44" r="35" fill="'+paper+'"/><path d="M0 33H84M0 38H84M0 43H84M0 48H84M0 53H84M0 58H84" stroke="#132729" opacity=".22"/>'
+  if(key==='crew')return start+'<path d="M10 77 42 20l32 57H10Z" fill="#102322"/><path d="M42 37v21m0 5v5" stroke="'+tone+'" stroke-width="6"/></svg>'
+  const details={
+   rowan:'<path d="M16 33Q17 10 41 10L57 16 65 28 55 26 40 28Z" fill="#28635a"/><path d="m21 28 41-7 14 4-41 7Z" fill="#162f34"/><path d="m26 54 12 6 14-3 5-6-7 14-9 3-11-5Z" fill="#5c392c"/>',
+   finch:'<g stroke="#152527" stroke-width="4"><path d="M15 41Q14 11 40 10T66 42"/><rect x="12" y="36" width="11" height="19" rx="4" fill="#e2a447"/><path d="M17 54q1 13 25 7" fill="none"/></g><rect x="38" y="58" width="8" height="5" rx="2" fill="#1a2927"/>',
+   nix:'<path d="M15 38 63 27 67 40 18 47Z" fill="#2b3533"/><path d="m28 36 15-3 3 11-15 2zm21-4 11-1 1 11-10 1Z" fill="#ffc76d" stroke="#191e25" stroke-width="3"/><path d="M16 60 51 69 64 57 60 78 35 83Z" fill="#b2422c"/>',
+   mae:'<path d="M18 27 14 14 32 8 61 14 59 27Q37 20 18 27Z" fill="#88b69e"/><path d="M31 16h12m-6-6v12" stroke="#1e4337" stroke-width="4"/><path d="m12 76 13-10 16 25-19-6zm59 0L58 66 45 91l17-6Z" fill="#f2e7c2"/>',
+   ruth:'<path d="M13 46Q5 18 31 10T65 36L56 34 45 24 33 31 24 33Z" fill="#ece0c6"/><g fill="none" stroke="#233332" stroke-width="2"><circle cx="37" cy="42" r="7"/><circle cx="56" cy="41" r="6"/><path d="M44 40h6M21 39l9 3"/></g><path d="M31 52l5 3m17-4-1 4" stroke="#573a2d"/>'
+  }[key]
+  return start+'<path d="M0 92 10 72 33 63H52L75 74 84 92" fill="'+tone+'"/>'+
+   '<path d="M26 64 42 86 57 65 51 61H32Z" fill="#152828"/><path d="M32 47 30 64 43 76 53 64 50 47Z" fill="'+skin+'"/>'+
+   '<path d="M29 52 49 61 34 68Z" fill="#182023" opacity=".5"/><path d="M23 29Q25 17 42 18T60 34L59 48 54 60 45 66 33 62 25 52Q18 53 18 44L23 43Z" fill="'+skin+'"/>'+
+   '<path d="M23 31 44 23 38 37 35 51 42 64 31 59 23 49Z" fill="#301b23" opacity=".22"/>'+
+   '<path d="'+hair+'" fill="#1a2629"/><path d="m31 38 8-2m12 0 7 1m-24 5h5m13-1h4m-11 1 2 7-4 1m-5 5q7 3 13-1" fill="none" stroke="#1a2426" stroke-width="2" stroke-linecap="round"/>'+
+   details+'<path d="M0 87h84M0 90h84" stroke="#142426" opacity=".5"/></svg>'
+ }
+ const actor=(p,seat)=>p.crew.people.find(c=>c.seat===seat)
+ const head=(c,small=c.job)=>'<div class="llhead">'+portrait(c.key)+'<div><div class="lltag">'+small+'</div><strong>'+c.name+'</strong></div></div>'
+ function voice(c,quote=true){
+  return '<div class="llvoice">'+portrait(c.key)+'<div><div class="lltag">'+c.name+' · '+c.job+'</div><p>'+(quote?'“'+c.line+'”':c.line)+'</p></div></div>'
+ }
+ function intro(p,seat,button,shared){
+  const me=actor(p,seat),pal=p.crew.people.find(c=>c.seat!==seat)
+  const seatName=p.demo?'Solo':p.crew.people[0]===me?'Player 1':'Player 2'
+  const help=p.demo?'You direct both characters in the finale. Your partner takes the other background.':'Pick your own background. Both of you can take the same one.'
+  return '<div class="llgrid llmeet"><div class="llstack"><div class="llcrew">'+head(me,seatName+' · '+me.job)+
+   '<p>'+me.intro+'</p><details class="llnotes"><summary>On the radio</summary><q>'+me.line+'</q><p><b>'+pal.name+'</b> · '+pal.intro+'</p><q>'+pal.line+'</q></details></div>'+
+   '<div class="llpartner">'+portrait(pal.key)+'<span>Partner · '+pal.name+'<br><small>'+(pal.background||pal.job)+'</small></span></div></div>'+
+   '<div class="llstack">'+(me.background?'<h3>'+me.background+'</h3><p role="status">Waiting for '+pal.name+' to choose a background on the other device.</p>'+button('reselect','Change background'):
+    '<h3>Choose your background</h3>'+p.crew.jobs.map((m,i)=>button('job'+i,m.label,m.detail)).join('')+
+    '<p class="llhint">'+help+'</p>')+
+    '<p class="llhint">Higher targets make rolls easier. These characters are just for Last Light.'+(shared?' Both players can look.':'')+'</p></div></div>'
+ }
+ function roster(p,seat){
+  const c=actor(p,seat)
+  return '<div class="llpilot">'+portrait(c.key)+'<span>'+c.name+' · '+c.background+'</span></div>'
+ }
+ function bonds(p){
+  return p.contacts.length?'<details class="llnotes"><summary>People who remember you · '+p.contacts.length+'</summary>'+
+   p.contacts.map(c=>'<div class="llcontact">'+portrait(c.key)+'<div><strong>'+c.name+' · '+c.bond+'</strong><p>'+c.why+'</p></div></div>').join('')+'</details>':''
+ }
+ function meters(f){
+  const stat=(text,n,max,suffix)=>'<div><span>'+text+'</span><strong>'+n+'<small> / '+max+'</small></strong><div class="llmeter">'+Array.from({length:max},(_,i)=>i<n?'<b></b>':'<i></i>').join('')+'</div><small>'+suffix+'</small></div>'
+  return '<div class="llstats">'+stat('Yard gun',f.gun,4,'HP · '+f.armor+' DR')+stat('Mast',f.mast,f.maxMast,'HP left')+stat('Ammo',f.ammo,f.call?.key==='ruth'?4:2,'Rounds')+'</div>'
+ }
+ function receipt(p,row){
+  const {roll,counter,move}=row
+  function pool(r,foe=false){
+   const marked=r.dice.map(v=>'<b class="'+(v>r.target?'llmiss':'')+'">'+v+'</b>').join('')
+   const d=r.damage
+   return '<div class="llpool">'+marked+'<span>'+(r.ok?'Hit':'Miss')+' · '+r.hits+'/'+r.diff+' successes</span></div>'+
+    (d?'<p>'+d.dice.length+' damage dice ['+d.dice.join(', ')+'] · '+d.raw+' damage'+(foe?'':' − '+p.fight.armor+' armor')+' = '+d.total+'</p>':'')+
+    (r.comp?'<p class="llwarn">'+(foe?'The gun overheats on a 20 and loses 1 HP.':counter?'Your 20 adds one damage die to return fire.':'You rolled a 20, but the gun can’t return fire.')+'</p>':'')
+  }
+  return '<div class="llreceipt"><div class="lltag">'+actor(p,row.actor).name+' · '+move.label+'</div>'+pool(roll)+
+    '<p>'+(roll.ok&&!move.cd?'Power cut. ':'')+'Gun '+row.prior+' → '+row.gun+' HP · '+row.ammo+' rounds left</p>'+
+    (counter?'<div class="lltag">Return fire · Target 13</div>'+pool(counter,true)+'<p>Mast '+row.shield+' → '+row.mast+' HP</p>':'<p>Gun offline. No return fire.</p>')+'</div>'
+ }
+ function lesson(){
+  return '<details class="llnotes"><summary>How combat works</summary>'+
+   '<p>Each crew member gets one turn. Rowan goes first. The gun shoots back after each move if it still has HP. Survive both turns or disable it to keep the mast on the air.</p>'+
+   '<p>Roll two d20s. Each die at or under your target scores one success. A 1 or 2 counts twice. Difficulty is the number of successes you need.</p>'+
+   '<p>Spend ammo even on a miss. Each damage die scores 1 on a 1, 5 or 6, 2 on a 2 and nothing on 3 or 4. Damage resistance (DR) absorbs that much damage per hit. This lesson uses no weapon effects.</p>'+
+   '<p>The gun hits on a 13 or less. Your 20 adds one die to its four damage dice. Its own 20 makes it overheat and lose 1 HP. The medicine stays safe either way.</p></details>'
+ }
+ function yard(p,seat,button,shared){
+  const f=p.fight,c=actor(p,f.actor),can=shared||p.demo||seat===f.actor
+  const prior=f.log.at(-1)
+  const name=c&&(p.demo||!shared?c.name:(c===p.crew.people[0]?'Player 1 · Rowan':'Player 2 · Finch'))
+  let left='',right=''
+  if(!f.call){
+   left='<div class="lltag">Delivery agreed · '+f.destination+'</div><h2>Hold the frequency</h2>'+
+    '<p>The medicine is safe. Then the old yard gun wakes up and locks onto Nightjar’s radio mast. Keep the mast standing for two turns, or shut down the gun.</p>'+
+    meters(f)+'<p class="llhint">'+(f.armor===2?'The patrol reinforced the gun. Its armor absorbs 2 damage per hit.':'The road stayed quiet. The gun’s armor absorbs 1 damage per hit.')+'</p>'
+   right='<div class="lltag">'+name+' · Radio</div><h3>'+(can?'Who will you call?':'Waiting for Finch to call for help')+'</h3>'+
+    p.contacts.map((n,i)=>n.ok&&can?button('backing'+i,'Call '+n.name,n.why+' '+n.gift+'.'):
+     '<div class="llcontact">'+portrait(n.key)+'<div><strong>'+n.name+' · '+n.bond+'</strong><p>'+n.why+(n.ok?' '+n.gift+'.':'')+'</p></div></div>').join('')+
+    (can?button('backing3','Stack the crates yourselves','Reinforce the mast for +1 HP. No call needed.'):'')
+  }else{
+   const last=f.finished
+   const label=last?(!f.mast?'Mast down':!f.gun?'Gun offline':'Mast defended'):'Turn '+(f.log.length+1)+' of 2'
+   left='<div class="lltag">'+(last?'Combat report':'Defend the radio mast')+'</div><h2>'+label+'</h2>'+meters(f)+
+    (prior?receipt(p,prior):voice(f.call,f.call.key!=='crew'))+
+    (f.log.length>1?'<details class="llnotes"><summary>First turn</summary>'+receipt(p,f.log[0])+'</details>':'')
+   if(last)right='<h3>'+f.ending.title+'</h3><p>'+f.ending.line+'</p>'+button('dawn','See your ending','Find out who kept their promises.')+lesson()
+   else{
+    right='<div class="lltag">'+name+' · '+c.background+'</div><h3>'+(can?'Take your turn':'Waiting for '+c.name)+'</h3>'+
+     '<p class="llhint">Roll 2d20. Each die at or below the target scores once. A 1 or 2 scores twice. The gun fires back if it survives.</p>'+
+     f.choices.map((m,i)=>{
+      const cost=m.ammo?m.ammo+' round'+(m.ammo===1?'':'s')+' · '+m.cd+' damage dice':'No ammo · Ignore armor and end the fight on a hit'
+      const tip=m.skill+' · '+m.target+' or less · Need '+m.difficulty+(m.difficulty===1?' success':' successes')+' · '+cost
+      if(!m.available)return '<div class="llhint">'+m.label+' · Need '+m.ammo+' rounds</div>'
+      return can?button('strike'+i,m.label,tip):'<p class="llhint"><b>'+m.label+'</b> · '+tip+'</p>'
+     }).join('')+lesson()
+   }
+  }
+  return '<div class="llgrid"><div class="llstack">'+left+'</div><div class="llstack">'+right+'</div></div>'
+ }
+ function dawn(p){
+  const ep=p.fight.ending
+  return '<div class="llstack"><div class="lltag">After the last transmission</div><p>'+ep.line+'</p>'+
+   ep.notes.map(n=>voice(n,false)).join('')+'</div>'
+ }
+ return {intro,roster,voice,bonds,yard,dawn}
+}
 function makeSession({seats,scenes,check,score,combine,die,randomId}){
+ const story=lastMile({seats,score,damage,check,die})
  const partner=who=>seats.find(k=>k!==who)
  const promises=[
-  'You promised the Dry Creek midwife one case for the families cut off by the flood.',
+  'You promised Ruth, the Dry Creek midwife, one case for the families cut off by the flood.',
   'Your little brother Kit is in the Nightjar ward. Make sure the clinic keeps a case.'
  ]
  const cases=n=>n+(n===1?' case':' cases')
@@ -285,7 +626,7 @@ function makeSession({seats,scenes,check,score,combine,die,randomId}){
   const previous=prior&&!prior.before?prior.result:null
   return {id:randomId(),lead,plans:{},sent:{},round:(prior?.round||0)+1,result:null,
    before:previous?{...previous.outcome,ap:previous.gain}:null,
-   votes:{},revision:0,ending:null}
+   jobs:previous?{...prior.jobs}:{},votes:{},revision:0,delivery:null,yard:null,ending:null}
  }
  let duo=fresh(seats[0])
  const demos=new Map()
@@ -298,7 +639,7 @@ function makeSession({seats,scenes,check,score,combine,die,randomId}){
  function opening(before){
   if(!before)return 'Three cases of fever medicine. One collapsing bridge. Your driver can’t see the gap through the dust. Nix, a wounded Jackal rider, waves from the shoulder.'
   return (before.truck?'The truck pulls up at Nightjar':'You reach Nightjar on foot')+' with '+cases(before.cargo)+'. '+
-   (before.nix?'Nix points to a cot beside a child. “My crew gets treated here too.”':'A Jackal jacket hangs beside a child’s coat. “We treat everyone,” says the nurse.')+
+   (before.nix?'Nix points to a cot beside a child. “My crew gets treated here too.”':'A Jackal jacket hangs beside a child’s coat. “We treat everyone,” says Mae.')+
    ' A child called Kit shivers by the stove. The ice is melting.'
  }
  function crossing(r,route,rescue){
@@ -327,8 +668,8 @@ function makeSession({seats,scenes,check,score,combine,die,randomId}){
   const lost=!r.ok&&scrub&&before.cargo>1?1:0
   const cargo=before.cargo-lost
   const story=[]
-  story.push(r.ok?(call?'“Nightjar here.” A nurse unbolts the door.':'The compressor coughs. Frost spreads over the coils.'):
-   (lost?'The ice gives out. One case spoils before the nurse gets there.':scrub?'The nurse cracks the last case open in time, but the delay costs the ward its night shift.':'You lose precious minutes, but the fresh ice saves every dose.'))
+  story.push(r.ok?(call?'“Nightjar here.” Mae unbolts the door.':'The compressor coughs. Frost spreads over the coils.'):
+   (lost?'The ice gives out. One case spoils before Mae gets there.':scrub?'Mae cracks the last case open in time, but the delay costs the ward its night shift.':'You lose precious minutes, but the fresh ice saves every dose.'))
   if(call)story.push(scrub?'The scrubbed register broadcasts only bed numbers.':'A Jackal lookout repeats the patients’ names back to you.')
   if(r.comp)story.push('A siren brings a patrol to the gate. The night courier demands two checkpoints.')
   const trace=exposed?'Register broadcast':'Names protected'
@@ -339,15 +680,15 @@ function makeSession({seats,scenes,check,score,combine,die,randomId}){
   const first=scene.lead,second=partner(first)
   const moves=scenes[scene.before?1:0].moves
   const route=scene.plans[first],support=scene.plans[second]
-  const action=moves[0][route],aid=moves[1][support]
+  const action=story.train(scene,first,moves[0][route]),aid=story.train(scene,second,moves[1][support])
   const dice=Array.from({length:2+extra},()=>die(20))
   const points=dice.map(face=>score(face,action.target,action.double))
   const hit=die(20)
   const r=combine({dice,target:action.target,hits:points.reduce((a,b)=>a+b,0),comp:dice.filter(f=>f===20).length},
    {...aid,face:hit,hits:score(hit,aid.target,aid.double),complications:Number(hit===20)},action.difficulty)
   const outcome=scene.before?clinic(scene.before,r,route===0,support===0):crossing(r,route,support===0)
-  const {story,...facts}=outcome
-  return {...r,points,story,outcome:facts,action,aid,spent:extra}
+  const {story:narration,...facts}=outcome
+  return {...r,points,story:narration,outcome:facts,action,aid,spent:extra}
  }
  const linked=(scene,demo)=>demo?!!scene.sent[scene.lead]:seats.every(k=>scene.sent[k])
  const agreed=scene=>seats.every(k=>scene.votes[k]!=null)
@@ -364,12 +705,11 @@ function makeSession({seats,scenes,check,score,combine,die,randomId}){
  function end(r,choice){
   const creek=choice===0?r.cargo:choice===2?1:0,ward=r.cargo-creek
   const text=[
-   'At dawn the midwife rings the school bell. Families line up for treatment. At Nightjar, the nurse crosses your name off the supply board.',
-   'Kit gets a dose. So does a wounded Jackal. The nurse leaves a light on for you. At Dry Creek a runner sets out empty-handed for the next town.',
-   'The midwife calls at dawn. “It arrived.” Kit is sleeping through the fever. Outside, the Jackals are painting toll signs for '+(r.patrol?'two new checkpoints.':'their new checkpoint.')
+   'At dawn Ruth rings the school bell. Families line up for treatment. At Nightjar, Mae crosses your name off the supply board.',
+   'Kit gets a dose. So does a wounded Jackal. Mae leaves a light on for you. At Dry Creek a runner sets out empty-handed for the next town.',
+   'Ruth calls at dawn. “It arrived.” Kit is sleeping through the fever. Outside, the Jackals are painting toll signs for '+(r.patrol?'two new checkpoints.':'their new checkpoint.')
   ][choice]
-  const echo=r.exposed?' The families on the leaked register will have to move.':
-   r.nix?' Nix slips you a gate key. “You came back for me. I’ll remember that.”':' A rider returns alone to look for Nix.'
+  const echo=r.exposed?' The families on the leaked register will have to move.':''
   return {choice,creek,ward,title:['The long road home','A light in the ward','The price of passage'][choice],text:text+echo+(choice===2?'':r.patrol?' Jackal scouts now watch the road.':' The back road is still a secret.')}
  }
  function ballot(scene,who,demo){
@@ -379,7 +719,7 @@ function makeSession({seats,scenes,check,score,combine,die,randomId}){
   const blocked=choices.length===3?'':scene.result.outcome.cargo<2?'There’s only one case. You can’t split it.':'The courier route needs both clinic tips.'
   const final=scene.ending
   return {choices,blocked,revision:scene.revision,pick,partnerVoted:other!==null,
-   other:agreed(scene)?other:null,conflict:!final&&agreed(scene),final,
+   other:agreed(scene)?other:null,conflict:!scene.delivery&&agreed(scene),final,
    kept:final?(who===seats[0]?final.creek:final.ward)>0:null}
  }
  function view(who,demo=false){
@@ -387,24 +727,42 @@ function makeSession({seats,scenes,check,score,combine,die,randomId}){
   const chapter=scene.before?2:1,content=scenes[chapter-1],team=linked(scene,demo)
   const mine=scene.plans[who]??null,ally=scene.plans[other]??null
   const both=mine!==null&&ally!==null
-  const choices=content.moves[role]
+  const choices=content.moves[role].map(m=>story.train(scene,who,m))
+  const crew=story.roster(scene)
   return {id:scene.id,demo,round:scene.round,chapter,title:content.title,opening:opening(scene.before),
    onFoot:scene.before?.truck===false,cargo:scene.before?.cargo??3,ap:scene.before?.ap||0,
+   crew,voice:story.voice(scene),contacts:story.contacts(scene),fight:story.field(scene),
    lead:main,clue:content.clues[role],promise:promises[seats.indexOf(who)],tip:content.tips[role],link:content.link,
    sent:!!scene.sent[who],signal:demo||scene.sent[other]?content.tips[1-role]:'',linked:team,
    moves:team?choices:choices.slice(0,2),mine,partner:ally!==null,both,
    // The private clues and promises never become part of the joint plan.
-   joint:both?{action:content.moves[0][scene.plans[scene.lead]],aid:content.moves[1][scene.plans[partner(scene.lead)]]}:null,
-   aides:demo?content.moves[1]:undefined,
+   joint:both?{action:story.train(scene,scene.lead,content.moves[0][scene.plans[scene.lead]]),
+    aid:story.train(scene,partner(scene.lead),content.moves[1][scene.plans[partner(scene.lead)]])}:null,
+   aides:demo?content.moves[1].map(m=>story.train(scene,other,m)):undefined,
    replay:!!scene.replay?.[who],partnerReplay:!!scene.replay?.[other],result:scene.result,decision:ballot(scene,who,demo)}
  }
  function run(who,b){
   const demo=b.demo===true,scene=get(who,demo)
   if(b.op==='read')return view(who,demo)
   check(scene.id===b.id,'Practice changed. Open the drill again.')
-  if(b.op==='vote'||b.op==='undoVote'){
+  if(b.op==='background'||b.op==='reselect'){
+   check(!scene.before&&!story.roster(scene).ready,'Your crew is already on the road.')
+   if(b.op==='reselect'){
+    check(scene.jobs[who]!=null,'Choose a background first.')
+    delete scene.jobs[who]
+   }else{
+    check(scene.jobs[who]==null&&(b.choice===0||b.choice===1),'Choose a background for your own character.')
+    scene.jobs[who]=b.choice
+    if(demo)scene.jobs[partner(who)]=1-b.choice
+   }
+   return view(who,demo)
+  }
+  check(story.roster(scene).ready,'Choose a background for each character first.')
+  if(b.op==='backing'||b.op==='strike'){
+   story.command(scene,who,b,demo)
+  }else if(b.op==='vote'||b.op==='undoVote'){
    const v=ballot(scene,who,demo)
-   check(v&&!v.final&&b.revision===v.revision,'Review the latest decision first.')
+   check(v&&!scene.delivery&&b.revision===v.revision,'Review the latest decision first.')
    if(b.op==='undoVote'){
     check(v.pick!==null&&!v.partnerVoted,'Discuss the two votes together.')
     delete scene.votes[who]
@@ -414,7 +772,10 @@ function makeSession({seats,scenes,check,score,combine,die,randomId}){
     if(demo)scene.votes[partner(who)]=b.choice
     if(agreed(scene)){
      scene.revision++
-     if(scene.votes[partner(who)]===b.choice)scene.ending=end(scene.result.outcome,b.choice)
+     if(scene.votes[partner(who)]===b.choice){
+      scene.delivery=end(scene.result.outcome,b.choice)
+      story.start(scene)
+     }
     }
    }
   }else if(b.op==='again'){
@@ -459,6 +820,7 @@ function makeSession({seats,scenes,check,score,combine,die,randomId}){
 const get=id=>document.getElementById(id)
 const game=get('game'),main=get('main'),dialog=get('dialog')
 const [one,two]=seats
+const cards=radioCards()
 let round,lead,helper,mode,screen,player,stamp,locked=false
 function die(sides){
  const n=new Uint32Array(1),bound=2**32-2**32%sides
@@ -481,8 +843,14 @@ function display(html,phase=0){
  main.classList.toggle('playing',!!p)
  main.classList.toggle('night',p?.chapter===2)
  main.classList.toggle('walking',!!p?.onFoot)
+ main.classList.toggle('yard',screen==='yard'&&p.fight.gun>0)
+ main.classList.toggle('noMast',p?.fight?.mast===0)
+ main.classList.toggle('dawn',screen==='end'||screen==='review')
+ const title=screen==='crew'?'Meet the crew':'Scene 0'+(p?.fight?3:p?.chapter)+' / 03'
+ const labels=screen==='crew'?(duo()?['Rowan','Finch']:['Solo']):p?.fight?['Radio','Fight','Dawn']:p?.chapter===2?['Plan','Roll','Result','Decide']:['Plan','Roll','Result']
+ if(p?.fight)phase=screen==='yard'?Number(!!p.fight.call):2
  get('reset').hidden=!p
- const steps=p?'<div class="steps"><span>Scene 0'+p.chapter+' / 02</span><div class="meter">'+(p.chapter===2?['Plan','Roll','Result','Decide']:['Plan','Roll','Result']).map((label,i)=>
+ const steps=p?'<div class="steps"><span>'+title+'</span><div class="meter">'+labels.map((label,i)=>
   '<span '+(phase===i?'class="now" aria-current="step"':'')+'><i></i>'+label+'</span>').join('')+'</div></div>':''
  game.innerHTML=steps+html
  if(p)game.focus({preventScroll:true})
@@ -490,9 +858,9 @@ function display(html,phase=0){
 }
 function home(){
  round=null;mode=null;screen='start'
- display('<div class="intro"><div><div class="meta">1–2 players<i></i>5 minutes<i></i>2d20</div>'+
-  '<h2>Can you save the convoy?</h2><p class="copy">Three cases of medicine. A broken bridge. Two communities counting on you. Get the convoy through and decide who gets the last doses.</p></div>'+
-  '<div class="stack">'+move('solo','Play solo','A radio operator will help you.','single',true)+move('duo','Pass &amp; play','Two players share this device.','crew')+'</div></div>')
+ display('<div class="intro"><div><div class="meta">1–2 players<i></i>8 minutes<i></i>2d20</div>'+
+  '<h2>Can you save the convoy?</h2><p class="copy">Three cases of medicine. A broken bridge. Two communities counting on you. Pick your backgrounds, deliver the last doses and defend the valley’s only radio mast.</p></div>'+
+  '<div class="stack">'+move('solo','Play solo','Lead Rowan and Finch.','single',true)+move('duo','Pass &amp; play','Two players share this device.','crew')+'</div></div>')
 }
 function start(kind){
  mode=kind
@@ -504,12 +872,18 @@ let revealStep
 const cases=n=>n+' '+(n===1?'case':'cases')
 const party=p=>'<div class="stock"><span>Cargo</span><b>'+cases(p.cargo)+'</b>'+(p.ap&&!p.bridge?'<span>· '+p.ap+' AP</span>':'')+'</div>'
 const promise=p=>'<div class="promise"><div class="kicker">'+glyph('eye')+'Your promise</div>'+p.promise+'</div>'
-const who=p=>'<div class="who">'+(duo()?name(player):'Solo')+' · '+(p.lead?'You lead':'You assist')+party(p)+'</div>'
-const task=(m,i)=>move('plan'+i,m.label,'<span class="consequence">'+m.effect+'</span>'+m.skill+' · '+m.target+' or less · '+(m.difficulty?'Need '+count(m.difficulty):'Assist'))
+const who=p=>'<div class="who">'+(duo()?name(player):'Solo')+' · '+(p.lead?'You lead':'You assist')+party(p)+'</div>'+cards.roster(p,player)
+const task=(m,i)=>move('plan'+i,m.label,'<span class="consequence">'+m.effect+'</span>'+m.skill+' · '+m.target+' or less'+(m.bonus?' (+2)':'')+' · '+(m.difficulty?'Need '+count(m.difficulty):'Assist'))
 function begin(){
  lead=view(one).lead?one:two
  helper=lead===one?two:one
  stamp=view(lead).id
+ const next=view(lead).crew.people.find(c=>!c.background)
+ if(next){
+  screen='crew';player=next.seat
+  display(cards.intro(view(player),player,move,duo()),Number(player===two))
+  return
+ }
  if(duo())handoff(lead,'brief')
  else plan(lead)
 }
@@ -525,7 +899,7 @@ function handoff(who,step){
 const sent=()=>'<div class="received">'+glyph('signal')+'<span><b>Tip sent</b> · Your promise stays private.</span></div>'
 const signal=p=>move('signal','Send radio tip',p.tip,'signal')
 const incoming=p=>p.signal?'<div class="received">'+glyph('signal')+'<span><b>From your partner</b><br>'+p.signal+'</span></div>':''
-const clue=p=>'<div class="clue"><div class="kicker">'+glyph('eye')+'Field note</div><p>'+p.clue+'</p></div>'
+const clue=p=>cards.voice(p.voice)+'<div class="clue"><div class="kicker">'+glyph('eye')+'Field note</div><p>'+p.clue+'</p></div>'
 function brief(){
  const p=view(player)
  screen='brief'
@@ -555,7 +929,7 @@ function ready(){
  const p=view(lead),{action:a,aid}=p.joint
  const assist='<div class="received"><span><b>'+aid.label+'</b><br>'+aid.effect+'</span></div>'
  display('<div class="split"><section><div class="who">'+(duo()?'Both players · Look together':'Your plan is ready')+party(p)+'</div>'+
-  '<h2>'+a.label+'</h2><p class="copy">'+a.effect+'</p>'+assist+
+  '<h2>'+a.label+'</h2><p class="copy">'+a.effect+'</p>'+cards.roster(p,helper)+assist+
   '<span class="stat">'+a.skill+' · Need '+count(a.difficulty)+'</span>'+
   '<p class="hint">Each lead die at '+a.target+' or below scores one. A '+a.double+' or below scores two. The assist die counts if you score at least once.</p></section>'+
   '<section class="stack">'+(!duo()?'<details><summary>Change your partner’s move</summary>'+p.aides.map((m,i)=>m.label!==aid.label?move('aid'+i,m.label,m.effect):'').join('')+'</details>':'')+
@@ -576,7 +950,7 @@ function results(){
   h.leadHits<r.action.difficulty&&r.ok?'Your partner’s assist turned a miss into a success.':'Your partner added '+count(h.counted)+'.'
  const summary=done?'The last shipment':r.outcome.truck?'Across the bridge':'On foot from here'
  display('<div class="split"><section><div class="who">'+(done?'Nightjar clinic':'The broken span')+party(r.outcome)+'</div><h2>'+summary+'</h2><p class="copy">'+r.story+'</p>'+
- '<p class="eyebrow">'+r.outcome.trace+'</p>'+(earned?'<p class="stat">'+earned+'</p>':'')+'</section>'+
+ cards.voice(p.voice)+cards.bonds(p)+'<p class="eyebrow">'+r.outcome.trace+'</p>'+(earned?'<p class="stat">'+earned+'</p>':'')+'</section>'+
  '<section class="stack"><h3>'+(r.ok?'Passed':'Missed')+' · '+count(r.hits)+'</h3><div class="dice">'+dice+'</div>'+
  '<p>'+line+'</p><details><summary>How did the dice add up?</summary>'+
  '<p>Lead · '+r.action.skill+'. '+r.target+' or less scores one. '+r.action.double+' or less scores two.</p>'+
@@ -600,9 +974,18 @@ function vote(choice){
  const prior=view(player).decision
  if(prior.pick!==choice)send(player,'vote',{choice,revision:prior.revision})
  const v=view(lead).decision
- if(v.final)return ending()
+ if(view(lead).fight)return yard()
  if(v.conflict)return discuss()
  handoff(two,'vote')
+}
+function yard(){
+ screen='yard'
+ display(cards.yard(view(one),one,move,duo()))
+}
+function actInYard(id){
+ const f=view(one).fight
+ send(duo()?f.actor:one,id.startsWith('strike')?'strike':'backing',{choice:Number(id.at(-1)),revision:f.version})
+ yard()
 }
 function discuss(){
  screen='discuss'
@@ -626,17 +1009,18 @@ function ending(){
  display('<div class="split"><section><div class="who">Last Light · Complete</div><h2>'+f.title+'</h2><p class="copy">'+f.text+'</p>'+
   '<div class="counts"><span>Dry Creek<b>'+cases(f.creek)+'</b></span><span>Nightjar<b>'+cases(f.ward)+'</b></span></div>'+
   (duo()?'<div class="replay">'+button('review0','P1 · Promise',false,'eye')+button('review1','P2 · Promise',false,'eye')+'</div>':personal(p))+'</section>'+
-  '<section class="stack"><h3>Your route</h3><div class="trail"><p><b>'+r.bridge+'</b> · '+r.bridgeTrace+'</p><p><b>'+r.path+'</b> · '+r.trace+(r.lost?' · Lost a case':'')+'</p></div>'+
+  '<section class="stack">'+cards.dawn(p)+'<details><summary>Your route</summary><div class="trail"><p><b>'+r.bridge+'</b> · '+r.bridgeTrace+'</p><p><b>'+r.path+'</b> · '+r.trace+(r.lost?' · Lost a case':'')+'</p></div></details>'+
   '<a class="primaryLink" target="_blank" rel="noreferrer" href="'+get('full').href+'">Play the full game '+glyph('next')+'</a>'+
   '<p class="note">Dead Air adds separate phones and saved campaigns. Host it on a computer with Docker.</p><div class="replay">'+button('again','Play again',false,'restart')+button('home','Change mode',false,'')+'</div></section></div>',3)
 }
 function info(reset){
  get('detail').innerHTML=reset?'<h2 id="helpTitle">Restart Last Light?</h2><p>This clears the current practice run on this device.</p>'+button('confirm','Start over',false,'restart'):
- '<h2 id="helpTitle">How to play</h2><p><strong>Two scenes, one team.</strong> Play solo with a simulated helper or pass the device to a friend. Read your own clue and promise. Exchange both radio tips in a scene to find a new option. Each helper move has an effect even if its die misses.</p>'+
+ '<h2 id="helpTitle">How to play</h2><p><strong>Three scenes, one team.</strong> Play solo or pass the device to a friend. Pick a background to raise the target on your strongest skills. Read your own clue and promise. Exchange both radio tips in a scene to find a new option. Each helper move has an effect even if its die misses.</p>'+
  '<p><strong>Roll low.</strong> The lead rolls two twenty-sided dice. Each result at or below the target is a success. Very low rolls count twice.</p>'+
  '<p><strong>Help your partner.</strong> The assist die counts only if the lead scores. A 20 adds trouble, even on a successful roll.</p>'+
- '<p><strong>Spend a point.</strong> Extra successes in the first scene give you action points. One buys a third lead die in the final scene.</p>'+
+ '<p><strong>Spend a point.</strong> Extra successes in the first scene give you action points. One buys a third lead die at the clinic.</p>'+
  '<p><strong>Agree on a destination.</strong> Save at least two cases and exchange both clinic tips for a chance to split the shipment. Votes stay private until both are in. If they differ, talk and vote again.</p>'+
+ '<p><strong>Hold the mast.</strong> People you helped can return the favor. Finch chooses backup. Rowan acts first, then Finch if the gun is still firing. The delivery stands even if the mast falls.</p>'+
  '<p>This short runs in this tab. Refreshing starts over. For a saved game on two phones, use the full download.</p>'
  dialog.showModal()
 }
@@ -650,6 +1034,9 @@ document.addEventListener('click',event=>{
  locked=true
  try{
   if(screen==='start'&&(id==='solo'||id==='duo'))start(id)
+  else if(screen==='crew'&&/^job[01]$/.test(id)){send(player,'background',{choice:Number(id.at(-1))});begin()}
+  else if(screen==='yard'&&/^(strike[012]|backing[0123])$/.test(id))actInYard(id)
+  else if(screen==='yard'&&id==='dawn')ending()
   else if(screen==='cover'&&id==='reveal'){
    if(revealStep==='brief')brief()
    else if(revealStep==='vote')ballot()

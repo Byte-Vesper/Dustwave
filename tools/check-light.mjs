@@ -12,20 +12,26 @@ assert.equal(aidRoll(fighter,punch,19).complications,0)
 assert.equal(aidRoll({...fighter,traits:['Heavy Handed']},punch,19).complications,1)
 assert.equal(aidRoll(fighter,punch,20).complications,1)
 let processed=0
+for(const driver of [0,1])for(const operator of [0,1])
 for(let a=0;a<3;a++)for(let b=0;b<2;b++){
  const action=scenes[0].moves[0][a],assist=scenes[0].moves[1][b]
+ const driverSheet={...lead,I:driver?8:10,C:driver?10:8}
+ const partnerSheet={...help,E:operator?9:7,I:operator?8:10}
  for(let x=1;x<=20;x++)for(let y=1;y<=20;y++)for(let z=1;z<=20;z++){
   const pool=[x,y,z]
   let i=0
-  const expected=combine(resolve(lead,action.skill,action.attr,action.difficulty,0,()=>pool[i++]),aidRoll(help,assist,z),action.difficulty)
+  const expected=combine(resolve(driverSheet,action.skill,action.attr,action.difficulty,0,()=>pool[i++]),aidRoll(partnerSheet,assist,z),action.difficulty)
   i=0
   const s=makeSession({seats,scenes,check,score,combine,die:()=>pool[i++],randomId:()=>'practice'})
   const id=s.view(one).id
+  s.run(one,{id,op:'background',choice:driver})
+  s.run(two,{id,op:'background',choice:operator})
   if(a===2)for(const k of seats)s.run(k,{op:'signal',id})
   s.run(one,{op:'plan',choice:a,id})
   s.run(two,{op:'plan',choice:b,id})
   const r=s.run(one,{op:'roll',id}).result
   for(const k of ['target','hits','ok','comp','gain'])assert.equal(r[k],expected[k])
+  assert.equal(r.assist.target,expected.assist.target)
   assert.equal(r.assist.counted,expected.assist.counted)
   assert.equal(r.points.reduce((n,v)=>v+n,0)+r.assist.counted,r.hits)
   assert.equal(i,3)
@@ -38,6 +44,7 @@ for(const result of ['miss','close','bonus']){
  const session=practice(()=>dice.shift())
  let id=session.view(one).id
  const run=(who,op,choice,extra)=>session.run(who,{id,op,choice,extra})
+ run(one,'background',1);run(two,'background',1)
  run(one,'plan',0);run(two,'plan',1)
  assert.throws(()=>run(one,'roll',undefined,1))
  const initial=run(one,'roll')
@@ -70,6 +77,10 @@ for(const result of ['miss','close','bonus']){
  assert(session.view(one).decision.conflict)
  assert.throws(()=>vote(one,1))
  vote(one,1,1)
+ assert.throws(()=>run(one,'again'))
+ dice.splice(0,dice.length,1,1)
+ session.run(two,{id,op:'backing',choice:3,revision:0})
+ session.run(one,{id,op:'strike',choice:2,revision:1})
  assert.equal(session.view(one).decision.kept,false)
  assert.equal(session.view(two).decision.kept,true)
  assert.throws(()=>vote(two,0,2))
@@ -96,6 +107,7 @@ for(const tips of [true,false])for(const destination of [0,1,2]){
   const mine=JSON.stringify(s.view(seat)),theirs=s.view(other)
   assert(!mine.includes(theirs.promise)&&!mine.includes(theirs.clue))
  }
+ op(one,'background',0);op(two,'background',1)
  hidden(one,two);hidden(two,one)
  assert.throws(()=>op(one,'plan',2))
  op(one,'signal')
@@ -142,7 +154,26 @@ for(const tips of [true,false])for(const destination of [0,1,2]){
  op(two,'undoVote')
  assert(!s.view(one).decision.partnerVoted)
  op(one,'vote',destination)
- const v2=op(two,'vote',destination).decision
+ const agreed=op(two,'vote',destination)
+ assert.equal(agreed.decision.final,null)
+ assert(!agreed.decision.conflict)
+ assert.deepEqual(agreed.contacts.map(c=>c.ok),[rescue,!r.exposed,destination!==1])
+ assert.equal(agreed.fight.armor,r.patrol?2:1)
+ assert.throws(()=>op(one,'again'))
+ assert.throws(()=>op(one,'backing',3))
+ assert.throws(()=>op(two,'strike',0))
+ for(const [i,contact] of agreed.contacts.entries())if(!contact.ok)assert.throws(()=>op(two,'backing',i))
+ const index=agreed.contacts.findIndex(c=>c.ok)
+ const backing=op(two,'backing',index<0?3:index)
+ assert.equal(backing.fight.armor,index===0?0:r.patrol?2:1)
+ assert.equal(backing.fight.ammo,index===2?4:2)
+ assert.equal(backing.fight.mast,index===1?7:index===-1?5:4)
+ assert.throws(()=>op(one,'strike',2,0))
+ pool.push(1,1)
+ op(one,'strike',2,1)
+ const v2=s.view(two).decision
+ assert.throws(()=>op(one,'strike',2,1))
+ assert(!pool.length)
  assert.equal(v2.final.choice,destination)
  assert.equal(v2.final.creek,destination===0?cargo:destination===2?1:0)
  assert.equal(v2.final.creek+v2.final.ward,cargo)
@@ -154,12 +185,13 @@ for(const tips of [true,false])for(const destination of [0,1,2]){
  op(two,'again')
  const replay=op(one,'again')
  assert.equal(replay.cargo,3)
- assert(!replay.sent&&!replay.signal&&!replay.decision&&!replay.joint)
+ assert(!replay.sent&&!replay.signal&&!replay.decision&&!replay.joint&&!replay.fight&&!replay.crew.ready&&!replay.contacts.length)
  routes++
 }
 for(const seat of seats){
  const s=practice(()=>1)
- const solo=(op,choice)=>s.run(seat,{demo:true,id:s.view(seat,true).id,op,choice,revision:0})
+ const solo=(op,choice,revision=0)=>s.run(seat,{demo:true,id:s.view(seat,true).id,op,choice,revision})
+ solo('background',0)
  assert.throws(()=>solo('aid',1))
  solo('signal');solo('plan',2)
  solo('aid',1);solo('withdraw')
@@ -167,7 +199,92 @@ for(const seat of seats){
  assert.equal(solo('roll').result.outcome.cargo,3)
  solo('again')
  solo('signal');solo('plan',0);solo('roll')
- assert.equal(solo('vote',2).decision.kept,true)
+ solo('vote',2)
+ solo('backing',0)
+ assert.equal(solo('strike',2,1).decision.kept,true)
  assert(!s.view(one).sent&&!s.view(two).result)
 }
 console.log(routes,'completed story paths, cargo, locked routes, private tips, votes and solo practice passed.')
+
+// Cover the whole combat tutorial using the same damage helper as the campaign.
+// Keep the first two scenes and votes fixed, then branch across both turns.
+function atMast(call,faces=[]){
+ const q=[1,1,1,1,1,1,...faces]
+ const s=practice(sides=>{
+  const n=q.shift()
+  assert(n>0&&n<=sides,'Bad or unexpected die')
+  return n
+ })
+ const move=(k,op,choice,revision=0)=>s.run(k,{id:s.view(k).id,op,choice,revision})
+ move(one,'background',1);move(two,'background',0)
+ for(const [i,k] of [one,two].entries()){
+  move(one,'signal');move(two,'signal')
+  move(one,'plan',0);move(two,'plan',0)
+  move(k,'roll')
+  if(!i){move(one,'again');move(two,'again')}
+ }
+ move(two,'vote',2);move(one,'vote',2)
+ const before=s.view(one)
+ assert(before.contacts.every(c=>c.ok))
+ assert.throws(()=>move(two,'backing',4))
+ assert.throws(()=>move(two,'backing',-1))
+ const armed=move(two,'backing',call)
+ assert.equal(armed.fight.actor,one)
+ assert.equal(armed.fight.choices[0].target,13)
+ assert.equal(armed.fight.choices[2].target,11)
+ assert.throws(()=>move(two,'backing',0))
+ assert.throws(()=>move(two,'strike',1,1))
+ assert.throws(()=>move(one,'strike','1',1))
+ assert.throws(()=>move(one,'strike',3,1))
+ assert.throws(()=>move(one,'vote',0,1))
+ return {move,s,armed,q}
+}
+for(const call of [0,1,2,3]){
+ const {move,s,armed,q}=atMast(call,[19,20,19,19,1,10])
+ const r=move(one,'strike',1,1)
+ const f=r.fight
+ assert(!f.finished&&f.actor===two&&f.log[0].roll.comp)
+ assert.equal(f.mast,call===1?7:call===3?5:4)
+ assert.equal(f.ammo,call===2?2:0)
+ assert.equal(f.choices[2].target,13)
+ assert.equal(f.choices[1].available,call===2)
+ if(call!==2)assert.throws(()=>move(two,'strike',1,2))
+ assert.throws(()=>move(one,'strike',1,1))
+ assert.throws(()=>move(one,'strike',2,2))
+ assert.throws(()=>move(two,'strike',2,1))
+ assert.deepEqual(f,s.view(two).fight)
+ const last=move(two,'strike',2,2)
+ assert(last.fight.finished&&last.fight.ending.notes.length===3)
+ assert.equal(last.fight.gun,0)
+ assert.equal(last.fight.log[1].counter,null)
+ assert.equal(last.decision.final.creek,1)
+ assert.throws(()=>move(two,'strike',2,3))
+ assert.equal(q.length,0)
+ assert.equal(armed.fight.ammo,call===2?4:2)
+}
+{
+ const {move,q}=atMast(0,[13,17,2,2,2])
+ const f=move(one,'strike',0,1).fight
+ assert(f.finished&&f.gun===0&&f.log[0].roll.damage.total===6&&f.ammo===1)
+ assert.equal(f.log[0].counter,null)
+ assert.equal(q.length,0)
+}
+{
+ const {move,q}=atMast(1,[6,17,6,4,5,20,18,20,19,12,19,1,2,3,4,5])
+ const r=move(one,'strike',0,1).fight
+ assert.equal(r.log[0].roll.damage.total,0)
+ assert.equal(r.log[0].roll.damage.effects,2)
+ assert(r.log[0].counter.comp&&r.gun===3)
+ const f=move(two,'strike',2,2).fight
+ assert.equal(f.log[1].counter.damage.dice.length,5)
+ assert(f.finished&&f.mast===3&&f.gun===3)
+ assert.equal(q.length,0)
+}
+{
+ const {move,q}=atMast(3,[18,16,1,1,2,2,2,2])
+ const p=move(one,'strike',1,1)
+ assert(p.fight.finished&&p.fight.mast===0&&p.fight.ending.title==='A quieter dawn')
+ assert.equal(p.decision.final.creek+p.decision.final.ward,3)
+ assert.equal(q.length,0)
+}
+console.log('All four support choices, depleted ammo, stale turns, armor, damage, complications and mast loss passed.')

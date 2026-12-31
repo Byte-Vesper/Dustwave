@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 const base=resolve('kit')
 const load=f=>import(pathToFileURL(join(base,f+'.mjs')).href)
 const manifest=readFileSync(join(base,'SHA256SUMS'),'utf8').trimEnd().split('\n')
-assert.equal(manifest.length,154)
+assert.equal(manifest.length,156)
 for(const line of manifest){
  const f=line.slice(66)
  assert(!f.includes(".."))
@@ -27,6 +27,14 @@ const pair=practice(()=>dice.shift()),id=pair.view(a,false).id
 const call=(who,op,choice)=>pair.run(who,{op,choice,id})
 assert.throws(()=>call('unknown','read'))
 assert.throws(()=>call(b,'again'))
+assert.throws(()=>call(b,'plan',0))
+call(a,'background',0)
+call(a,'reselect')
+call(a,'background',1)
+assert.throws(()=>call(a,'background',0))
+assert.throws(()=>call(b,'background','1'))
+call(b,'background',0)
+assert.throws(()=>call(a,'reselect'))
 assert.throws(()=>call(a,'plan',-1))
 call(b,'plan',1)
 assert.throws(()=>call(b,'plan',0))
@@ -44,6 +52,7 @@ assert.deepEqual(result.points,[0,0])
 assert.equal(result.action.target,result.target)
 const good=[1,10,2],demo=practice(()=>good.shift())
 const one=demo.view(a,true).id
+demo.run(a,{op:'background',demo:true,choice:1,id:one})
 demo.run(a,{op:'plan',demo:true,choice:0,id:one})
 const pass=demo.run(a,{op:'roll',demo:true,id:one}).result
 assert.deepEqual(pass.points,[2,1])
@@ -128,3 +137,53 @@ assert(!view(saved,a).guideTeam)
 assert.throws(()=>transition(saved,b,{type:'pairGuide',op:'propose',choice:'Answer the phone',roundId:saved.duo.id},false,false))
 assert.equal(saved.duo.plans[a],'Wait here')
 console.log(guided,'guided pairings passed from both seats, including assisted rolls, refusals and reloads.')
+
+// Make a test roll certain without mutating the dice engine or a player save.
+const {voiceCard}=await load('social84')
+for(const route of ['Talk Nell through it','Trace the signal','Force the gate'])for(const joined of [true,false]){
+ let g=reload(fresh())
+ const play=(who,type,values={})=>transition(g,who,{type,...values,roundId:g.duo.id},false,false)
+ const choose=choice=>play(a,'choose',{choice})
+ const propose=choice=>{
+  play(a,'pairGuide',{op:'propose',choice})
+  play(b,'pairGuide',{op:'agree',id:view(g,b).guideTeam.offer.id})
+ }
+ const score=who=>voiceCard(g,'Nell',who)
+ const trusted=route.startsWith('Talk'),forced=route.startsWith('Force')
+ choose('Answer the phone')
+ if(joined)propose(route)
+ else choose(route)
+ if(!forced){
+  assert(!g.duo.relay145)
+  g.players[a].ranks[g.pending.skill]=24
+  play(a,'roll',{extra:0})
+ }
+ g=reload(g)
+ assert.equal(g.duo.relay145.kind,trusted?'trusted':forced?'forced':'traced')
+ assert.equal(score(a).relationship.trust,trusted?62:forced?42:54)
+ assert.equal(score(a).memories.length,1)
+ assert.equal(score(b).memories.length,Number(joined))
+ if(forced){
+  choose('Disable the crawler')
+  g.players[a].ranks.Repair=24
+  play(a,'roll',{extra:0})
+ }
+ assert.equal(g.scene,'tower')
+ const preview=()=>view(g,a).guideTeam.moves.find(m=>m.label==='Broadcast a warning')
+ assert.equal(preview().diff,trusted?1:2)
+ const prior=g.duo.amendments
+ g.duo.amendments=[{entry:g.duo.relay145.entry,target:'Story'}]
+ assert.equal(preview().diff,2)
+ assert.equal(score(a).memories.length,0)
+ g.duo.amendments=prior
+ if(joined)propose('Broadcast a warning')
+ else choose('Broadcast a warning')
+ assert.equal(g.pending.diff,trusted?1:2)
+ g.players[a].ranks.Repair=24
+ play(a,'roll',{extra:0})
+ assert.equal(g.scene,'signal')
+ assert.equal(score(a).memories.length,2)
+ assert.equal(score(b).memories.length,joined?2:0)
+ assert(g.log.some(e=>e.text.includes('thirty-seven people')))
+}
+console.log('Nell remembers all three phone routes for the participants. Saved trust, corrections and broadcast difficulty passed.')

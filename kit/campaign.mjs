@@ -6,7 +6,7 @@ import {caseFile,lineAction,airLine} from './courtesy100.mjs'
 import {fieldAction,fieldView} from './survival120.mjs'
 import {dialView,caseCanon} from './living120.mjs'
 import {rememberBeat} from './story100.mjs'
-import {socialAction,castView,observePeople,companionCue} from './social84.mjs'
+import {socialAction,castView,observePeople,companionCue,rememberRelay} from './social84.mjs'
 import {mediation,frontierView,consequences} from './frontier84.mjs'
 import {auditStart,auditEnd,auditView,reviewAction,localOrder} from './review82.mjs'
 import {collect,correctInterior,layout,localState} from './interior.mjs'
@@ -116,6 +116,7 @@ function pairGuide(g,who,b,ready){
  check(b.op==='agree'&&who!==offer.from,'Only the other player can agree to this plan.')
  const move=moves.find(m=>m.label===offer.choice)
  act(g,offer.from,{type:'choose',choice:move.label})
+ if(!move.skill)rememberRelay(g,offer.scene,offer.from,who,null)
  if(move.skill){
   g.pending.assist={who,skill:move.help,attr:move.helpAttr}
   g.pending.stakes=move.risk
@@ -337,8 +338,9 @@ export function transition(g,who,b,admin,ready){
  if(Object.keys(d.plans).length)check(['say','edit','pool'].includes(b.type),'Withdraw your action before changing scenes.')
  if(b.type==='pairGuide')return pairGuide(g,who,b,ready)
  if(b.type==='choose')check(!guidedTeam(g)?.offer,'Agree or dismiss the shared plan first.')
- const awaiting=g.pending,enemy=g.enemy
+ const awaiting=g.pending,enemy=g.enemy,priorScene=g.scene
  const result=act(g,who,b)
+ if(b.type==='choose'||b.type==='roll'&&awaiting?.yes)rememberRelay(g,priorScene,who,awaiting?.assist?.who,awaiting?.skill)
  if(b.type==='choose'||enemy&&!g.enemy)d.options={}
  if(awaiting&&!g.pending&&!awaiting.yes&&b.type==='roll'){
   if(d.decision&&result&&!result.success&&awaiting.cost&&b.allowCost===true){
