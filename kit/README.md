@@ -1,4 +1,4 @@
-# Dustwave 15.0 · Two-player beta
+# Dustwave 15.2 · Two-player beta
 
 **Try the short first.** Open **PLAY NOW.html** in a browser. Play Last Light by yourself or pass a device between two players. The first roll changes the second scene. A refresh starts over. For phones that cannot open local HTML, [play the same short online](https://byte-vesper.github.io/Dustwave/).
 
@@ -13,9 +13,13 @@ For **Last Light** only, one computer with [Node.js](https://nodejs.org/) 24 or 
 
 This mode uses plain HTTP. Only run it on a trusted private network. Anyone who can reach the host can create a room, and anyone with an unused link can take its guest seat. Keep links private and never forward a port. If a phone can't connect, check that both devices are on the same network and that guest isolation isn't blocking access.
 
+## Narration and character voices
+
+Last Light and guided Dead Air use written scenes. With a local GM, your narration length and tone settings shape the prose. A quick reply can be short. A joint move reads as one effort. Separate locations still get separate viewpoints. Contacts take their cues from the relationship each player earned. These changes affect written dialogue and descriptions. Your device’s spoken voice settings remain the same.
+
 ## Updating from an earlier beta
 
-This beta uses the same Docker project, volume and ports as 14.0, 14.1, 14.3 and 14.5. Finish any active roll or reply, then back up the table under **Tables → Host tools → Back up table**. Stop the previous beta and keep its Docker volume. Extract 15.0 into a fresh folder and use the same connection mode. On a manual install, reuse your previous Compose project name and private phone address. Confirm the header says v15.0. Practice resets on restart.
+This beta uses the same Docker project, volume and ports as 14.0, 14.1, 14.3, 14.5 and 15.0. Finish any active roll or reply, then back up the table under **Tables → Host tools → Back up table**. Stop the previous beta and keep its Docker volume. Extract 15.2 into a fresh folder and use the same connection mode. On a manual install, reuse your previous Compose project name and private phone address. Confirm the header says v15.2. Practice resets on restart.
 
 ## The first ten minutes
 

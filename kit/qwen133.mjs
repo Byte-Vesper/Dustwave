@@ -47,7 +47,7 @@ const voices={
  noir:'Use terse frontier noir, wary witnesses and concrete sensory clues. Keep the facts fixed.',
  hopeful:'Let small acts of kindness and resilience matter amid real danger. Keep consequences intact.'
 }
-const lengths={brief:'Favor the short end of the requested range. Use short, direct sentences.',vivid:'Favor the long end of the requested range. Give one precise image or sound before the decision.'}
+const lengths={brief:'Favor the short end of the requested range. Use short, direct sentences.',vivid:'Favor the long end of the requested range. Give one precise image or sound that helps a player act.'}
 export function tableVoice(g){
  const r=g.table?.rules135||{}
  const names=Object.entries(g.players).filter(([k,p])=>p.name!==k).map(([k,p])=>[k,p.name])

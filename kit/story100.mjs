@@ -137,11 +137,11 @@ export function fictionConflict(g,reply){
 }
 
 const deliveries=[
- 'Lead with a number or measurement, then say what it costs someone.',
- 'Answer in a short fragment. Offer a practical favor instead of reassurance.',
+ 'Favor exact measures when known. Put the human cost last.',
+ 'Speak in clipped fragments. Show concern through practical questions.',
  'Describe things by touch or smell. Leave the threat implicit.',
  'Use complete, overly polite sentences. Get blunt when bargaining.',
- 'Speak in questions until trust is earned. Give directions in landmarks.'
+ 'Be sparing with names. Give directions in landmarks.'
 ]
 export function delivery(name){
  const special={Nell:'Brief radio phrasing. Repeat only what matters for safety.',Moss:'Distances in footsteps. Notice the safest exit before the prize.',Rusk:'Name a price before a greeting. Never waste a threat.',Mara:'Call people by their jobs. Break formality to defend a worker.',Finch:'Correct your own figures mid-sentence, especially when nervous.'}

@@ -138,12 +138,12 @@ export function rememberRelay(g,scene,k,ally,skill){
  function reply(text){
   const current=g.log.findLast(row=>row.who==='Guide'&&row.kind==='story')
   const end='\n\nEnd of the short adventure.'
-  const line='\n\nNell · '+text
+  const line='\n\nNell: '+text
   if(current){
    current.text=current.text.includes(end)?current.text.replace(end,line+end):current.text+line
    return current.id
   }
-  log(g,'Guide','Nell · '+text)
+  log(g,'Guide','Nell: '+text)
   return g.log.at(-1).id
  }
  if(scene==='phone'&&['guard','tower'].includes(g.scene)){
@@ -161,8 +161,8 @@ export function rememberRelay(g,scene,k,ally,skill){
   const old=d.relay145
   if(!old||!valid(g,old))return
   const heard={
-   trusted:'“I’d know those voices anywhere now.”',traced:'“Half a second. That’s how I knew it was you.”',
-   forced:'“Next gate, let me finish a sentence first.”',lost:'“There you are. I kept calling after the line went dead.”'
+   trusted:'“Lantern One to the two real voices. Still here.”',traced:'“Waited half a second for the copy. Just you this time.”',
+   forced:'“You get a gate key next time. I’m still picking grit out of the switch.”',lost:'“There you are. I kept the channel clear.”'
   }[old.kind]
   if(!heard)return
   const response={quiet:'“The little ones are asleep. First time in three nights.”',signal:'“Three camps called back. That’s thirty-seven people who know where to go.”',echo:'“I caught the first five words. I’ll carry them the rest of the way.”'}

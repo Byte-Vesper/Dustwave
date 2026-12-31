@@ -16,7 +16,7 @@ export function friends({state,modal,esc,problem,phoneCall}){
   exit()
   const s=state(),player=s.room.profiles[ids.indexOf(s.who)].name
   const linked=s.access?.address
-  show('First session','<section><small>First game · 15.0</small><b>'+esc('Welcome, '+player)+'</b>'+
+  show('First session','<section><small>First game · 15.2</small><b>'+esc('Welcome, '+player)+'</b>'+
    paragraph('Start with Last Light. Pick your crew’s backgrounds, learn the dice and defend a radio mast. Your saved game stays separate.')+'</section>'+
    (s.admin?btn('phones',linked?'Phone access':'Connect two phones',linked?'Match device labels and approve each player':'Optional · the computer can play as Player 1'):'')+
    btn('duo','Practice together','Last Light · two screens, three scenes, about 8 minutes')+

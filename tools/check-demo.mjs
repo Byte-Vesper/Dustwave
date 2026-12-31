@@ -61,7 +61,7 @@ for(const engine of [chromium,webkit]){
     }
     assert((await body()).includes(first))
     assert(!(await body()).includes(second))
-    if(chapter===2)assert((await body()).includes(duo?'on foot':'truck pulls'))
+    if(chapter===2)assert((await body()).includes(duo?'on foot':'truck rattles'))
     if(duo){
      await go('signal')
      assert(!(await body()).includes(first))

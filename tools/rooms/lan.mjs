@@ -40,7 +40,7 @@ export async function preview(ip='127.0.0.1'){
 async function start(){
  const choices=Object.entries(networkInterfaces()).flatMap(([name,items])=>items
   .filter(n=>n.family==='IPv4'&&!n.internal&&privateIp(n.address)).map(n=>({name,ip:n.address})))
- console.log('DUSTWAVE 15.0   /   LAST LIGHT\n\nUse trusted Wi-Fi only. The room runs over plain HTTP on this computer.')
+ console.log('DUSTWAVE 15.2   /   LAST LIGHT\n\nUse trusted Wi-Fi only. The room runs over plain HTTP on this computer.')
  if(!choices.length)throw Error('Connect to your home Wi-Fi and start again.')
  choices.forEach((n,i)=>console.log((i+1)+'. '+n.name+'   '+n.ip))
  const terminal=createInterface({input:process.stdin,output:process.stdout})

@@ -68,13 +68,21 @@ export function lastMile({seats,score,damage,check,die}){
  function voice(s){
   const r=s.result?.outcome
   if(!s.before){
-   if(!r)return message('mae','At mile forty-two, hit the brakes. There isn’t a forty-three anymore.')
-   return r.nix?message('nix','My bike’s at the bottom of the river. You saved the loud half. Keep this channel open.'):
-    message('ruth','Your driver says you chose the cooler. That rider’s still calling. I can hear the river getting louder.')
+   if(!r)return message('mae','Step on the brakes at mile forty-two. I used to tell people forty-three.')
+   if(r.nix)return message('nix',r.alert?
+    'They’ll follow us. I can get you past my own crew. Getting them to mind their business costs extra.':
+    'Fine work. You got the rider across and left the expensive half in the river. Keep this channel open.')
+   return message('ruth',r.toll?'Heard you had to pay a case to cross. How many are left for the schoolhouse?':
+    'That rider’s still calling from the other bank. I can hear the river over the little ones.')
   }
-  if(!r)return message('ruth','The schoolhouse has eight cots and nine kids. I’ve got the little one on my lap. What can you spare?')
-  return r.exposed?message('mae','That was my patient list on the air. I’ve got to move an entire ward before the Jackals get here.'):
-   message('mae','Nobody out there heard a single name. There’s a kid in bed six who gets to stay a kid tonight.')
+  if(!r)return message('ruth',s.before.cargo===1?
+   'One case. Eight cots, nine children. Hang on, love, I’m talking to the driver. Can you spare it?':
+   'Eight cots for nine kids. The little one’s on my lap. How many cases made it across?')
+  if(r.exposed)return message('mae','Bed six just heard his own name on a Jackal radio. I need to move the ward. Keep this channel clear.')
+  if(r.lost)return message('mae','Leave the warm case by the door. I’ve marked it. Bring me the rest.')
+  if(r.path==='Cold room')return message('mae',s.result.ok?'Hear that rattle? Best sound in the building. We can keep the medicine here.':
+   'Leave the ice packed tight. We’ve got time to make one delivery.')
+  return message('mae','Bed six. That’s all they heard. Tonight that boy gets to keep his name to himself.')
  }
  function contacts(s){
   const r=s.result?.outcome||s.before
@@ -97,15 +105,18 @@ export function lastMile({seats,score,damage,check,die}){
  function response(s){
   const r=s.result.outcome,f=s.yard,w=f.mast>0
   const key=f.call?.key
-  const nix=!r.nix?'Next morning, a Jackal boat finds Nix alive. The rider reads your callsign once, then goes silent.':
-   key==='nix'?'Nix turns a brass key into a necklace for Kit. “That’s the last gate I’m opening for those bastards.”':
-   'Nix leaves a brass badge on your seat. It buys one trip through the Jackal lines.'
-  const mae=r.exposed?'Mae relocates the ward under cover of dark. Your next message comes back unopened.':
-   key==='mae'?'Mae paints both your names on the shutters. “Cheaper than a plaque, and a lot harder to steal.”':
-   s.delivery.ward?'Mae puts two cups beside the night kettle. “For the next time you’re passing.”':
-   'Mae makes beds out of the empty packing crates. “Next trip, save me a case.”'
-  const ruth=s.delivery.creek?(key==='ruth'?'Ruth sends a photo of nine kids in the schoolyard. On the back she’s written “Consider us square.”':
-   'Ruth keeps two seats for you at the schoolhouse supper.'):'Ruth takes the long road to the next settlement. She leaves the porch light off.'
+  const nix=!r.nix?'A Jackal boat brings Nix home. Next time your callsign comes up, the rider lets someone else answer.':
+   key==='nix'?(f.gun===0?'Nix pins the brass badge to the dead gun. “There. Promoted it to management.”':
+    'Nix turns the brass badge over and over. “I used to wave people straight into one of those.”'):
+   r.alert?'Nix scratches your callsign off the Jackal toll sheet. “Already paid. Don’t ask what with.”':
+   'Nix leaves a brass badge on the driver’s seat. A scratched arrow points to the drawing of a way around the toll gate.'
+  const mae=r.exposed?'Mae moves the ward under cover of dark. She sends word that everyone made it. She leaves the return address blank.':
+   key==='mae'?(w?'Mae paints both your names on the shutters. “Cheaper than a plaque. Harder to steal.”':
+    'Mae runs a thumb down the dents in the shutters. “They bought us enough time to get the beds clear.”'):
+   s.delivery.ward?'Mae keeps two cups beside the night kettle. “For the next time you’re passing.”':
+   'The empty shelf has your callsign on it in Mae’s careful hand. Underneath she’s written “Next trip.”'
+  const ruth=s.delivery.creek?(key==='ruth'?'Ruth sends a school photo with nine faces in it. “Consider us square.”':
+   'Ruth saves you two seats at the schoolhouse supper. The littlest child gets a chair of his own.'):'Ruth takes the long road to the next settlement. Tonight she leaves the porch light off.'
   return {title:w?'Still on the air':'A quieter dawn',line:w?'The mast holds. Dry Creek and Nightjar set up a nightly roll call. You get the first two callsigns.':
    'The mast folds into the yard. The medicine gets through, but news will travel by bicycle until the next thaw.',
    notes:[message('nix',nix),message('mae',mae),message('ruth',ruth)]}
@@ -119,11 +130,34 @@ export function lastMile({seats,score,damage,check,die}){
   const base=[['Single shot','Small Guns',1,1,3],['Burst fire','Small Guns',1,2,5],['Override the yard gun','Science',2,0,0]]
   return base.map(([label,skill,difficulty,ammo,cd])=>train(s,seat,{label,skill,target:11,double:2,difficulty,ammo,cd,available:ammo<=f.ammo}))
  }
+ // Reconstruct the public beat from the committed log. Refreshes, devices
+ // and rooms created before this release all tell the same version.
+ function yardBeat(s){
+  const f=s.yard,row=f.log.at(-1)
+  if(!row){
+   const start=['The cases are on the Dry Creek road.','The last case is inside the ward.','The courier has one case. The rest are in the ward.'][s.delivery.choice]
+   return start+' The loudspeaker clicks. “Please keep the emergency channel clear.” The old yard gun turns past the clinic windows and sights on the radio mast.'
+  }
+  const name=crew[seats.indexOf(row.actor)].name.split(' ')[0]
+  const {roll,move,prior,counter,shield}=row
+  const direct=prior-row.gun-(counter?.comp?1:0)
+  const attack=!move.cd?
+   (roll.ok?name+' cuts the feed. The barrel sinks into the dirt.':name+' gets a red light. The barrel keeps turning.'):
+   !roll.ok?(move.ammo===2?name+'’s burst rips a seam in the dirt beside the gun.':name+'’s shot goes wide of the housing.'):
+   !direct?'A bright scar marks where '+name+' hit the plate. The gun keeps tracking.':
+   !counter?name+' hits the drive. The last thing the gun does is lower its head.':
+   name+' tears a hole in the housing. The barrel swings around for another shot.'
+  if(!counter)return attack
+  const reply=!row.mast?'The top of the mast folds. The carrier tone cuts off.':
+   row.mast<shield?'Return fire clips a brace. The mast shudders, still transmitting.':
+   !counter.ok?'The return volley passes over the wires.':'The support holds under the return fire.'
+  return attack+' '+reply+(counter.comp?(row.gun?' A coil burns out inside the gun.':' The gun burns itself out.'):'')
+ }
  function field(s){
   const f=s.yard
   if(!f)return null
   const actor=f.finished?null:!f.call?seats[1]:seats[f.log.length]
-  return {...f,actor,choices:f.finished||!f.call?[]:options(s),
+  return {...f,actor,beat:yardBeat(s),choices:f.finished||!f.call?[]:options(s),
     destination:s.delivery.choice===2?'Both settlements':s.delivery.creek?'Dry Creek':'Nightjar',
     ending:f.finished?response(s):null}
  }
@@ -199,10 +233,11 @@ export function makeSession({seats,scenes,check,score,combine,die,randomId,saved
   return demos.get(who)
  }
  function opening(before){
-  if(!before)return 'Three cases of fever medicine. One collapsing bridge. Your driver can’t see the gap through the dust. Nix, a wounded Jackal rider, waves from the shoulder.'
-  return (before.truck?'The truck pulls up at Nightjar':'You reach Nightjar on foot')+' with '+cases(before.cargo)+'. '+
-   (before.nix?'Nix points to a cot beside a child. “My crew gets treated here too.”':'A Jackal jacket hangs beside a child’s coat. “We treat everyone,” says Mae.')+
-   ' A child called Kit shivers by the stove. The ice is melting.'
+  if(!before)return 'The bridge folds at the middle. Through the dust, the driver of the medicine truck can still see the far end. It looks like a road. On the shoulder, a wounded Jackal rider named Nix waves both arms. Three cases of fever medicine ride in the back.'
+  const arrival=before.truck?'The truck rattles to a stop at Nightjar.':'By the time you reach Nightjar on foot, the handles have cut grooves in your palms.'
+  const inventory=before.toll?'Mae counts '+cases(before.cargo)+'. “What did the toll cost you?”':before.path==='Cable ferry'?'Mae takes '+cases(before.cargo)+' off your hands and checks the wet seals.':'Mae counts '+cases(before.cargo)+' on the clinic steps.'
+  const ward=before.nix?'Nix tilts a chin toward a Jackal jacket by the stove. “They patch us up here too.”':'A Jackal jacket hangs beside a child’s coat.'
+  return arrival+' '+inventory+' '+ward+' Kit shivers under a blanket. Meltwater drips out of the cooler.'
  }
  function crossing(r,route,rescue){
   const ferry=route===2
@@ -214,14 +249,15 @@ export function makeSession({seats,scenes,check,score,combine,die,randomId,saved
   const path=['Warning lamps','Quarry road','Cable ferry'][route]
   const story=[]
   if(r.ok)story.push([
-   'Two amber lamps blink. The driver swerves onto the service road with all three cases.',
-   'The driver follows your voice through the quarry. All three cases make it.',
-   'The cable takes your weight and two cases. You watch the third disappear into the dust.'
+   'Two amber lamps blink through the dust. The truck swings onto the service road with all three cases. Up at the toll post, a bell rings.',
+   'The driver edges through the quarry on your directions. Three cases thump against the tailgate as the truck climbs out.',
+   'The ferry cable sags under two cases. The third stays on the bank, its red cross getting smaller with every turn of the winch.'
   ][route])
-  else story.push((ferry?'The winch seizes.':'The truck stops at the gap.')+' You scramble across on foot with '+(rescue?'one case and Nix.':'two cases thanks to the sealed cooler.'))
+  else story.push((ferry?'The winch seizes halfway across.':'The driver stops inches from the drop.')+
+   (rescue?' On foot, you can manage Nix and one case.':' The cooler holds. You get two cases across on foot.'))
   if(r.comp)story.push(route===0?'A blown fuse leaves a beacon burning over your trail.':'A burst of static gives the Jackals your position.')
-  if(alert)story.push(rescue?'Nix flashes a brass badge. The Jackals waive the toll, but follow you.':'The Jackals block the road. One case buys passage.')
-  else story.push(rescue?'You carry Nix past a sleeping lookout.':'The lookout never spots you. Nix is still on the far bank.')
+  if(alert)story.push(rescue?'Nix holds up a brass badge. The Jackals wave you through, then fall in behind you.':'A Jackal lifts one case off the stack and raises the barrier. “Have a safe trip.”')
+  else story.push(rescue?'A sleeping lookout stirs. Nix holds a breath until you’re past.':'The lookout sleeps through it. Nix is still on the far bank.')
   const trace=alert?(rescue?'Patrol alerted · Nix waived the toll':'Jackals took 1 case'):'No patrol alerted'
   return {truck,cargo,nix:rescue,alert,toll,path,trace,story:story.join(' ')}
  }
@@ -230,10 +266,11 @@ export function makeSession({seats,scenes,check,score,combine,die,randomId,saved
   const lost=!r.ok&&scrub&&before.cargo>1?1:0
   const cargo=before.cargo-lost
   const story=[]
-  story.push(r.ok?(call?'“Nightjar here.” Mae unbolts the door.':'The compressor coughs. Frost spreads over the coils.'):
-   (lost?'The ice gives out. One case spoils before Mae gets there.':scrub?'Mae cracks the last case open in time, but the delay costs the ward its night shift.':'You lose precious minutes, but the fresh ice saves every dose.'))
-  if(call)story.push(scrub?'The scrubbed register broadcasts only bed numbers.':'A Jackal lookout repeats the patients’ names back to you.')
-  if(r.comp)story.push('A siren brings a patrol to the gate. The night courier demands two checkpoints.')
+  story.push(r.ok?(call?'Mae answers on the first ring. The bolt slides back before the line goes quiet.':'The compressor kicks twice. A white line of frost creeps along the pipe.') :
+   (lost?'Meltwater pools around Mae’s boots. One case has gone warm. She draws a black X on the lid.':scrub?'Mae opens the last case just in time. The night shift works through breakfast.':'The spare ice holds until Mae gets there. She checks every seal. Every dose made it.'))
+  if(call)story.push(scrub?'The register reads out bed numbers. The names stay off the air.':'A Jackal lookout reads the patients’ names back to you, one by one.')
+  else if(r.ok)story.push(scrub?'The register is clean. No names went out.':'Fresh ice keeps the doses cold while the room chills.')
+  if(r.comp)story.push('The siren brings a patrol to the gate. The night courier wants two checkpoints now.')
   const trace=exposed?'Register broadcast':'Names protected'
   return {...before,cargo,lost,exposed,trace,bridgeTrace:before.trace,patrol:before.alert||!!r.comp,
    path:call?'Radio call':'Cold room',bridge:before.path,story:story.join(' ')}
@@ -267,11 +304,11 @@ export function makeSession({seats,scenes,check,score,combine,die,randomId,saved
  function end(r,choice){
   const creek=choice===0?r.cargo:choice===2?1:0,ward=r.cargo-creek
   const text=[
-   'At dawn Ruth rings the school bell. Families line up for treatment. At Nightjar, Mae crosses your name off the supply board.',
-   'Kit gets a dose. So does a wounded Jackal. Mae leaves a light on for you. At Dry Creek a runner sets out empty-handed for the next town.',
-   'Ruth calls at dawn. “It arrived.” Kit is sleeping through the fever. Outside, the Jackals are painting toll signs for '+(r.patrol?'two new checkpoints.':'their new checkpoint.')
+   'Ruth rings the school bell at dawn. By the time the first family arrives, she has the doses laid out on a desk. At Nightjar, Mae wipes the delivery time off the board.',
+   'The first dose goes to Kit, the next to a Jackal with a bandaged shoulder. Down at Dry Creek, Ruth wakes the fastest runner in town and helps lace his boots.',
+   'The courier brings back a school attendance slip. Nine ticks in green pencil. Kit sleeps through the fever. Outside, the Jackals are painting toll signs for '+(r.patrol?'two new checkpoints.':'their new checkpoint.')
   ][choice]
-  const echo=r.exposed?' The families on the leaked register will have to move.':''
+  const echo=r.exposed?' Mae starts packing the ward before the Jackals can use the names they heard.':''
   return {choice,creek,ward,title:['The long road home','A light in the ward','The price of passage'][choice],text:text+echo+(choice===2?'':r.patrol?' Jackal scouts now watch the road.':' The back road is still a secret.')}
  }
  function ballot(scene,who,demo){

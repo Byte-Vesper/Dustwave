@@ -1,6 +1,6 @@
 // Deliberately independent of the game, network, browser history and storage.
 // Preview and download use the same whitelist, even in the offline form.
-export const format='Dustwave feedback 15.0'
+export const format='Dustwave feedback 15.2'
 export const questions=[
  ['experience','Have you played a tabletop RPG before?',['First time','A few games','Regular player']],
  ['stage','How far did you get?',['Opened the kit','Started the host','Created the table','Connected phones','Tried practice','Played a campaign turn','Finished a session']],
@@ -19,7 +19,7 @@ export function form140(d={}){
 }
 export function report140(d,strict=false){
  if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Choose a Dustwave feedback file.')
- if(strict&&(![format,'Dustwave feedback 14.5','Dustwave feedback 14.3','Dustwave feedback 14.1','Dustwave feedback 14.0'].includes(d.format)||Object.keys(d).length!==fields.length+1))throw Error('Unexpected report format.')
+ if(strict&&(![format,'Dustwave feedback 15.0','Dustwave feedback 14.5','Dustwave feedback 14.3','Dustwave feedback 14.1','Dustwave feedback 14.0'].includes(d.format)||Object.keys(d).length!==fields.length+1))throw Error('Unexpected report format.')
  const report={format:strict?d.format:format}
  for(const [k,,opts] of fields){
   const answer=d[k]

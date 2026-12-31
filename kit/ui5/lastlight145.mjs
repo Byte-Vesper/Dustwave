@@ -85,7 +85,7 @@ export function radioCards(){
   let left='',right=''
   if(!f.call){
    left='<div class="lltag">Delivery agreed · '+f.destination+'</div><h2>Hold the frequency</h2>'+
-    '<p>The medicine is safe. Then the old yard gun wakes up and locks onto Nightjar’s radio mast. Keep the mast standing for two turns, or shut down the gun.</p>'+
+    '<p>'+f.beat+'</p><p>Keep the mast standing for two turns or shut down the gun.</p>'+
     meters(f)+'<p class="llhint">'+(f.armor===2?'The patrol reinforced the gun. Its armor absorbs 2 damage per hit.':'The road stayed quiet. The gun’s armor absorbs 1 damage per hit.')+'</p>'
    right='<div class="lltag">'+name+' · Radio</div><h3>'+(can?'Who will you call?':'Waiting for Finch to call for help')+'</h3>'+
     p.contacts.map((n,i)=>n.ok&&can?button('backing'+i,'Call '+n.name,n.why+' '+n.gift+'.'):
@@ -95,7 +95,7 @@ export function radioCards(){
    const last=f.finished
    const label=last?(!f.mast?'Mast down':!f.gun?'Gun offline':'Mast defended'):'Turn '+(f.log.length+1)+' of 2'
    left='<div class="lltag">'+(last?'Combat report':'Defend the radio mast')+'</div><h2>'+label+'</h2>'+meters(f)+
-    (prior?receipt(p,prior):voice(f.call,f.call.key!=='crew'))+
+    (prior?'<p>'+f.beat+'</p>'+receipt(p,prior):voice(f.call,f.call.key!=='crew'))+
     (f.log.length>1?'<details class="llnotes"><summary>First turn</summary>'+receipt(p,f.log[0])+'</details>':'')
    if(last)right='<h3>'+f.ending.title+'</h3><p>'+f.ending.line+'</p>'+button('dawn','See your ending','Find out who kept their promises.')+lesson()
    else{
