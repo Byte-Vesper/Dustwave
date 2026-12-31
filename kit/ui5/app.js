@@ -508,6 +508,33 @@ function showEntry(){
  reader.scene(id)
 }
 const paths=pathConsole({current:()=>({g,state}),modal,esc,send,toast})
+function guidedSkills(move,lead){
+ if(!move.skill)return 'No roll · both agree'
+ const ally=ids.find(k=>k!==lead)
+ const target=(k,a,s)=>s+' '+testTarget(g.players[k],a,s)+' or less'
+ return target(lead,move.attr,move.skill)+' · D'+move.diff+' + '+target(ally,move.helpAttr,move.help)
+}
+function guidedButtons(){
+ const solo=g.choices.map((label,i)=>btn('choice'+i,esc(label)+icon('next'))).join('')
+ if(!g.guideTeam||state.ready||state.busy)return solo
+ const {moves,offer}=g.guideTeam
+ if(!offer)return solo+btn('teamGuide','Plan together'+icon('next'),'assistLink')
+ const m=moves.find(x=>x.label===offer.choice),mine=state.who===offer.from
+ const caption=mine?'Your plan':playerName(state,offer.from)+' suggests'
+ return '<section class="testCall guided143"><strong>'+esc(caption)+' · '+esc(m.label)+'</strong><span>'+esc(m.risk)+'</span>'+
+  '<small>'+esc(guidedSkills(m,offer.from))+'</small>'+
+  (m.skill?'<span>'+esc((mine?'Partner move':'Your move')+' · '+m.task)+'</span>':'')+
+  '<div class="pair143">'+(mine?'':btn('agreeGuide',m.skill?'Accept &amp; assist':'Agree','primary'))+
+  btn('dismissGuide',mine?'Withdraw plan':'Decline','flat')+'</div></section>'
+}
+function guidedPlan(){
+ if(!g.guideTeam||g.guideTeam.offer||state.ready||state.busy)return
+ const name=playerName(state,ids.find(s=>s!==state.who))
+ const moves=g.guideTeam.moves.map((m,i)=>btn('offerGuide'+i,
+   '<span><b>'+esc(m.label)+'</b><small>'+esc(m.risk)+'</small>'+
+   (m.skill?'<small>'+esc(name+' · '+m.task)+'</small>':'')+'<small>'+esc(guidedSkills(m,state.who))+'</small></span>'+icon('next'),'pick135')).join('')
+ modal('Plan together','<div class="profile135 beta140"><p>You lead. '+esc(name)+' can accept or decline. For a skill test, your partner’s die counts if you score at least once.</p>'+moves+'</div>',null,null)
+}
 function render(update){
  paths.draw()
  refreshPlaytest()
@@ -602,12 +629,14 @@ function render(update){
  lastPhase=phase
  drawPools()
  const near=follow
+ const newOffer=g.guideTeam?.offer&&!state.ready&&!$('actions').querySelector('.guided143')
+ const showOffer=newOffer&&(near||$('actions').getBoundingClientRect().top<logView.getBoundingClientRect().bottom)
  const first=!$('entries').childElementCount
  reader.update(g,follow,g.log.map(entry).join(''))
  audio.draw(g)
  input.sync(g,state)
  $('actions').classList.toggle('options',!!g.choices.length)
- $('actions').innerHTML=e?'<div class="order"><strong>'+(e.index===-1&&e.opener?'Opening turn':'Round '+e.round)+' · '+e.turn+' to act</strong><br>'+battle.compact()+'<br>Initiative · '+e.order.map(v=>Number.isInteger(v)?esc(foes(e)[v].name):v).join(' › ')+'</div>'+(admin()||e.turn===who?btn('pass','Pass turn'):''):q?'<section class="testCall"><strong>'+esc(q.who)+' · '+esc(q.attr)+' + '+esc(q.skill)+' · D'+q.diff+'</strong><span>'+esc(q.stakes||'Roll to resolve the action.')+'</span><small>Target '+testTarget(g.players[q.who],q.attr,q.skill)+' · '+(q.who===who?'Your roll':('Waiting for '+esc(q.who)))+'</small>'+(q.assist?'<span class="supportLine">'+esc(q.assist.who)+' assisting · '+esc(q.assist.skill)+' · 1d20</span>':'')+'</section>':g.choices.map((label,i)=>btn('choice'+i,esc(label)+icon('next'))).join('')
+ $('actions').innerHTML=e?'<div class="order"><strong>'+(e.index===-1&&e.opener?'Opening turn':'Round '+e.round)+' · '+e.turn+' to act</strong><br>'+battle.compact()+'<br>Initiative · '+e.order.map(v=>Number.isInteger(v)?esc(foes(e)[v].name):v).join(' › ')+'</div>'+(admin()||e.turn===who?btn('pass','Pass turn'):''):q?'<section class="testCall"><strong>'+esc(q.who)+' · '+esc(q.attr)+' + '+esc(q.skill)+' · D'+q.diff+'</strong><span>'+esc(q.stakes||'Roll to resolve the action.')+'</span><small>Target '+testTarget(g.players[q.who],q.attr,q.skill)+' · '+(q.who===who?'Your roll':('Waiting for '+esc(q.who)))+'</small>'+(q.assist?'<span class="supportLine">'+esc(q.assist.who)+' assisting · '+esc(q.assist.skill)+' · 1d20</span>':'')+'</section>':guidedButtons()
  if(!q&&!e&&!ready&&g.mode==='guide'&&g.world.place!=='relay')$('actions').innerHTML='<span class="info">Explore from Map. Return to Relay Nine to resume Dead Air.</span>'
  turns()
  if(q&&!busy)$('actions').insertAdjacentHTML('beforeend',btn('whyTest','Why this roll?','talkLink'))
@@ -619,11 +648,12 @@ function render(update){
  if(waiting&&!busy&&!e&&!q&&!g.turn.retry&&!g.turn.submitted.length&&!Object.keys(g.offers).length)$('actions').insertAdjacentHTML('beforeend','<button type="button" class="sessionStrip" data-cmd="folkView" data-key="'+esc(waiting.id)+'">'+esc(waiting.name)+' wants a word ›</button>')
  $('actions').insertAdjacentHTML('beforeend',sessionStrip(g,state))
  if(!logView.clientHeight){missed=true;return}
- if(first&&g.log.length===1){logView.scrollTop=0;follow=true}
+ if(showOffer)latest()
+ else if(first&&g.log.length===1){logView.scrollTop=0;follow=true}
  else if(near){
  latest()
  const last=$('entries').lastElementChild
- if(last?.classList.contains('storyText')&&last.getBoundingClientRect().top<logView.getBoundingClientRect().top-20){
+ if(!g.guideTeam?.offer&&last?.classList.contains('storyText')&&last.getBoundingClientRect().top<logView.getBoundingClientRect().top-20){
  logView.scrollTop+=last.getBoundingClientRect().top-logView.getBoundingClientRect().top
  }
  }
@@ -1110,6 +1140,18 @@ document.addEventListener('click',async ev=>{
  }
  if(['close','disconnect'].includes(action)&&await send(action))$('dialog').close()
  if(action.startsWith('sheet-'))character(action.slice(6))
+ if(action==='teamGuide')return guidedPlan()
+ if(/^offerGuide\d+$/.test(action)){
+  const choice=g.guideTeam?.moves[Number(action.slice(10))]?.label
+  if(!choice||modalRev!==state.rev||modalBoot!==state.boot)return problem('The scene changed. Close this menu and review the new plan.')
+  if(await send('pairGuide',{op:'propose',choice,roundId:g.turn.id}))$('dialog').close()
+  return
+ }
+ if(action==='agreeGuide'||action==='dismissGuide'){
+  const offer=g.guideTeam?.offer
+  if(offer)await send('pairGuide',{op:action==='agreeGuide'?'agree':'dismiss',id:offer.id,roundId:g.turn.id})
+  return
+ }
  if(action.startsWith('choice'))await send('choose',{choice:g.choices[+action.slice(6)]})
  if(/^(ap|gm)[+-]$/.test(action))await send('pool',{pool:action.slice(0,2),delta:action.endsWith('+')?1:-1})
  if(action==='roll')roll()

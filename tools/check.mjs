@@ -73,3 +73,58 @@ assert.equal(basic.failed,0)
 assert.equal(basic.passed,10)
 console.log(manifest.length,'file hashes verified. Private choices, dice, role changes and cancellation passed.')
 console.log(sweep.passed,'player checks and',basic.passed,'Dead Air checks passed.')
+
+// Use the production guided scene handler with a simulated save and reload.
+const {fresh}=await load('game')
+const {initTable}=await load('vault')
+const {loadCampaign,transition,view}=await load('campaign')
+const reload=g=>initTable(loadCampaign(JSON.parse(JSON.stringify(g))))
+let guided=0
+for(const from of seats)for(const scene of ['road','phone','guard','tower']){
+ const other=from===a?b:a,base=reload(fresh())
+ base.scene=scene
+ const team=view(base,from).guideTeam
+ assert.deepEqual(team.moves.map(m=>m.label),view(base,from).choices)
+ for(const m of team.moves){
+  let g=reload(base)
+  const move=(who,op,rest={},ready=false)=>transition(g,who,{type:'pairGuide',roundId:g.duo.id,op,...rest},false,ready)
+  const request={choice:m.label}
+  assert(m.risk)
+  assert.throws(()=>move(from,'propose',{choice:'Other'}))
+  assert.throws(()=>move(from,'propose',request,true))
+  assert.throws(()=>move(from,'propose',{...request,roundId:'old'}))
+  move(from,'propose',request)
+  const offer=view(g,other).guideTeam.offer
+  assert.throws(()=>move(other,'propose',request))
+  assert.throws(()=>move(from,'agree',{id:offer.id}))
+  assert.throws(()=>transition(g,from,{type:'choose',...request},false,false))
+  move(other,'dismiss',{id:offer.id})
+  assert.equal(g.scene,scene)
+  assert.deepEqual(g.log,base.log)
+  move(from,'propose',request)
+  const id=view(g,other).guideTeam.offer.id
+  g=reload(g)
+  assert.throws(()=>move(other,'agree',{id:offer.id}))
+  move(other,'agree',{id,choice:'Other',help:'Other'})
+  assert(!g.duo.guideOffer)
+  assert.throws(()=>move(other,'agree',{id}))
+  if(m.skill){
+   assert.equal(g.pending.who,from)
+   assert.equal(g.pending.skill,m.skill)
+   assert(m.task&&m.help&&m.helpAttr)
+   assert.deepEqual(g.pending.assist,{who:other,skill:m.help,attr:m.helpAttr})
+   g=reload(g)
+   assert.throws(()=>transition(g,other,{type:'roll',extra:0},false,false))
+   transition(g,from,{type:'roll',extra:0},false,false)
+   assert(!g.pending)
+   assert(g.log.some(row=>row.text.includes('Assisted '+from)))
+  }else assert.notEqual(g.scene,scene)
+  guided++
+ }
+}
+const saved=reload(fresh())
+saved.duo.plans[a]='Wait here'
+assert(!view(saved,a).guideTeam)
+assert.throws(()=>transition(saved,b,{type:'pairGuide',op:'propose',choice:'Answer the phone',roundId:saved.duo.id},false,false))
+assert.equal(saved.duo.plans[a],'Wait here')
+console.log(guided,'guided pairings passed from both seats, including assisted rolls, refusals and reloads.')

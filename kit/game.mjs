@@ -66,6 +66,33 @@ const scenes={
  echo:{text:'The amplifier burns out mid-sentence. The caravan slips away in the dark. Hours later, a distant tower starts broadcasting your unfinished warning.\n\nEnd of the short adventure. You can keep playing with Qwen.'}
 }
 export const choices=g=>g.pending||g.enemy||g.mode==='ai'||g.world&&g.world.place!=='relay'?[]:(scenes[g.scene]?.options||[]).map(o=>o[0])
+// Offers use the same scene options as a direct guided choice. The server
+// supplies both skills and both destinations regardless of the request body.
+const supports={
+ Lockpick:['Repair','Hold the latch clear'],Sneak:['Survival','Find cover in the wash'],
+ Speech:['Science','Filter out the echo'],Science:['Repair','Ground the receiver'],
+ Repair:['Science','Check the circuit']
+}
+const risks={
+ 'Pick the gate':'Open the gate quietly. A miss wakes the crawler.',
+ 'Answer the phone':'Hear the caller out before crossing.',
+ 'Slip through the wash':'Bypass the gate. A miss wakes the crawler.',
+ 'Talk Nell through it':'Win Nell’s trust. A miss wakes the crawler.',
+ 'Trace the signal':'Find a way past the gate. A miss wakes the crawler.',
+ 'Force the gate':'Face the security crawler.',
+ 'Disable the crawler':'Reach the tower. A miss starts combat.',
+ 'Open fire':'Start combat immediately.',
+ 'Cut the power':'Silence the relay without broadcasting a warning.',
+ 'Broadcast a warning':'Warn the valley. A miss burns out the amplifier.'
+}
+export function guidedMoves(g){
+ const labels=choices(g)
+ if(!labels.length)return []
+ return scenes[g.scene].options.map(([label,skill,diff])=>{
+  const [help,task]=supports[skill]||[]
+  return {label,risk:risks[label],skill,diff,...(skill?{attr:skills[skill],help,task,helpAttr:skills[help]}:{})}
+ })
+}
 export function fresh(){
  const g={players:{Seat1:player('Seat1',false),Seat2:player('Seat2',true)},ap:0,gm:2,scene:'road',mode:'guide',log:[],memory:'',pending:null,enemy:null}
  log(g,'Guide',scenes.road.text); return g

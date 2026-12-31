@@ -1212,7 +1212,15 @@ body[data-motion=reduced] *,body[data-motion=reduced] ::before,body[data-motion=
 #dialog #pairs140 {display:grid;margin:10px 0 14px;padding-bottom:14px;gap:6px;border-bottom:1px solid #466b4d}
 #dialog #pairs140 small {color:#a2c69d;line-height:1.4}
 #dialog #pairs140 button{min-height:46px}
-#dialog .beta140 .step140 {display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+#actions.options .guided143{grid-column:1/-1;width:100%;min-width:0;overflow-wrap:anywhere}
+#actions.options .pair143{display:flex;gap:8px}
+#actions.options .pair143 button[data-do]{flex:1;justify-content:center}
+#actions.options .pair143 button::before{content:none}
+#dialog .beta140 .pick135 small{display:block;margin-top:4px}
+#dialog .beta140 .step140 {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
+#dialog .beta140 summary{padding-block:11px;cursor:pointer}
+#dialog .beta140 details[open]>section{margin-bottom:10px}
+@media(max-width:380px){#dialog .beta140 .step140 span{font-size:.72rem;letter-spacing:0}}
 #dialog .step140 span{border-top:3px solid #42624a;padding-top:6px;font:600 .8rem monospace;text-transform:uppercase;color:#99b49b}
 #dialog .step140 span.on{border-color:#a4ff97;color:#b8ffb2}
 @media(max-width:540px){#dialog .beta140 .grid140{grid-template-columns:1fr}#dialog .beta140{gap:12px}}

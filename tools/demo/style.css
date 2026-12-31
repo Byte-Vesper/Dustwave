@@ -70,7 +70,24 @@ nav a{display:inline-block;text-decoration:none;padding:10px 0}
 .meter i{height:7px;width:7px;border-radius:50%;border:1px solid currentColor}
 .meter .now{color:var(--green)}
 .now i{background:currentColor}
-.who{color:var(--green);margin-bottom:10px}
+.who,.stock,.received,.promise .kicker,.counts{display:flex;align-items:center;gap:9px}
+.who{color:var(--green);margin-bottom:10px;flex-wrap:wrap;justify-content:space-between}
+.stock{color:var(--white);letter-spacing:.025em;gap:7px}
+.stock span{font-size:.73rem;color:var(--muted)}
+.promise,.received{background:#0c201f;border:1px solid var(--edge);border-radius:6px;padding:12px 14px;color:#d7eae0;line-height:1.46}
+.promise .kicker{color:var(--green);margin-bottom:6px}
+.received{margin-top:13px}.received svg,.received b{color:var(--green)}
+.stack>.received{margin-top:0}
+.clue+.promise,.counts,.trail,.tally,.copy+.promise,.copy+.eyebrow{margin-top:15px}
+.consequence{display:block;margin-bottom:6px;color:var(--white)}
+.tally{align-items:start}.tally .copy{margin:0}
+.counts{margin-bottom:18px;padding-block:13px;border-block:1px solid var(--edge)}
+.counts span{flex:1;text-align:center;color:var(--muted)}
+.counts b{display:block;color:var(--green);font-size:1.15rem}
+.trail{border-left:2px solid var(--green);padding-left:12px;margin:0 0 6px}
+.trail p+p{margin-top:9px}.trail b{color:var(--gold)}
+details .option{margin-top:10px}
+@media(max-width:490px){.meter span:not(.now){font-size:0;gap:0}}
 .clue{padding:15px 18px;border-left:3px solid var(--gold);background:#292d23;color:#f6e8c5;margin-top:18px}
 .clue .kicker{display:flex;align-items:center;gap:10px}
 .clue p{margin-top:6px}

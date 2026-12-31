@@ -35,7 +35,7 @@ import {networkInterfaces} from 'node:os'
 import {fileURLToPath} from 'node:url'
 import path from 'node:path'
 import {check,fresh,skills,stats,seats} from './game.mjs'
-import {loadCampaign,transition,complete,view,journal} from './campaign.mjs'
+import {loadCampaign,transition,complete,view,journal,guidedTeam} from './campaign.mjs'
 import {search} from './library.mjs'
 import {perks} from './perks.mjs'
 import {accessStore} from './access.mjs'
@@ -229,6 +229,7 @@ function commit(g,label){
  recordCaps(game,g)
  director(g)
  if(!g.paths){catalogFinds(g);receipt(game,g)}
+ if(g.duo.guideOffer&&(ready||!guidedTeam(g)?.offer))delete g.duo.guideOffer
  if(g.duo.pathInvite?.id!==g.duo.id)delete g.duo.pathInvite
  const next=g.log.findLast(x=>x.kind==='story'||x.kind==='aside')
  const prior=game.log.findLast(x=>x.kind==='story'||x.kind==='aside')
@@ -525,7 +526,7 @@ async function respond({b,who,device,admin,send,req,res}){
  const panel=accessPanel()
  const phoneOnline=Object.fromEntries(seats.map(id=>[id,panel.devices.some(d=>d.seat===id&&d.online)]))
  const present={Seat1:phoneOnline.Seat1||Date.now()-desktopSeen<6500,Seat2:phoneOnline.Seat2}
- const common={room:room.view(who,admin),profileEdits,diagnostics:progress.status(game)||(!game.duo.job?game.duo.lastReport:null),app:'dustwave',version:5,release:'14.1',phoneOption:admin&&!!process.env.TABLE_PHONE_IP,setup:admin&&setup,pdf:admin&&pdf,serverNow:Date.now(),cue,stage,remembered:admin&&!!saved,authError:admin?authError:'',remote:admin?proxy?.origin||'':'',pushKey:device?push.publicKey:'',alerts:push.enabled(device),admin,who,rev,boot,busy,ready,present,phoneOnline,model:ready?model:'',access:admin&&lan?panel:null,endpoint:admin?url:'',lastError}
+ const common={room:room.view(who,admin),profileEdits,diagnostics:progress.status(game)||(!game.duo.job?game.duo.lastReport:null),app:'dustwave',version:5,release:'14.3',phoneOption:admin&&!!process.env.TABLE_PHONE_IP,setup:admin&&setup,pdf:admin&&pdf,serverNow:Date.now(),cue,stage,remembered:admin&&!!saved,authError:admin?authError:'',remote:admin?proxy?.origin||'':'',pushKey:device?push.publicKey:'',alerts:push.enabled(device),admin,who,rev,boot,busy,ready,present,phoneOnline,model:ready?model:'',access:admin&&lan?panel:null,endpoint:admin?url:'',lastError}
  if(admin&&b.watchTest===true)Object.assign(common,trialStatus())
  if(common.diagnostics?.active)common.diagnostics.active=estimate(common.diagnostics.active,game.duo.lastReport)
  if(game.paths)Object.assign(common,{busy:pathRuns.has(who),stage:pathRuns.has(who)?'Private narration':'',lastError:game.paths[who].job?pathErrors.get(who)||'':'',diagnostics:null,cue:null,pathSeconds:pathRuns.has(who)?Math.floor((Date.now()-pathRuns.get(who))/1000):null})

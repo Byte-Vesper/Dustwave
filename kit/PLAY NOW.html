@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'sha256-fd99s65MHnjLGgZxEkrHHBNvu4MuLLROvbSiHHAFhrU='; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'sha256-aE3p3d26JvfWOuJmBRdh/TdzS+MJy7Db8evpdMULX7g='; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1919">
 <meta name="description" content="Save a convoy and deliver its medicine in this short 2d20 tabletop adventure. Play solo or pass one device between two people.">
@@ -80,7 +80,24 @@ nav a{display:inline-block;text-decoration:none;padding:10px 0}
 .meter i{height:7px;width:7px;border-radius:50%;border:1px solid currentColor}
 .meter .now{color:var(--green)}
 .now i{background:currentColor}
-.who{color:var(--green);margin-bottom:10px}
+.who,.stock,.received,.promise .kicker,.counts{display:flex;align-items:center;gap:9px}
+.who{color:var(--green);margin-bottom:10px;flex-wrap:wrap;justify-content:space-between}
+.stock{color:var(--white);letter-spacing:.025em;gap:7px}
+.stock span{font-size:.73rem;color:var(--muted)}
+.promise,.received{background:#0c201f;border:1px solid var(--edge);border-radius:6px;padding:12px 14px;color:#d7eae0;line-height:1.46}
+.promise .kicker{color:var(--green);margin-bottom:6px}
+.received{margin-top:13px}.received svg,.received b{color:var(--green)}
+.stack>.received{margin-top:0}
+.clue+.promise,.counts,.trail,.tally,.copy+.promise,.copy+.eyebrow{margin-top:15px}
+.consequence{display:block;margin-bottom:6px;color:var(--white)}
+.tally{align-items:start}.tally .copy{margin:0}
+.counts{margin-bottom:18px;padding-block:13px;border-block:1px solid var(--edge)}
+.counts span{flex:1;text-align:center;color:var(--muted)}
+.counts b{display:block;color:var(--green);font-size:1.15rem}
+.trail{border-left:2px solid var(--green);padding-left:12px;margin:0 0 6px}
+.trail p+p{margin-top:9px}.trail b{color:var(--gold)}
+details .option{margin-top:10px}
+@media(max-width:490px){.meter span:not(.now){font-size:0;gap:0}}
 .clue{padding:15px 18px;border-left:3px solid var(--gold);background:#292d23;color:#f6e8c5;margin-top:18px}
 .clue .kicker{display:flex;align-items:center;gap:10px}
 .clue p{margin-top:6px}
@@ -245,13 +262,13 @@ dialog h2{font-size:1.58rem}dialog p{margin:13px 0 0}dialog strong{color:var(--w
 </section>
 <section id="game" tabindex="-1" aria-live="polite" aria-atomic="true"><noscript>Enable JavaScript to play Last Light in this browser.</noscript></section>
 </main>
-<footer><span>Dustwave 14.1 &nbsp;·&nbsp; Browser edition</span><nav><a id="full" href="https://github.com/Byte-Vesper/Dustwave/releases/tag/v14.1.0-beta.1" rel="noreferrer" target="_blank">Full game ↗</a><a href="https://github.com/Byte-Vesper/Dustwave/issues/new?template=playtest.yml" rel="noreferrer" target="_blank">Feedback ↗</a></nav></footer>
+<footer><span>Dustwave 14.3 &nbsp;·&nbsp; Browser edition</span><nav><a id="full" href="https://github.com/Byte-Vesper/Dustwave/releases/tag/v14.3.0-beta.1" rel="noreferrer" target="_blank">Full game ↗</a><a href="https://github.com/Byte-Vesper/Dustwave/issues/new?template=playtest.yml" rel="noreferrer" target="_blank">Feedback ↗</a></nav></footer>
 </div>
 <dialog id="dialog" aria-labelledby="helpTitle"><div id="detail"></div><form method="dialog"><button class="primary" value="close">Back to game</button></form></dialog>
 <script>'use strict'
 const seats=['Seat1','Seat2']
 function check(ok,msg){if(!ok)throw Error(msg)}
-const scenes=[{"title":"The broken span","clues":["Under the rust, one wire is marked BELL. It still runs to the warning light.","Your map shows a washed-out span. The yellow service lane goes around it."],"moves":[[{"label":"Patch the broken wire","skill":"Repair","attr":"I","difficulty":1,"target":11,"double":3},{"label":"Talk the crew across","skill":"Speech","attr":"C","difficulty":2,"target":10,"double":2}],[{"label":"Hold a light over the cable","skill":"Survival","attr":"E","target":10,"double":3},{"label":"Trace the safe route","skill":"Science","attr":"I","target":11,"double":3}]]},{"title":"The midnight delivery","clues":["The dispatcher says the clinic’s old radio still answers on channel six. A hand crank can power it.","A faded dispatch slip lists the clinic’s call sign as Nightjar. Green markers point to its cellar."],"moves":[[{"label":"Call for a medic","skill":"Speech","attr":"C","difficulty":1,"target":10,"double":2},{"label":"Power the cold room","skill":"Repair","attr":"I","difficulty":2,"target":11,"double":3}],[{"label":"Identify the clinic on air","skill":"Science","attr":"I","target":11,"double":3},{"label":"Follow the green markers","skill":"Survival","attr":"E","target":10,"double":3}]]}]
+const scenes=[{"title":"The broken span","clues":["The BELL circuit warns the drivers and rings a second alarm at the Jackal toll post. A switch marked FERRY still works.","Your map shows a washed-out span. The quarry track is clear. An old cable ferry below the bridge takes two cases."],"tips":["The ferry switch still has power.","The ferry is under the bridge. Limit two cases."],"link":"Exchange both tips to find a third crossing.","moves":[[{"label":"Light the warning lamps","skill":"Repair","attr":"I","difficulty":1,"effect":"Carry 3 cases. The alarm summons a patrol that demands one.","target":11,"double":3},{"label":"Guide the truck by radio","skill":"Speech","attr":"C","difficulty":2,"effect":"Up to 3 cases. A harder, quieter run through the quarry.","target":10,"double":2},{"label":"Run the cable ferry","skill":"Repair","attr":"I","difficulty":1,"effect":"A quiet crossing on foot. Leave one case behind.","target":11,"double":3}],[{"label":"Pull Nix to safety","skill":"Survival","attr":"E","difficulty":0,"effect":"Nix can waive the toll. On a miss, carry just one case.","target":10,"double":3},{"label":"Seal the spare cooler","skill":"Science","attr":"I","difficulty":0,"effect":"Save a second case if the crossing fails. Nix stays behind.","target":11,"double":3}]]},{"title":"The midnight delivery","clues":["Nightjar still answers on channel six. Its radio reads the shelter register aloud when it connects. A green light can summon a neutral courier.","The Nightjar ledger lists Jackal gunmen alongside local families. A courier knows the back road to Dry Creek but demands a permanent checkpoint."],"tips":["A green lamp summons the night courier.","The courier can reach Dry Creek before dawn."],"link":"Exchange both tips to negotiate a split if you save at least two cases.","moves":[[{"label":"Call the night shift","skill":"Speech","attr":"C","difficulty":1,"effect":"The quickest way in. Patient names go over the radio unless your partner scrubs the register.","target":10,"double":2},{"label":"Restart the cold room","skill":"Repair","attr":"I","difficulty":2,"effect":"Keep the names secret. A miss puts a case at risk.","target":11,"double":3}],[{"label":"Scrub the radio register","skill":"Science","attr":"I","difficulty":0,"effect":"Hide the patients’ names even on an open call.","target":11,"double":3},{"label":"Repack the ice","skill":"Survival","attr":"E","difficulty":0,"effect":"Protect every remaining case even if the test fails.","target":10,"double":3}]]}]
 const score=(face,target,crit)=>face<=crit?2:face<=target?1:0
 function combine(lead,aid,difficulty){
  const counted=lead.hits>0?aid.hits:0,hits=lead.hits+counted
@@ -259,11 +276,17 @@ function combine(lead,aid,difficulty){
 }
 function makeSession({seats,scenes,check,score,combine,die,randomId}){
  const partner=who=>seats.find(k=>k!==who)
- const fresh=(lead,prior)=>({
-  id:randomId(),lead,plans:{},round:(prior?.round||0)+1,result:null,
-  // Carry only the public outcome for one scene. Never retain a chain of turns.
-  before:prior&&!prior.before?{truck:prior.result.ok,listener:!!prior.result.comp,ap:prior.result.gain}:null
- })
+ const promises=[
+  'You promised the Dry Creek midwife one case for the families cut off by the flood.',
+  'Your little brother Kit is in the Nightjar ward. Make sure the clinic keeps a case.'
+ ]
+ const cases=n=>n+(n===1?' case':' cases')
+ function fresh(lead,prior){
+  const previous=prior&&!prior.before?prior.result:null
+  return {id:randomId(),lead,plans:{},sent:{},round:(prior?.round||0)+1,result:null,
+   before:previous?{...previous.outcome,ap:previous.gain}:null,
+   votes:{},revision:0,ending:null}
+ }
  let duo=fresh(seats[0])
  const demos=new Map()
  function get(who,demo){
@@ -273,63 +296,129 @@ function makeSession({seats,scenes,check,score,combine,die,randomId}){
   return demos.get(who)
  }
  function opening(before){
-  if(!before)return 'A convoy carrying medicine is racing toward a broken bridge in a dust storm. You have a radio, a frayed cable and seconds to warn them.'
-  return (before.truck?'You pull up at the clinic with a truck full of medicine.':'You reach the clinic on foot. One case of medicine made it out with you.')+
-   (before.listener?' The stranger on the radio is repeating your last transmission.':' The clinic doors are bolted from inside.')+
-   ' The ice is melting. Get a medic to the door or bring the cold room back online.'
+  if(!before)return 'Three cases of fever medicine. One collapsing bridge. Your driver can’t see the gap through the dust. Nix, a wounded Jackal rider, waves from the shoulder.'
+  return (before.truck?'The truck pulls up at Nightjar':'You reach Nightjar on foot')+' with '+cases(before.cargo)+'. '+
+   (before.nix?'Nix points to a cot beside a child. “My crew gets treated here too.”':'A Jackal jacket hangs beside a child’s coat. “We treat everyone,” says the nurse.')+
+   ' A child called Kit shivers by the stove. The ice is melting.'
  }
- function ending(before,r,action,aid){
-  let text
-  if(!before){
-   text=r.ok?(action.skill==='Repair'?'The wire catches. Two amber lamps blink to life.':'The driver repeats your directions over the radio.')+
-    ' The last truck turns onto the service lane as the bridge drops into the river.':
-    'The lead truck brakes on the lip of the gap. Everybody gets out, but you can only carry one case of medicine on foot.'
-   if(r.comp)text+=' A second voice answers on your frequency. Someone else was listening.'
-  }else{
-   const supplies=before.truck?'the entire shipment':'the last case'
-   text=r.ok?(action.skill==='Speech'?'A medic in a patched raincoat unbolts the door and takes '+supplies+' inside.':
-    'The compressor rattles to life. You get '+supplies+' on ice just in time.')+
-    (before.truck?' There’s enough for the next settlement, too.':' The night shift can treat the patients until dawn.'):
-    'By the time the night nurse finds you, the ice has melted. She sorts out the usable doses. Tomorrow you’ll ride with her to find more.'
-   if(before.listener)text+=' The voice from the bridge comes through again. “My kid’s in there. Thank you.”'
-   if(r.comp)text+=' A siren wakes the whole valley. Something answers from the hills.'
-  }
-  if(r.assist.counted){
-   const assist={
-    'Hold a light over the cable':'In the beam of the flashlight, the frayed end gleams.',
-    'Trace the safe route':'A pencil line on the map shows the way around the gap.',
-    'Identify the clinic on air':'“Nightjar, come in.” A green lamp flickers at the window.',
-    'Follow the green markers':'A trail of green chevrons leads you to the cellar door.'
-   }
-   text=assist[aid.label]+' '+text
-  }
-  return text
+ function crossing(r,route,rescue){
+  const ferry=route===2
+  const truck=r.ok&&!ferry
+  const alert=route===0||r.comp>0
+  const loaded=r.ok?(ferry?2:3):rescue?1:2
+  const toll=alert&&!rescue&&loaded>1?1:0
+  const cargo=loaded-toll
+  const path=['Warning lamps','Quarry road','Cable ferry'][route]
+  const story=[]
+  if(r.ok)story.push([
+   'Two amber lamps blink. The driver swerves onto the service road with all three cases.',
+   'The driver follows your voice through the quarry. All three cases make it.',
+   'The cable takes your weight and two cases. You watch the third disappear into the dust.'
+  ][route])
+  else story.push((ferry?'The winch seizes.':'The truck stops at the gap.')+' You scramble across on foot with '+(rescue?'one case and Nix.':'two cases thanks to the sealed cooler.'))
+  if(r.comp)story.push(route===0?'A blown fuse leaves a beacon burning over your trail.':'A burst of static gives the Jackals your position.')
+  if(alert)story.push(rescue?'Nix flashes a brass badge. The Jackals waive the toll, but follow you.':'The Jackals block the road. One case buys passage.')
+  else story.push(rescue?'You carry Nix past a sleeping lookout.':'The lookout never spots you. Nix is still on the far bank.')
+  const trace=alert?(rescue?'Patrol alerted · Nix waived the toll':'Jackals took 1 case'):'No patrol alerted'
+  return {truck,cargo,nix:rescue,alert,toll,path,trace,story:story.join(' ')}
+ }
+ function clinic(before,r,call,scrub){
+  const exposed=call&&!scrub
+  const lost=!r.ok&&scrub&&before.cargo>1?1:0
+  const cargo=before.cargo-lost
+  const story=[]
+  story.push(r.ok?(call?'“Nightjar here.” A nurse unbolts the door.':'The compressor coughs. Frost spreads over the coils.'):
+   (lost?'The ice gives out. One case spoils before the nurse gets there.':scrub?'The nurse cracks the last case open in time, but the delay costs the ward its night shift.':'You lose precious minutes, but the fresh ice saves every dose.'))
+  if(call)story.push(scrub?'The scrubbed register broadcasts only bed numbers.':'A Jackal lookout repeats the patients’ names back to you.')
+  if(r.comp)story.push('A siren brings a patrol to the gate. The night courier demands two checkpoints.')
+  const trace=exposed?'Register broadcast':'Names protected'
+  return {...before,cargo,lost,exposed,trace,bridgeTrace:before.trace,patrol:before.alert||!!r.comp,
+   path:call?'Radio call':'Cold room',bridge:before.path,story:story.join(' ')}
  }
  function finish(scene,extra){
   const first=scene.lead,second=partner(first)
   const moves=scenes[scene.before?1:0].moves
-  const action=moves[0][scene.plans[first]],aid=moves[1][scene.plans[second]]
+  const route=scene.plans[first],support=scene.plans[second]
+  const action=moves[0][route],aid=moves[1][support]
   const dice=Array.from({length:2+extra},()=>die(20))
   const points=dice.map(face=>score(face,action.target,action.double))
   const hit=die(20)
   const r=combine({dice,target:action.target,hits:points.reduce((a,b)=>a+b,0),comp:dice.filter(f=>f===20).length},
    {...aid,face:hit,hits:score(hit,aid.target,aid.double),complications:Number(hit===20)},action.difficulty)
-  return {...r,points,story:ending(scene.before,r,action,aid),action,aid,spent:extra}
+  const outcome=scene.before?clinic(scene.before,r,route===0,support===0):crossing(r,route,support===0)
+  const {story,...facts}=outcome
+  return {...r,points,story,outcome:facts,action,aid,spent:extra}
+ }
+ const linked=(scene,demo)=>demo?!!scene.sent[scene.lead]:seats.every(k=>scene.sent[k])
+ const agreed=scene=>seats.every(k=>scene.votes[k]!=null)
+ function routes(scene,demo){
+  const r=scene.result.outcome
+  const list=[
+   {label:'Send it to Dry Creek',cost:'The settlement gets every dose. The ward gets none.'},
+   {label:'Keep it at Nightjar',cost:'Treat the ward, including wounded Jackals. Dry Creek waits.'}
+  ]
+  if(linked(scene,demo)&&r.cargo>=2)list.push({label:'Strike a courier deal',
+   cost:'Send one case to Dry Creek and keep the rest here. Give the Jackals '+(r.patrol?'two permanent checkpoints.':'a permanent checkpoint.')})
+  return list
+ }
+ function end(r,choice){
+  const creek=choice===0?r.cargo:choice===2?1:0,ward=r.cargo-creek
+  const text=[
+   'At dawn the midwife rings the school bell. Families line up for treatment. At Nightjar, the nurse crosses your name off the supply board.',
+   'Kit gets a dose. So does a wounded Jackal. The nurse leaves a light on for you. At Dry Creek a runner sets out empty-handed for the next town.',
+   'The midwife calls at dawn. “It arrived.” Kit is sleeping through the fever. Outside, the Jackals are painting toll signs for '+(r.patrol?'two new checkpoints.':'their new checkpoint.')
+  ][choice]
+  const echo=r.exposed?' The families on the leaked register will have to move.':
+   r.nix?' Nix slips you a gate key. “You came back for me. I’ll remember that.”':' A rider returns alone to look for Nix.'
+  return {choice,creek,ward,title:['The long road home','A light in the ward','The price of passage'][choice],text:text+echo+(choice===2?'':r.patrol?' Jackal scouts now watch the road.':' The back road is still a secret.')}
+ }
+ function ballot(scene,who,demo){
+  if(!scene.before||!scene.result)return null
+  const pick=scene.votes[who]??null,other=scene.votes[partner(who)]??null
+  const choices=routes(scene,demo)
+  const blocked=choices.length===3?'':scene.result.outcome.cargo<2?'There’s only one case. You can’t split it.':'The courier route needs both clinic tips.'
+  const final=scene.ending
+  return {choices,blocked,revision:scene.revision,pick,partnerVoted:other!==null,
+   other:agreed(scene)?other:null,conflict:!final&&agreed(scene),final,
+   kept:final?(who===seats[0]?final.creek:final.ward)>0:null}
  }
  function view(who,demo=false){
   const scene=get(who,demo),main=scene.lead===who,other=partner(who),role=main?0:1
-  const chapter=scene.before?2:1,content=scenes[chapter-1]
+  const chapter=scene.before?2:1,content=scenes[chapter-1],team=linked(scene,demo)
+  const mine=scene.plans[who]??null,ally=scene.plans[other]??null
+  const both=mine!==null&&ally!==null
+  const choices=content.moves[role]
   return {id:scene.id,demo,round:scene.round,chapter,title:content.title,opening:opening(scene.before),
-   onFoot:scene.before?.truck===false,ap:scene.before?.ap||0,lead:main,clue:content.clues[role],moves:content.moves[role],
-   mine:scene.plans[who]??null,partner:scene.plans[other]!=null,
-   both:seats.every(k=>scene.plans[k]!=null),replay:!!scene.replay?.[who],partnerReplay:!!scene.replay?.[other],result:scene.result}
+   onFoot:scene.before?.truck===false,cargo:scene.before?.cargo??3,ap:scene.before?.ap||0,
+   lead:main,clue:content.clues[role],promise:promises[seats.indexOf(who)],tip:content.tips[role],link:content.link,
+   sent:!!scene.sent[who],signal:demo||scene.sent[other]?content.tips[1-role]:'',linked:team,
+   moves:team?choices:choices.slice(0,2),mine,partner:ally!==null,both,
+   // The private clues and promises never become part of the joint plan.
+   joint:both?{action:content.moves[0][scene.plans[scene.lead]],aid:content.moves[1][scene.plans[partner(scene.lead)]]}:null,
+   aides:demo?content.moves[1]:undefined,
+   replay:!!scene.replay?.[who],partnerReplay:!!scene.replay?.[other],result:scene.result,decision:ballot(scene,who,demo)}
  }
  function run(who,b){
   const demo=b.demo===true,scene=get(who,demo)
   if(b.op==='read')return view(who,demo)
   check(scene.id===b.id,'Practice changed. Open the drill again.')
-  if(b.op==='again'){
-   check(scene.result,'Finish the practice roll first.')
+  if(b.op==='vote'||b.op==='undoVote'){
+   const v=ballot(scene,who,demo)
+   check(v&&!v.final&&b.revision===v.revision,'Review the latest decision first.')
+   if(b.op==='undoVote'){
+    check(v.pick!==null&&!v.partnerVoted,'Discuss the two votes together.')
+    delete scene.votes[who]
+   }else{
+    check(Number.isInteger(b.choice)&&!!v.choices[b.choice]&&(v.pick===null||v.conflict&&v.pick!==b.choice),'Choose a different destination.')
+    scene.votes[who]=b.choice
+    if(demo)scene.votes[partner(who)]=b.choice
+    if(agreed(scene)){
+     scene.revision++
+     if(scene.votes[partner(who)]===b.choice)scene.ending=end(scene.result.outcome,b.choice)
+    }
+   }
+  }else if(b.op==='again'){
+   check(scene.result&&(!scene.before||scene.ending),'Finish this scene together first.')
    if(!demo){
     scene.replay??={}
     scene.replay[who]=true
@@ -341,13 +430,20 @@ function makeSession({seats,scenes,check,score,combine,die,randomId}){
   }else{
    check(!scene.result,'This roll is complete.')
    const other=partner(who)
-   if(b.op==='plan'){
-    check((b.choice===0||b.choice===1)&&scene.plans[who]==null,'Choose one practice action.')
+   if(b.op==='signal'){
+    check(!scene.sent[who]&&scene.plans[who]==null,'Send a tip before locking your move.')
+    scene.sent[who]=true
+   }else if(b.op==='plan'){
+    check(Number.isInteger(b.choice)&&!!view(who,demo).moves[b.choice]&&scene.plans[who]==null,'Choose one practice action.')
     scene.plans[who]=b.choice
-    if(demo)scene.plans[other]=b.choice
+    if(demo)scene.plans[other]=b.choice===1?1:0
+   }else if(b.op==='aid'){
+    check(demo&&scene.plans[who]!=null&&(b.choice===0||b.choice===1),'Choose a solo partner action.')
+    scene.plans[other]=b.choice
    }else if(b.op==='withdraw'){
-    check(scene.plans[who]!=null&&scene.plans[other]==null,'Both moves are locked.')
+    check(scene.plans[who]!=null&&(demo||scene.plans[other]==null),'Both moves are locked.')
     delete scene.plans[who]
+    if(demo)delete scene.plans[other]
    }else{
     check(b.op==='roll'&&scene.lead===who&&seats.every(k=>scene.plans[k]!=null),'Only the lead can roll after both moves are ready.')
     const extra=b.extra??0
@@ -386,7 +482,7 @@ function display(html,phase=0){
  main.classList.toggle('night',p?.chapter===2)
  main.classList.toggle('walking',!!p?.onFoot)
  get('reset').hidden=!p
- const steps=p?'<div class="steps"><span>Scene 0'+p.chapter+' / 02</span><div class="meter">'+['Plan','Roll','Result'].map((label,i)=>
+ const steps=p?'<div class="steps"><span>Scene 0'+p.chapter+' / 02</span><div class="meter">'+(p.chapter===2?['Plan','Roll','Result','Decide']:['Plan','Roll','Result']).map((label,i)=>
   '<span '+(phase===i?'class="now" aria-current="step"':'')+'><i></i>'+label+'</span>').join('')+'</div></div>':''
  game.innerHTML=steps+html
  if(p)game.focus({preventScroll:true})
@@ -394,8 +490,8 @@ function display(html,phase=0){
 }
 function home(){
  round=null;mode=null;screen='start'
- display('<div class="intro"><div><div class="meta">1–2 players<i></i>3 minutes<i></i>2d20</div>'+
-  '<h2>Can you save the convoy?</h2><p class="copy">A truck carrying medicine is headed for a broken bridge. Use your radio to warn the crew and get the cargo to the clinic before the ice melts.</p></div>'+
+ display('<div class="intro"><div><div class="meta">1–2 players<i></i>5 minutes<i></i>2d20</div>'+
+  '<h2>Can you save the convoy?</h2><p class="copy">Three cases of medicine. A broken bridge. Two communities counting on you. Get the convoy through and decide who gets the last doses.</p></div>'+
   '<div class="stack">'+move('solo','Play solo','A radio operator will help you.','single',true)+move('duo','Pass &amp; play','Two players share this device.','crew')+'</div></div>')
 }
 function start(kind){
@@ -404,47 +500,68 @@ function start(kind){
  round=makeSession({seats,scenes,combine,score,die,check,randomId:()=>String(++index)})
  begin()
 }
+let revealStep
+const cases=n=>n+' '+(n===1?'case':'cases')
+const party=p=>'<div class="stock"><span>Cargo</span><b>'+cases(p.cargo)+'</b>'+(p.ap&&!p.bridge?'<span>· '+p.ap+' AP</span>':'')+'</div>'
+const promise=p=>'<div class="promise"><div class="kicker">'+glyph('eye')+'Your promise</div>'+p.promise+'</div>'
+const who=p=>'<div class="who">'+(duo()?name(player):'Solo')+' · '+(p.lead?'You lead':'You assist')+party(p)+'</div>'
+const task=(m,i)=>move('plan'+i,m.label,'<span class="consequence">'+m.effect+'</span>'+m.skill+' · '+m.target+' or less · '+(m.difficulty?'Need '+count(m.difficulty):'Assist'))
 function begin(){
  lead=view(one).lead?one:two
  helper=lead===one?two:one
  stamp=view(lead).id
- if(duo())handoff(lead)
+ if(duo())handoff(lead,'brief')
  else plan(lead)
 }
-function handoff(who){
- player=who;screen='cover'
- const isLead=who===lead
- display('<div class="center">'+glyph('crew')+'<p class="kicker">'+(isLead?(view(lead).chapter===1?'First up':'Roles swapped'):'Lead move hidden')+'</p>'+
-  '<h2>Hand to '+name(who)+'</h2><p class="copy">'+(isLead?'You lead this scene.':'You assist this time.')+' Let the other player look away before you reveal your clue.</p>'+
-  button('reveal','I’m '+name(who)+' · Show clue')+'</div>')
+function handoff(who,step){
+ player=who;screen='cover';revealStep=step
+ const icon=step==='vote'||step==='review'?'eye':'crew'
+ const caption=step==='review'?'Private outcome':step==='vote'?'Private decision':step==='brief'?(view(lead).chapter===1?'First up':'Roles swapped'):who===helper?'Scout report':'Support move hidden'
+ const text=step==='review'?'Check your own promise.':step==='vote'?'Choose who gets the medicine.':who===lead?'You lead this scene.':'You assist this time.'
+ display('<div class="center">'+glyph(icon)+'<p class="kicker">'+caption+'</p>'+
+  '<h2>Hand to '+name(who)+'</h2><p class="copy">'+text+' Let the other player look away before you continue.</p>'+
+  button('reveal','I’m '+name(who)+' · Continue')+'</div>',step==='review'||step==='vote'?3:0)
 }
-function plan(who){
- player=who;screen='plan'
- const p=view(who)
- display('<div class="split"><section><div class="who">'+(duo()?name(who)+' · ':'Solo · ')+(p.lead?'You lead':'You assist')+'</div>'+
-  '<h2>'+p.title+'</h2><p class="copy">'+p.opening+'</p>'+
-  '<div class="clue"><div class="kicker">'+glyph('eye')+(duo()?'Your private clue':'Your clue')+'</div><p>'+p.clue+'</p></div></section>'+
-  '<section class="stack"><h3>'+(p.lead?'Choose your approach':'Choose how to help')+'</h3>'+
-  p.moves.map((m,i)=>move('plan'+i,m.label,m.skill+' · Roll '+m.target+' or less<br>'+(p.lead?'Need '+count(m.difficulty):'One assist die'))).join('')+
-  '<p class="note">'+(duo()?'Talk it over. Your move stays hidden until both of you are ready.':'Lower rolls are better. Your partner adds one die.')+'</p></section></div>')
+const sent=()=>'<div class="received">'+glyph('signal')+'<span><b>Tip sent</b> · Your promise stays private.</span></div>'
+const signal=p=>move('signal','Send radio tip',p.tip,'signal')
+const incoming=p=>p.signal?'<div class="received">'+glyph('signal')+'<span><b>From your partner</b><br>'+p.signal+'</span></div>':''
+const clue=p=>'<div class="clue"><div class="kicker">'+glyph('eye')+'Field note</div><p>'+p.clue+'</p></div>'
+function brief(){
+ const p=view(player)
+ screen='brief'
+ display('<div class="split"><section>'+who(p)+'<h2>'+p.title+'</h2><p class="copy">'+p.opening+'</p>'+clue(p)+'</section>'+
+  '<section class="stack">'+promise(p)+'<h3>What should your partner hear?</h3>'+signal(p)+
+  button('quiet','Keep the tip private',false,'')+'<p class="note">'+p.link+' You’ll choose your move after your partner.</p></section></div>')
+}
+function plan(w){
+ player=w;screen='plan'
+ const p=view(w)
+ const relay=p.sent?(!p.linked?sent():''):signal(p)
+ display('<div class="split"><section>'+who(p)+'<h2>'+p.title+'</h2><p class="copy">'+p.opening+'</p>'+clue(p)+
+  (duo()&&p.lead?'<details><summary>My promise</summary>'+promise(p)+'</details>':promise(p))+'</section>'+
+  '<section class="stack">'+incoming(p)+relay+
+  (p.linked?'<p class="eyebrow">Tips exchanged · '+(p.chapter===1?'Ferry located':'Courier located')+'</p>':'<p class="note">'+p.link+'</p>')+
+  '<h3>'+(p.lead?'Choose your approach':'Choose how to help')+'</h3>'+
+  p.moves.map(task).join('')+
+  '<p class="note">'+(p.lead?'Your partner’s die counts if you score. A 20 can alert the patrol.':'Your action takes effect even if your assist die misses.')+'</p></section></div>')
 }
 function choose(i){
  send(player,'plan',{choice:i})
- if(duo()&&player===lead)return handoff(helper)
+ if(duo()&&player===helper)return handoff(lead,'plan')
  ready()
 }
 function ready(){
  screen='ready'
- const p=view(lead),a=p.moves[p.mine]
- // One-device play shows both plans only after both people have selected.
- const help=duo()?view(helper).moves[view(helper).mine]:null
- display('<div class="split"><section><div class="who">'+(duo()?'Both players · Look together':'Your plan is ready')+'</div>'+
-  '<h2>'+a.label+'</h2><p class="copy">'+(help?name(helper)+' will help. '+help.label+'.':'Your radio operator will roll one assist die.')+'</p>'+
+ const p=view(lead),{action:a,aid}=p.joint
+ const assist='<div class="received"><span><b>'+aid.label+'</b><br>'+aid.effect+'</span></div>'
+ display('<div class="split"><section><div class="who">'+(duo()?'Both players · Look together':'Your plan is ready')+party(p)+'</div>'+
+  '<h2>'+a.label+'</h2><p class="copy">'+a.effect+'</p>'+assist+
   '<span class="stat">'+a.skill+' · Need '+count(a.difficulty)+'</span>'+
-  '<p class="hint">Each lead die at '+a.target+' or below scores one success. A '+a.double+' or below scores two. Your assist counts if the lead scores at least once.</p></section>'+
-  '<section class="stack">'+(p.ap?'<p class="eyebrow">'+actionPoints(p.ap)+' earned at the bridge</p><p>Spend one for an extra die or keep the free roll. Practice points expire after this scene.</p>':'<p class="eyebrow">'+(duo()?name(lead)+' rolls for both of you':'Roll for the team')+'</p>')+
+  '<p class="hint">Each lead die at '+a.target+' or below scores one. A '+a.double+' or below scores two. The assist die counts if you score at least once.</p></section>'+
+  '<section class="stack">'+(!duo()?'<details><summary>Change your partner’s move</summary>'+p.aides.map((m,i)=>m.label!==aid.label?move('aid'+i,m.label,m.effect):'').join('')+'</details>':'')+
+  (p.ap?'<p class="eyebrow">'+actionPoints(p.ap)+' earned at the bridge</p><p>One buys an extra die. Practice points expire after this scene.</p>':'<p class="eyebrow">'+(duo()?name(lead)+' rolls for both of you':'Roll for the team')+'</p>')+
   button('roll','Roll 2d20 + assist'+(p.ap?' · Free':''),true,'die')+
-  (p.ap?button('extra','Roll 3d20 + assist · 1 AP',false,'die'):'')+'</section></div>',1)
+  (p.ap?button('extra','Roll 3d20 + assist · 1 AP',false,'die'):'')+(!duo()?button('rethink','Change my plan',false,''):'')+'</section></div>',1)
 }
 function scoreCard(label,face,hits){
  return '<div class="die'+(hits?'':' quiet')+'"><small>'+label+'</small><b>'+face+'</b><em>'+(hits==null?'Unused':hits?'+'+hits:'Miss')+'</em></div>'
@@ -457,9 +574,9 @@ function results(){
  const line=!h.leadHits?'The lead scored zero, so the assist couldn’t count.':
   !h.counted?'The assist missed its target of '+h.target+'.':
   h.leadHits<r.action.difficulty&&r.ok?'Your partner’s assist turned a miss into a success.':'Your partner added '+count(h.counted)+'.'
- const summary=done?(r.ok?'Delivery made':'A long night ahead'):(r.ok?'Across the bridge':'On foot from here')
- display('<div class="split"><section><div class="who">'+(done?'Last Light complete':'The broken span')+'</div><h2>'+summary+'</h2><p class="copy">'+r.story+'</p>'+
- (earned?'<p class="stat">'+earned+'</p>':'')+'</section>'+
+ const summary=done?'The last shipment':r.outcome.truck?'Across the bridge':'On foot from here'
+ display('<div class="split"><section><div class="who">'+(done?'Nightjar clinic':'The broken span')+party(r.outcome)+'</div><h2>'+summary+'</h2><p class="copy">'+r.story+'</p>'+
+ '<p class="eyebrow">'+r.outcome.trace+'</p>'+(earned?'<p class="stat">'+earned+'</p>':'')+'</section>'+
  '<section class="stack"><h3>'+(r.ok?'Passed':'Missed')+' · '+count(r.hits)+'</h3><div class="dice">'+dice+'</div>'+
  '<p>'+line+'</p><details><summary>How did the dice add up?</summary>'+
  '<p>Lead · '+r.action.skill+'. '+r.target+' or less scores one. '+r.action.double+' or less scores two.</p>'+
@@ -467,16 +584,59 @@ function results(){
  '<p>'+count(h.leadHits)+' from the lead + '+h.counted+' from the assist = '+r.hits+'. You needed '+r.action.difficulty+'.</p>'+
  (r.spent?'<p>You spent one action point on the third die.</p>':'')+
  (r.comp?'<p>A 20 brought a complication into the story, even if the team passed.</p>':'')+'</details>'+
- (done?'<a class="primaryLink" target="_blank" rel="noreferrer" href="'+get('full').href+'">Play the full game '+glyph('next')+'</a>'+
- '<p class="note">Dead Air adds separate phones and saved campaigns. Host it on a computer with Docker.</p><div class="replay">'+button('again','Play again',false,'restart')+button('home','Change mode',false,'')+'</div>':
- button('advance',duo()?'Swap roles · To the clinic':'Continue to the clinic'))+'</section></div>',2)
+  (done?button('decide','Decide who gets the medicine'):button('advance',duo()?'Swap roles · To the clinic':'Continue to the clinic'))+'</section></div>',2)
+}
+function ballot(){
+ screen='vote'
+ const p=view(player),v=p.decision,r=p.result.outcome
+ display('<div class="split"><section><div class="who">'+(duo()?name(player)+' · Private vote':'Your call')+party(r)+'</div>'+
+  '<h2>Who gets the medicine?</h2><p class="copy">The ward needs every dose. So do the families at Dry Creek. You have until dawn to decide.</p>'+
+  promise(p)+'<p class="hint">'+(duo()?'Both of you must agree. Your choice stays hidden until both votes are in.':'Your radio operator leaves this decision to you.')+'</p></section>'+
+  '<section class="stack">'+v.choices.map((m,i)=>move('vote'+i,m.label,m.cost)).join('')+
+  (v.blocked?'<p class="note">'+v.blocked+'</p>':'')+
+  (v.conflict?button('discuss','Keep my vote',false,''):'')+'</section></div>',3)
+}
+function vote(choice){
+ const prior=view(player).decision
+ if(prior.pick!==choice)send(player,'vote',{choice,revision:prior.revision})
+ const v=view(lead).decision
+ if(v.final)return ending()
+ if(v.conflict)return discuss()
+ handoff(two,'vote')
+}
+function discuss(){
+ screen='discuss'
+ const rows=seats.map((k,i)=>{
+  const v=view(k).decision,route=v.choices[v.pick]
+  return '<section class="stack"><div class="eyebrow">'+name(k)+' chose</div><h3>'+route.label+'</h3><p class="copy">'+route.cost+'</p>'+
+   button('change'+i,name(k)+' · Reconsider',false,'')+'</section>'
+ })
+ display('<div class="who">Both players · Look together</div><h2>Two votes. One convoy.</h2><p class="copy">Discuss what matters to each of you. Either player can revise their own vote. Both must choose the same route.</p><div class="split tally">'+rows.join('')+'</div>',3)
+}
+function personal(p){
+ return '<div class="promise"><div class="kicker">'+glyph('eye')+(p.decision.kept?'Promise kept':'Promise broken')+'</div>'+p.promise+'</div>'
+}
+function review(){
+ screen='review'
+ display('<div class="center"><h2>'+name(player)+'</h2>'+personal(view(player))+button('return','Back to the shared ending')+'</div>',3)
+}
+function ending(){
+ screen='end'
+ const p=view(lead),r=p.result.outcome,f=p.decision.final
+ display('<div class="split"><section><div class="who">Last Light · Complete</div><h2>'+f.title+'</h2><p class="copy">'+f.text+'</p>'+
+  '<div class="counts"><span>Dry Creek<b>'+cases(f.creek)+'</b></span><span>Nightjar<b>'+cases(f.ward)+'</b></span></div>'+
+  (duo()?'<div class="replay">'+button('review0','P1 · Promise',false,'eye')+button('review1','P2 · Promise',false,'eye')+'</div>':personal(p))+'</section>'+
+  '<section class="stack"><h3>Your route</h3><div class="trail"><p><b>'+r.bridge+'</b> · '+r.bridgeTrace+'</p><p><b>'+r.path+'</b> · '+r.trace+(r.lost?' · Lost a case':'')+'</p></div>'+
+  '<a class="primaryLink" target="_blank" rel="noreferrer" href="'+get('full').href+'">Play the full game '+glyph('next')+'</a>'+
+  '<p class="note">Dead Air adds separate phones and saved campaigns. Host it on a computer with Docker.</p><div class="replay">'+button('again','Play again',false,'restart')+button('home','Change mode',false,'')+'</div></section></div>',3)
 }
 function info(reset){
  get('detail').innerHTML=reset?'<h2 id="helpTitle">Restart Last Light?</h2><p>This clears the current practice run on this device.</p>'+button('confirm','Start over',false,'restart'):
- '<h2 id="helpTitle">How to play</h2><p><strong>Two scenes, one team.</strong> Play solo with a simulated helper or pass the device to a friend. Read your own clue, then decide what to tell your partner.</p>'+
+ '<h2 id="helpTitle">How to play</h2><p><strong>Two scenes, one team.</strong> Play solo with a simulated helper or pass the device to a friend. Read your own clue and promise. Exchange both radio tips in a scene to find a new option. Each helper move has an effect even if its die misses.</p>'+
  '<p><strong>Roll low.</strong> The lead rolls two twenty-sided dice. Each result at or below the target is a success. Very low rolls count twice.</p>'+
  '<p><strong>Help your partner.</strong> The assist die counts only if the lead scores. A 20 adds trouble, even on a successful roll.</p>'+
  '<p><strong>Spend a point.</strong> Extra successes in the first scene give you action points. One buys a third lead die in the final scene.</p>'+
+ '<p><strong>Agree on a destination.</strong> Save at least two cases and exchange both clinic tips for a chance to split the shipment. Votes stay private until both are in. If they differ, talk and vote again.</p>'+
  '<p>This short runs in this tab. Refreshing starts over. For a saved game on two phones, use the full download.</p>'
  dialog.showModal()
 }
@@ -490,17 +650,35 @@ document.addEventListener('click',event=>{
  locked=true
  try{
   if(screen==='start'&&(id==='solo'||id==='duo'))start(id)
-  else if(screen==='cover'&&id==='reveal')plan(player)
-  else if(screen==='plan'&&/^plan[01]$/.test(id))choose(Number(id.at(-1)))
+  else if(screen==='cover'&&id==='reveal'){
+   if(revealStep==='brief')brief()
+   else if(revealStep==='vote')ballot()
+   else if(revealStep==='review')review()
+   else plan(player)
+  }
+  else if(screen==='brief'&&['signal','quiet'].includes(id)){
+   if(id==='signal')send(player,'signal')
+   handoff(helper,'plan')
+  }
+  else if(screen==='plan'&&id==='signal'){send(player,'signal');plan(player)}
+  else if(screen==='plan'&&/^plan[012]$/.test(id))choose(Number(id.at(-1)))
+  else if(screen==='ready'&&/^aid[01]$/.test(id)){send(lead,'aid',{choice:Number(id.at(-1))});ready()}
+  else if(screen==='ready'&&id==='rethink'){send(lead,'withdraw');plan(lead)}
   else if(screen==='ready'&&(id==='roll'||id==='extra')){send(lead,'roll',{extra:Number(id==='extra')});results()}
   else if(screen==='result'&&id==='advance'){send(lead,'again');if(duo())send(helper,'again');begin()}
-  else if(screen==='result'&&id==='again')start(mode)
-  else if(screen==='result'&&id==='home')home()
+  else if(screen==='result'&&id==='decide'){player=one;if(duo())handoff(one,'vote');else ballot()}
+  else if(screen==='vote'&&/^vote[012]$/.test(id))vote(Number(id.at(-1)))
+  else if(screen==='vote'&&id==='discuss')discuss()
+  else if(screen==='discuss'&&/^change[01]$/.test(id))handoff(seats[Number(id.at(-1))],'vote')
+  else if(screen==='end'&&/^review[01]$/.test(id))handoff(seats[Number(id.at(-1))],'review')
+  else if(screen==='review'&&id==='return')ending()
+  else if(screen==='end'&&id==='again')start(mode)
+  else if(screen==='end'&&id==='home')home()
  }finally{locked=false}
 })
 // Leave a privacy screen, not a private clue, when the browser goes into the background.
 function hideCard(){
- if(duo()&&screen==='plan'){if(dialog.open)dialog.close();handoff(player)}
+ if(duo()&&['plan','brief','vote','review'].includes(screen)){if(dialog.open)dialog.close();handoff(player,screen)}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hideCard()})
 window.addEventListener('pagehide',hideCard)

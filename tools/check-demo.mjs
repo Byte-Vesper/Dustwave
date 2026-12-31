@@ -38,28 +38,48 @@ for(const engine of [chromium,webkit]){
    await p.waitForSelector('dialog',{state:'hidden'})
    await go(duo?'duo':'solo')
    for(const chapter of [1,2]){
-    const first=chapter===1?'BELL':'channel six',second=chapter===1?'washed-out':'Nightjar'
+    const first=chapter===1?'BELL':'channel six',second=chapter===1?'washed-out':'back road'
+    const cover=async()=>{
+     await p.evaluate(()=>window.dispatchEvent(new Event('pagehide')))
+     assert(!/BELL|washed-out|midwife|brother Kit|back road|channel six/.test(await body()))
+     await go('reveal')
+    }
     if(duo){
      assert((await body()).includes('Hand to Player '+chapter))
      assert(!(await body()).includes(first))
      await go('reveal')
-     await p.evaluate(()=>window.dispatchEvent(new Event('pagehide')))
-     assert(!(await body()).includes(first))
-     await go('reveal')
+     await cover()
     }
     assert((await body()).includes(first))
     assert(!(await body()).includes(second))
-    if(chapter===2)assert((await body()).includes(width===320?'on foot':'truck full'))
-    await go('plan0')
+    if(chapter===2)assert((await body()).includes(duo?'on foot':'truck pulls'))
     if(duo){
+     await go('signal')
      assert(!(await body()).includes(first))
-     assert(!(await body()).includes(second))
      assert((await body()).includes('Hand to Player '+(3-chapter)))
      await go('reveal')
      assert((await body()).includes(second))
-     assert(!/Patch the broken wire|Call for a medic/.test(await body()))
-     await go('plan1')
+     assert(!(await body()).includes(first))
+     assert(!(await body()).includes(chapter===1?'midwife':'brother Kit'))
+     await go('signal')
+     await go('plan0')
+     assert(!(await body()).includes(second))
+     await go('reveal')
+     assert(!(await body()).includes(second))
+    }else{
+     assert.equal(await p.locator('[data-do=plan2]').count(),0)
+     await go('signal')
     }
+    assert.equal(await p.locator('[data-do=plan2]').count(),Number(chapter===1))
+    await go(duo&&chapter===1?'plan2':'plan0')
+    if(!duo&&chapter===1){
+     await go('rethink')
+     await go('plan0')
+     await p.click('summary')
+     await go('aid1')
+     assert((await body()).includes('Seal the spare cooler'))
+    }
+    if(duo)assert(!/midwife|brother Kit|washed-out|BELL/.test(await body()))
     const bonus=chapter===2&&width!==320
     assert.equal(await p.locator('[data-do=extra]').count(),Number(bonus))
     await go(bonus?'extra':'roll')
@@ -71,6 +91,40 @@ for(const engine of [chromium,webkit]){
     assert((await body()).includes('You needed'))
     if(chapter===1)await go('advance')
    }
+   await go('decide')
+   if(duo){
+    await go('reveal')
+    assert((await body()).includes('midwife'))
+    assert.equal(await p.locator('[data-do=vote2]').count(),Number(width!==320))
+    await go('vote0')
+    assert(!/midwife|Dry Creek/.test(await body()))
+    await go('reveal')
+    assert(!(await body()).includes('midwife'))
+    assert((await body()).includes('brother Kit'))
+    await go('vote1')
+    assert(/Two votes/i.test(await body()))
+    assert(!/midwife|brother Kit/.test(await body()))
+    await go('change0')
+    await go('reveal')
+    await go('discuss')
+    await go('change0')
+    await go('reveal')
+    await go('vote1')
+    assert(/light in the ward/i.test(await body()))
+    await go('review0')
+    await go('reveal')
+    assert(/promise broken/i.test(await body()))
+    await go('return')
+    await go('review1')
+    await go('reveal')
+    assert(/promise kept/i.test(await body()))
+    await go('return')
+   }else{
+    await go('vote2')
+    assert(/price of passage/i.test(await body()))
+    assert(/two new checkpoints/i.test(await body()))
+   }
+   assert(await p.locator('a.primaryLink').isVisible())
    await go('again')
    await go('reset')
    await go('confirm')
@@ -78,6 +132,6 @@ for(const engine of [chromium,webkit]){
    await p.close()
   }
   assert.deepEqual(failures,[])
-  console.log(engine.name(),'· solo, handoffs, hidden clues, background cover, both outcomes, AP, replay and reset at 320, 390 and 1180 passed')
+  console.log(engine.name(),'· solo, handoffs, hidden clues, background cover, route unlocks, private votes, consensus, promises, AP, replay and reset at 320, 390 and 1180 passed')
  }finally{await browser.close()}
 }

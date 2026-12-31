@@ -9,7 +9,7 @@ body:
     id: version
     attributes:
       label: Dustwave version
-      placeholder: "14.1 browser demo, full game or unknown"
+      placeholder: "14.3 browser demo, full game or unknown"
     validations:
       required: true
   - type: dropdown

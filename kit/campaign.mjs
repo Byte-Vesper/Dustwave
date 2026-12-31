@@ -47,7 +47,7 @@ import {trackingRules,applyChanges,prepareChanges} from './tracking.mjs'
 import {record,board,boardAction,storyBrief,questInstructions} from './threads.mjs'
 import {commands,establish,worldAction,worldContext,worldTurn} from './world.mjs'
 import {randomUUID} from 'node:crypto'
-import {act,migrateFight,check,choices,gmReply,log,seats,skills,stats,str,num,combat,recordCost} from './game.mjs'
+import {act,migrateFight,check,choices,guidedMoves,gmReply,log,seats,skills,stats,str,num,combat,recordCost} from './game.mjs'
 import {library,ruleQuery,search,terms} from './library.mjs'
 import {privateShape,acceptedClues} from './clues1321.mjs'
 import {develop,prepareTable,grantXP} from './characters.mjs'
@@ -92,6 +92,38 @@ function startJob(g,who,reason){
 }
 import {yardView,yardBrief,yardAction} from './yard104.mjs'
 import {motorView,motorAction,motorBrief,drain} from './motor102.mjs'
+export function guidedTeam(g){
+ const d=g.duo
+ if(g.mode!=='guide'||g.paths||g.soloSeat||g.table?.adventure||d.job||d.queue.length||
+   Object.keys(d.plans).length||Object.keys(g.offers||{}).length||!seats.every(s=>g.players[s].hp>0))return null
+ const moves=guidedMoves(g)
+ if(!moves.length)return null
+ const offer=d.guideOffer
+ const valid=offer&&offer.roundId===d.id&&offer.scene===g.scene&&seats.includes(offer.from)&&moves.some(m=>m.label===offer.choice)
+ return {moves,offer:valid?offer:null}
+}
+function pairGuide(g,who,b,ready){
+ const d=g.duo,team=guidedTeam(g)
+ check(!ready&&team&&seats.includes(who)&&b.roundId===d.id,'Return to this guided scene together first.')
+ const {moves,offer}=team
+ if(b.op==='propose'){
+  check(!offer&&moves.some(m=>m.label===b.choice),'Review the current guided choices first.')
+  d.guideOffer={id:randomUUID(),roundId:d.id,from:who,scene:g.scene,choice:b.choice}
+  return
+ }
+ check(offer&&offer.id===b.id,'That plan has changed.')
+ if(b.op==='dismiss'){delete d.guideOffer;return}
+ check(b.op==='agree'&&who!==offer.from,'Only the other player can agree to this plan.')
+ const move=moves.find(m=>m.label===offer.choice)
+ act(g,offer.from,{type:'choose',choice:move.label})
+ if(move.skill){
+  g.pending.assist={who,skill:move.help,attr:move.helpAttr}
+  g.pending.stakes=move.risk
+  log(g,who,move.task+' · assisting with '+move.help+'.','event')
+ }else log(g,who,'Agreed to go together · '+move.label+'.','event')
+ delete d.guideOffer
+ d.options={}
+}
 export function transition(g,who,b,admin,ready){
  const d=g.duo
  if(b.type==='lesson131')return confirmLesson(g,who,b)
@@ -303,6 +335,8 @@ export function transition(g,who,b,admin,ready){
   return
  }
  if(Object.keys(d.plans).length)check(['say','edit','pool'].includes(b.type),'Withdraw your action before changing scenes.')
+ if(b.type==='pairGuide')return pairGuide(g,who,b,ready)
+ if(b.type==='choose')check(!guidedTeam(g)?.offer,'Agree or dismiss the shared plan first.')
  const awaiting=g.pending,enemy=g.enemy
  const result=act(g,who,b)
  if(b.type==='choose'||enemy&&!g.enemy)d.options={}
@@ -535,7 +569,7 @@ export function view(g,who){
   if(q){q.detour=x;q.next=x.next;q.paths=[x.next]}
  }
  return {bus:busView(g,who),news,kit:fieldView(g,who),minute:dialView(g,who),space:space(g),exposure:exposure(g,who),yard:yardView(g,who),motor:motorView(g,who),courtesy:caseFile(g),residents:castView(g),frontier:frontierView(g),audit:auditView(g),interior:layout(g),gmDesk:showView(g,who),wrist:instruments(g,who),receipts:g.duo.receipts?.slice(-16)||[],bodies:localBodies(g).map(({id,name,round,searched})=>({id,name,round,searched})),collection:collection(g),prizes:prizes(g),survey:survey(g),hazards:hazards(g),fieldRecords:fieldRecords(g),conditions:needs(g),sessions:sessionCards(g),life:lifeView(g),field:publicField(g,who),adventure:publicAdventure(g),casebook,world:g.world.valley||g.world.yard?Object.fromEntries(Object.entries(g.world).filter(([k])=>k!=='valley'&&k!=='yard')):g.world,records:d.facts.slice(-60),players:g.players,ap:g.ap,apCap:actionCap(g),gm:g.gm,scene:g.scene,mode:g.mode,enemy:g.enemy,pending,offers:g.offers,loot:g.loot,previous:g.retired[who].at(-1)?.name,
-  choices:Object.keys(d.plans).length||d.job?[]:choices(g),log:g.log.slice(-150),
+  guideTeam:guidedTeam(g),choices:Object.keys(d.plans).length||d.job?[]:choices(g),log:g.log.slice(-150),
   turn:{id:d.id,round:d.round,submitted:Object.keys(d.plans),mine:d.plans[who]||'',retry:!!d.job,
     next:d.queue[0]?.who,options,previews,...(lesson?{lesson}:{}),noteCount:d.notes[who].length,latestClue:d.notes[who].at(-1)?.clueId},
   library}

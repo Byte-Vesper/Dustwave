@@ -35,7 +35,7 @@ body:
     id: experience_notes
     attributes:
       label: What was the first confusing step, or what worked especially well?
-      description: Was it clear who should roll and what the other player could do?
+      description: Did your partner’s tip or move change your plan? Was it clear how to settle different votes?
     validations:
       required: true
   - type: dropdown
