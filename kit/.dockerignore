@@ -85,6 +85,7 @@
 !survival120.mjs
 !story100.mjs
 !narration152.mjs
+!taste154.mjs
 !historian.mjs
 !review82.mjs
 !pickups.mjs
@@ -131,6 +132,7 @@
 !ui5/signal120.mjs
 !ui5/sound.mjs
 !ui5/voice90.mjs
+!ui5/narrator153.mjs
 !ui5/film90.mjs
 !ui5/atlas.mjs
 !ui5/instruments.mjs

@@ -1,4 +1,4 @@
-# Dustwave 15.2 · Two-player beta
+# Dustwave 15.4 · Two-player beta
 
 **Try the short first.** Open **PLAY NOW.html** in a browser. Play Last Light by yourself or pass a device between two players. The first roll changes the second scene. A refresh starts over. For phones that cannot open local HTML, [play the same short online](https://byte-vesper.github.io/Dustwave/).
 
@@ -15,11 +15,21 @@ This mode uses plain HTTP. Only run it on a trusted private network. Anyone who 
 
 ## Narration and character voices
 
-Last Light and guided Dead Air use written scenes. With a local GM, your narration length and tone settings shape the prose. A quick reply can be short. A joint move reads as one effort. Separate locations still get separate viewpoints. Contacts take their cues from the relationship each player earned. These changes affect written dialogue and descriptions. Your device’s spoken voice settings remain the same.
+**Last Light** uses a written story. Choose **Listen** during the plan, result, yard or ending. In the browser you can tap the speed before you start, or toggle **Ambience** during playback. Handing off the phone, changing scenes or hiding the tab stops the reading. The public track skips field notes, promises, tips and votes. Speech uses English voices the browser identifies as local. If none appear, enable an English voice on your device and reopen the page. You can always play silently.
+
+**Full game** · Open **Scene** to listen to a particular scene. Pause and resume repeat the current line. In **Data → Radio → Voice & ambience**, pick your narrator, speed and expressive delivery. Open **Character voices** to assign a specific voice per speaker on this device. Automatic voices depend on installed voices and speaker attribution. Background sound is optional. For shared starts, turn on **Read new scenes and dialogue** and **Start together on both phones** on each device. Timing varies between devices. In **Journal → Private**, use headphones before tapping **Read clue aloud**. A clue plays only on the device where you tapped.
+
+## Story preferences
+
+In a saved campaign, open **Scene → Story preferences** between turns. Choose **More** or **Less** for a theme, or keep **Auto**. Pick an open story to revisit without changing the party objective. The local GM receives a short description of the group’s interests. It can adapt dialogue and hooks while the game still enforces rolls, combat and outcomes. Opposite explicit requests balance out. A stated preference beats an inferred one. Each player’s suggested actions can be sorted differently. Written practice and guided scenes keep their scripted outcomes.
+
+**Learn from my moves** starts off. It looks for words in your own completed campaign actions, including exact mentions of open quest titles. Two matches in the last ten eligible moves suggest an interest. This is a small rules-based memory. It can misread context. It never trains the model. No learning happens from an unsent draft, pending roll, another player's move, private journal or test game.
+
+The profile stores only settings, theme tags, log numbers and public quest IDs with that campaign and seat. The normal campaign log is unchanged. Your partner cannot see your settings in their player view. The host has access to saved data, including backups. Turning learning off and saving clears the learned history. **How it works → Clear my preferences & history** also removes manual choices from the current save.
 
 ## Updating from an earlier beta
 
-This beta uses the same Docker project, volume and ports as 14.0, 14.1, 14.3, 14.5 and 15.0. Finish any active roll or reply, then back up the table under **Tables → Host tools → Back up table**. Stop the previous beta and keep its Docker volume. Extract 15.2 into a fresh folder and use the same connection mode. On a manual install, reuse your previous Compose project name and private phone address. Confirm the header says v15.2. Practice resets on restart.
+This beta uses the same Docker project, volume and ports as 14.0, 14.1, 14.3, 14.5, 15.0 and 15.2. Finish any active roll or reply, then back up the table under **Tables → Host tools → Back up table**. Stop the previous beta and keep its Docker volume. Extract 15.4 into a fresh folder and use the same connection mode. On a manual install, reuse your previous Compose project name and private phone address. Confirm the header says v15.4. Practice resets on restart.
 
 ## The first ten minutes
 

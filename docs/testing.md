@@ -1,9 +1,13 @@
-# Testing Dustwave 15.2
+# Testing Dustwave 15.4
 
 Try the [eight-minute browser story](https://byte-vesper.github.io/Dustwave/) first. Verify that the handoff covers the previous clue, that Player 2 leads the second scene and that refreshing starts over. The same game runs offline from **PLAY NOW.html**. Use the Docker kit to try independent screens and a saved campaign.
 
 ## Try the narration
 
+- Try **Listen** in the first scene. Pause, resume and hand off the phone. Check that the other player hears no field note. On separate phones, confirm starting speech on one device leaves the other silent.
+- In **Voice & ambience**, preview a speaker, reopen settings and check the assignment. Try a device without installed voices. Reading can be unavailable without blocking play.
+- In **Scene → Story preferences**, enable learning for one player only. Ask two different questions across two completed turns. Inspect the count for dialogue, then set the other player's dialogue preference to Less. Verify that disabling learning clears the count. Check that favoring an open quest leaves the tracked objective alone.
+- Run `node tools/check-story.mjs` to test local voice selection, cancellation, stale edits, inferred interests and anonymous directions with simulated speech and model responses.
 - Take the quarry road twice. Help Nix once and protect the cooler once. Listen for a different caller. Compare the number of cases with the result.
 - In the yard, compare the description with your attack, armor and return fire. Reload a Wi-Fi room to verify both players see the same result.
 - With a connected GM, give each character a distinct name. Ask one person about the gate while your partner examines the chain. Check both actions have clear results without putting words in either player’s mouth. Try the same exchange after a disagreement with that contact.
@@ -24,7 +28,7 @@ For a saved table, try **Phones → Create Player 2 link**. The second player sh
 
 </details>
 
-Use the [ready-to-run beta](https://github.com/Byte-Vesper/Dustwave/releases/download/v15.2.0-beta.1/Dustwave-Beta-15.2.zip) or open the [kit](../kit/) folder after cloning this repository. Start with [the host guide](../kit/README.md). Use a spare table and fictional names when writing reports.
+Use the [ready-to-run beta](https://github.com/Byte-Vesper/Dustwave/releases/download/v15.4.0-beta.1/Dustwave-Beta-15.4.zip) or open the [kit](../kit/) folder after cloning this repository. Start with [the host guide](../kit/README.md). Use a spare table and fictional names when writing reports.
 
 | Try this | What to look for |
 | --- | --- |
@@ -67,6 +71,6 @@ For just the pair checks inside an already running **test** host, run `docker co
 
 ## Rebuild the download
 
-From the repository root with Python 3.10 or later, run `python tools/package.py`. The script requires a clean kit directory. It checks every file against the manifest, rejects unexpected files and validates the generated ZIP. Compare its SHA-256 to the checksum on the [beta release](https://github.com/Byte-Vesper/Dustwave/releases/tag/v15.2.0-beta.1). Compression library versions may affect the ZIP digest. Individual file hashes are in [SHA256SUMS](../kit/SHA256SUMS).
+From the repository root with Python 3.10 or later, run `python tools/package.py`. The script requires a clean kit directory. It checks every file against the manifest, rejects unexpected files and validates the generated ZIP. Compare its SHA-256 to the checksum on the [beta release](https://github.com/Byte-Vesper/Dustwave/releases/tag/v15.4.0-beta.1). Compression library versions may affect the ZIP digest. Individual file hashes are in [SHA256SUMS](../kit/SHA256SUMS).
 
 The source archives that GitHub generates contain the repository, documentation and tests. The release ZIP contains just the installer and the runtime. Everything needed by Docker is in the kit directory.

@@ -4,12 +4,13 @@ import {createHash} from 'node:crypto'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {roomService} from './rooms/service.mjs'
+import {narratorKit} from '../kit/ui5/narrator153.mjs'
 import {radioCards} from '../kit/ui5/lastlight145.mjs'
 import {damage} from '../kit/game.mjs'
 import {lastMile,makeSession,scenes} from '../kit/practice140.mjs'
 import {combine,score} from '../kit/ui5/team.mjs'
 const read=file=>readFileSync(file,'utf8').replaceAll('\r','')
-const script=["'use strict'","const seats=['Seat1','Seat2']",radioCards.toString(),read('tools/demo/cards.js'),
+const script=["'use strict'","const seats=['Seat1','Seat2']",radioCards.toString(),narratorKit.toString(),read('tools/demo/cards.js'),read('tools/demo/listen.js'),
  read('tools/rooms/screens.js'),read('tools/rooms/client.js')].join('\n').replaceAll("glyph('next')","''")
 const fields={script,hash:createHash('sha256').update(script).digest('base64'),scene:read('tools/demo/road.svg'),
  css:['tools/demo/style.css','kit/ui5/lastlight145.css','tools/rooms/online.css'].map(read).join('\n')}

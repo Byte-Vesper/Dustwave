@@ -98,7 +98,7 @@ async function probe(){
  }finally{checking=false}
 }
 const files={'/':['ui5/index.html','text/html'],'/style.css':['ui5/style.css','text/css'],'/app.js':['ui5/app.js','text/javascript'],'/ridge.svg':['ridge.svg','image/svg+xml']}
-for(const name of ['lastlight145','friends140','feedback140','host136','profiles135','table-options','creation','items','console','valley','atlas','sound','voice90','score90','film90','control','radio','casebook','combat','team','identity','workshop','pack','frost','status-art','instruments','gm-tools','story-desk','bus130','signal120','explore','survey','community','field-kit','field-rules','battle-map','wrist','routes','puzzle','garage','yard','paths'])files['/'+name+'.mjs']=['ui5/'+name+'.mjs','text/javascript']
+for(const name of ['lastlight145','friends140','feedback140','host136','profiles135','table-options','creation','items','console','valley','atlas','sound','voice90','narrator153','score90','film90','control','radio','casebook','combat','team','identity','workshop','pack','frost','status-art','instruments','gm-tools','story-desk','bus130','signal120','explore','survey','community','field-kit','field-rules','battle-map','wrist','routes','puzzle','garage','yard','paths'])files['/'+name+'.mjs']=['ui5/'+name+'.mjs','text/javascript']
 files['/lastlight145.css']=['ui5/lastlight145.css','text/css']
 files['/phosphor.css']=['ui5/phosphor.css','text/css']
 files['/console.css']=['ui5/console.css','text/css']
@@ -533,7 +533,7 @@ async function respond({b,who,device,admin,send,req,res}){
  const panel=accessPanel()
  const phoneOnline=Object.fromEntries(seats.map(id=>[id,panel.devices.some(d=>d.seat===id&&d.online)]))
  const present={Seat1:phoneOnline.Seat1||Date.now()-desktopSeen<6500,Seat2:phoneOnline.Seat2}
- const common={room:room.view(who,admin),profileEdits,diagnostics:progress.status(game)||(!game.duo.job?game.duo.lastReport:null),app:'dustwave',version:5,release:'15.2',phoneOption:admin&&!!process.env.TABLE_PHONE_IP,setup:admin&&setup,pdf:admin&&pdf,serverNow:Date.now(),cue,stage,remembered:admin&&!!saved,authError:admin?authError:'',remote:admin?proxy?.origin||'':'',pushKey:device?push.publicKey:'',alerts:push.enabled(device),admin,who,rev,boot,busy,ready,present,phoneOnline,model:ready?model:'',access:admin&&lan?panel:null,endpoint:admin?url:'',lastError}
+ const common={room:room.view(who,admin),profileEdits,diagnostics:progress.status(game)||(!game.duo.job?game.duo.lastReport:null),app:'dustwave',version:5,release:'15.4',phoneOption:admin&&!!process.env.TABLE_PHONE_IP,setup:admin&&setup,pdf:admin&&pdf,serverNow:Date.now(),cue,stage,remembered:admin&&!!saved,authError:admin?authError:'',remote:admin?proxy?.origin||'':'',pushKey:device?push.publicKey:'',alerts:push.enabled(device),admin,who,rev,boot,busy,ready,present,phoneOnline,model:ready?model:'',access:admin&&lan?panel:null,endpoint:admin?url:'',lastError}
  if(admin&&b.watchTest===true)Object.assign(common,trialStatus())
  if(common.diagnostics?.active)common.diagnostics.active=estimate(common.diagnostics.active,game.duo.lastReport)
  if(game.paths)Object.assign(common,{busy:pathRuns.has(who),stage:pathRuns.has(who)?'Private narration':'',lastError:game.paths[who].job?pathErrors.get(who)||'':'',diagnostics:null,cue:null,pathSeconds:pathRuns.has(who)?Math.floor((Date.now()-pathRuns.get(who))/1000):null})

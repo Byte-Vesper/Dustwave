@@ -15,6 +15,16 @@ for(const engine of [chromium,webkit]){
    p.on('pageerror',e=>failures.push(e.message))
    p.on('console',m=>{if(m.type()==='error')failures.push(m.text().slice(0,170))})
    p.on('request',r=>{if(r.url()!==url&&!r.url().startsWith('data:'))failures.push('Unexpected request '+r.url().slice(0,75))})
+   await p.addInitScript(()=>{
+    const pool=['Alex','Morgan','Sky'].map((name,i)=>({name,localService:i>0,lang:'en-US'}))
+    window.heard=[]
+    Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class{constructor(text){this.text=text}}})
+    Object.defineProperty(window,'speechSynthesis',{value:{
+     getVoices:()=>pool,
+     speak(u){window.currentLine=u;window.heard.push([u.text,u.voice.name])},
+     cancel(){window.currentLine=null}
+    }})
+   })
    // Fixed faces in the test page only. Exercise carry-over, missed rolls and a bonus die.
    await p.addInitScript(win=>{
     const dice=win?[1,8,3,4,15,3,4,10,17,1,3,4,17,19,1,8]:[19,20,1,20,19,2,19,19,2,2,2,2,2,2]
@@ -61,10 +71,26 @@ for(const engine of [chromium,webkit]){
     }
     assert((await body()).includes(first))
     assert(!(await body()).includes(second))
+    if(chapter===1){
+     const toggle=p.locator('[data-ear=toggle]')
+     await toggle.click()
+     assert.equal(await toggle.innerText(),'Pause')
+     await toggle.click()
+     assert.equal(await toggle.innerText(),'Resume')
+     await toggle.click()
+     assert.equal(await p.evaluate(()=>window.heard.length),2)
+     assert(await p.evaluate(()=>window.heard.every(([t,v])=>v!=='Alex'&&!/BELL|washed-out|midwife|brother Kit/.test(t))))
+     if(!duo){
+      await p.locator('[data-ear=stop]').click()
+      assert.equal(await toggle.innerText(),'Listen')
+     }
+    }
     if(chapter===2)assert((await body()).includes(duo?'on foot':'truck rattles'))
     if(duo){
      await go('signal')
      assert(!(await body()).includes(first))
+     assert.equal(await p.evaluate(()=>window.currentLine),null)
+     assert.equal(await p.locator('[data-ear]').count(),0)
      assert((await body()).includes('Hand to Player '+(3-chapter)))
      await go('reveal')
      assert((await body()).includes(second))
@@ -158,6 +184,6 @@ for(const engine of [chromium,webkit]){
    await p.close()
   }
   assert.deepEqual(failures,[])
-  console.log(engine.name(),'· solo, handoffs, hidden clues, background cover, route unlocks, private votes, consensus, backgrounds, radio favors, combat, three epilogues, AP, replay and reset at 320, 390 and 1180 passed')
+  console.log(engine.name(),'· local voices, solo, handoffs, hidden clues, background cover, route unlocks, private votes, consensus, backgrounds, radio favors, combat, three epilogues, AP, replay and reset at 320, 390 and 1180 passed')
  }finally{await browser.close()}
 }

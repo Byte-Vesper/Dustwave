@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-u/rg8R6aROlyFkjHisbncT2RVSezftPhMnWqnn0snUM='; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-vgV6LXRz/TQDr0W19jV6+weaXPHqbKj1PtxIq3aIA5M='; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dustwave 15.2 · Start here</title>
+<title>Dustwave 15.4 · Start here</title>
 <style>
 *{box-sizing:border-box}html{color-scheme:dark;background:#081510;color:#e4f5e4;font:16px/1.55 system-ui,sans-serif;--lime:#b2f79c;--gold:#ffd58c;--soft:#a4c7b0;--edge:#345740}body{margin:0;background:linear-gradient(130deg,#102519 0,transparent 470px);min-height:100vh}
 main{max-width:1040px;padding:22px 32px 40px;margin:auto}header,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}header{margin-bottom:17px;font:700 14px monospace;letter-spacing:.055em;color:var(--lime)}header b{letter-spacing:-.04em;font:italic 900 25px system-ui}header small,footer{color:var(--soft)}.hero{position:relative;isolation:isolate;overflow:hidden;display:flex;min-height:165px;align-items:center;border:1px solid #447759;padding:26px 34px;background:#081510}.hero svg{z-index:-1;position:absolute;inset:0;width:100%;height:100%}.hero div{padding-right:14px;text-shadow:1px 2px 4px #07130a}.hero span,.id,h3,dt,.kicker,summary{font:700 14px/1.4 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.065em;color:var(--lime)}.hero span,.kicker{color:var(--gold)}h1,h2,h3,p,dl{margin:0}h1{letter-spacing:-.05em;font-size:clamp(2rem,5vw,3.6rem);line-height:1.1;margin-top:9px}h2{font:700 1.33rem/1.3 system-ui;letter-spacing:-.02em}h3{margin-bottom:8px}p{margin:8px 0 0}a{color:var(--lime);text-underline-offset:4px}
@@ -16,7 +16,7 @@ input[type=file]{margin:10px 0;font-size:15px}input::file-selector-button{backgr
 </style>
 </head><body>
 <main>
-<header><div><b>DUSTWAVE</b> &nbsp;15.2</div><small>TWO-PLAYER BETA</small></header>
+<header><div><b>DUSTWAVE</b> &nbsp;15.4</div><small>TWO-PLAYER BETA</small></header>
 <div class="hero"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 210" preserveAspectRatio="xMidYMid slice">
 <defs>
 <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0f2b19"/><stop offset=".43" stop-color="#30643a"/><stop offset=".85" stop-color="#8bcf6e"/></linearGradient>
@@ -78,7 +78,7 @@ input[type=file]{margin:10px 0;font-size:15px}input::file-selector-button{backgr
 </main>
 <script>// Deliberately independent of the game, network, browser history and storage.
 // Preview and download use the same whitelist, even in the offline form.
-const format='Dustwave feedback 15.2'
+const format='Dustwave feedback 15.4'
 const questions=[
  ['experience','Have you played a tabletop RPG before?',['First time','A few games','Regular player']],
  ['stage','How far did you get?',['Opened the kit','Started the host','Created the table','Connected phones','Tried practice','Played a campaign turn','Finished a session']],
@@ -97,7 +97,7 @@ function form140(d={}){
 }
 function report140(d,strict=false){
  if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Choose a Dustwave feedback file.')
- if(strict&&(![format,'Dustwave feedback 15.0','Dustwave feedback 14.5','Dustwave feedback 14.3','Dustwave feedback 14.1','Dustwave feedback 14.0'].includes(d.format)||Object.keys(d).length!==fields.length+1))throw Error('Unexpected report format.')
+ if(strict&&(![format,'Dustwave feedback 15.2','Dustwave feedback 15.0','Dustwave feedback 14.5','Dustwave feedback 14.3','Dustwave feedback 14.1','Dustwave feedback 14.0'].includes(d.format)||Object.keys(d).length!==fields.length+1))throw Error('Unexpected report format.')
  const report={format:strict?d.format:format}
  for(const [k,,opts] of fields){
   const answer=d[k]

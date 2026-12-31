@@ -1,3 +1,4 @@
+import {setTaste,tasteView,learnTurn,orderOptions} from './taste154.mjs'
 import {busView,busBrief,busReady,busTurn,busAction} from './bus130.mjs'
 import {valleyTurn,valleyBrief,newsView,civicChange} from './valley124.mjs'
 import {teamMove,linkTeam,triggerFollow} from './tandem124.mjs'
@@ -127,6 +128,7 @@ function pairGuide(g,who,b,ready){
 }
 export function transition(g,who,b,admin,ready){
  const d=g.duo
+ if(b.type==='taste154')return setTaste(g,who,b)
  if(b.type==='lesson131')return confirmLesson(g,who,b)
  if(['offer','accept'].includes(b.type)){
   const {at}=layout(g)
@@ -551,6 +553,7 @@ export function complete(g,response,books,plan=prepareChanges(g,response)){
   }
   worldTurn(g,response,newTrauma)
  }
+ if(!g.pending&&!g.enemy)learnTurn(g,storyEntry,job)
  if(!g.pending&&!g.enemy){valleyTurn(g,storyEntry,factStart);airLine(g);companionCue(g,storyEntry);finishRound(g,summary,publicAdventure(g)?.goal);d.round++}
  d.id=randomUUID();d.job=null
 }
@@ -559,7 +562,7 @@ export function view(g,who){
  const d=g.duo
  const prompts=starterOptions(g,who)
  const tutorial=g.table?.adventure?.id==='starter'&&!g.table.adventure.done
- const options=tutorial?[...new Set([...prompts,...(d.options[who]||[]).filter(t=>!starterBlock(g,who,t))])].slice(0,5):d.options[who]?.length?d.options[who]:choices(g)
+ const options=tutorial?[...new Set([...prompts,...(d.options[who]||[]).filter(t=>!starterBlock(g,who,t))])].slice(0,5):d.options[who]?.length?orderOptions(g,who,d.options[who]):choices(g)
  const lesson=tutorial?{role:roleOption(g,who),coach:coaching(g,who),team:starterTeam(g,options,situate),free:options.map(t=>freeStarterMove(g.table.adventure,t,g.players[who]))}:undefined
  const previews=options.map(text=>situate(g,who,text)||null)
  const pending=g.pending?{who:g.pending.who,skill:g.pending.skill,attr:g.pending.attr,diff:g.pending.diff,source:g.pending.source,reason:g.pending.reason,stakes:g.pending.stakes,assist:g.pending.assist,cost:g.pending.cost,offer:g.pending.offer,opposed:g.pending.opposed,modifier:g.pending.modifier}:null
@@ -570,7 +573,7 @@ export function view(g,who){
   const q=casebook.quests.find(q=>q.id===x.id)
   if(q){q.detour=x;q.next=x.next;q.paths=[x.next]}
  }
- return {bus:busView(g,who),news,kit:fieldView(g,who),minute:dialView(g,who),space:space(g),exposure:exposure(g,who),yard:yardView(g,who),motor:motorView(g,who),courtesy:caseFile(g),residents:castView(g),frontier:frontierView(g),audit:auditView(g),interior:layout(g),gmDesk:showView(g,who),wrist:instruments(g,who),receipts:g.duo.receipts?.slice(-16)||[],bodies:localBodies(g).map(({id,name,round,searched})=>({id,name,round,searched})),collection:collection(g),prizes:prizes(g),survey:survey(g),hazards:hazards(g),fieldRecords:fieldRecords(g),conditions:needs(g),sessions:sessionCards(g),life:lifeView(g),field:publicField(g,who),adventure:publicAdventure(g),casebook,world:g.world.valley||g.world.yard?Object.fromEntries(Object.entries(g.world).filter(([k])=>k!=='valley'&&k!=='yard')):g.world,records:d.facts.slice(-60),players:g.players,ap:g.ap,apCap:actionCap(g),gm:g.gm,scene:g.scene,mode:g.mode,enemy:g.enemy,pending,offers:g.offers,loot:g.loot,previous:g.retired[who].at(-1)?.name,
+ return {taste:tasteView(g,who,casebook.quests),bus:busView(g,who),news,kit:fieldView(g,who),minute:dialView(g,who),space:space(g),exposure:exposure(g,who),yard:yardView(g,who),motor:motorView(g,who),courtesy:caseFile(g),residents:castView(g),frontier:frontierView(g),audit:auditView(g),interior:layout(g),gmDesk:showView(g,who),wrist:instruments(g,who),receipts:g.duo.receipts?.slice(-16)||[],bodies:localBodies(g).map(({id,name,round,searched})=>({id,name,round,searched})),collection:collection(g),prizes:prizes(g),survey:survey(g),hazards:hazards(g),fieldRecords:fieldRecords(g),conditions:needs(g),sessions:sessionCards(g),life:lifeView(g),field:publicField(g,who),adventure:publicAdventure(g),casebook,world:g.world.valley||g.world.yard?Object.fromEntries(Object.entries(g.world).filter(([k])=>k!=='valley'&&k!=='yard')):g.world,records:d.facts.slice(-60),players:g.players,ap:g.ap,apCap:actionCap(g),gm:g.gm,scene:g.scene,mode:g.mode,enemy:g.enemy,pending,offers:g.offers,loot:g.loot,previous:g.retired[who].at(-1)?.name,
   guideTeam:guidedTeam(g),choices:Object.keys(d.plans).length||d.job?[]:choices(g),log:g.log.slice(-150),
   turn:{id:d.id,round:d.round,submitted:Object.keys(d.plans),mine:d.plans[who]||'',retry:!!d.job,
     next:d.queue[0]?.who,options,previews,...(lesson?{lesson}:{}),noteCount:d.notes[who].length,latestClue:d.notes[who].at(-1)?.clueId},

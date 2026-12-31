@@ -47,19 +47,34 @@ export function practice(root,skill,id){
  box.querySelector('.again').onclick=start;start()
 }
 export function readLines(text,contacts=[]){
- const names=contacts.flatMap(c=>[c.name,...(c.aliases||[])]).filter(n=>n.length>1)
+ const cast=new Map()
+ for(const c of contacts)for(const n of [c.name,...(c.aliases||[])]){
+  if(typeof n==='string'&&n.trim().length)cast.set(n.trim().toLowerCase(),c.name)
+ }
+ const names=[...cast.keys()].filter(n=>n.length>1).sort((a,b)=>b.length-a.length)
  const result=[]
- for(const line of text.split(/\n+/).filter(s=>s.trim())){
-  const head=line.match(/^([\w ’'-]{1,28}):\s*(.+)/)
-  if(head){result.push({name:head[1],text:head[2]});continue}
+ const verbs=/^(?:says?|said|whispers?|whispered|murmurs?|shouts?|asks?|asked|calls?|answers?|replies|replied|mutters?|growls?|snaps?|adds?|warns?)\b/i
+ function tag(fragment){
+  const t=fragment.toLowerCase().trim().replace(/^[,;:—\s]+/,'')
+  const tail=t.replace(verbs,'').trimStart()
+  return names.find(n=>(t.startsWith(n+' ')&&verbs.test(t.slice(n.length+1)))||
+   (tail!==t&&tail.startsWith(n)&&(!tail[n.length]||/[\s,;:!?.—]/.test(tail[n.length]))))
+ }
+ for(const raw of text.split(/\n+/).filter(s=>s.trim())){
+  const line=raw.trim(),head=line.match(/^([\p{L}\d ’'.-]{1,36}):\s*(.+)/u)
+  if(head){
+   const name=head[1].trim()
+   result.push({name:cast.get(name.toLowerCase())||name,text:head[2]});continue
+  }
   let cursor=0
   for(const m of line.matchAll(/["“]([^"”]+)["”]/g)){
    const before=line.slice(cursor,m.index),after=line.slice(m.index+m[0].length)
-   const hint=before.split(/[.!?]/).at(-1).trim().toLowerCase(),tail=after.trim().toLowerCase()
-   const verbs=/^(?:says?|whispers?|murmurs?|shouts?|asks?|calls?|answers?|replies|mutters?|growls?|snaps?|adds?|warns?)\b/i
-   const speaker=names.find(n=>[hint,tail].some(t=>t.startsWith(n.toLowerCase()+' ')&&verbs.test(t.slice(n.length+1))))
+   const hint=before.split(/[.!?]/).at(-1),tail=after.split(/[.!?]/)[0]
+   const speaker=tag(hint)||tag(tail)
    if(before.trim())result.push({name:'',text:before})
-   result.push({name:contacts.find(c=>c.aliases?.includes(speaker))?.name||speaker||'',text:m[1]})
+   const entry={name:cast.get(speaker)||'',text:m[1]}
+   if(speaker&&/\b(?:whisper\w*|murmur\w*)\b/i.test(hint+' '+tail))entry.soft=true
+   result.push(entry)
    cursor=m.index+m[0].length
   }
   if(line.slice(cursor).trim())result.push({name:'',text:line.slice(cursor)})

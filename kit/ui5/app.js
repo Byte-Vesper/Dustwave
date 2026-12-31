@@ -481,11 +481,39 @@ function rosterRow(id,p){
 }
 // Keep the selected story anchored by log ID when new narration arrives.
 const scenes=()=>g.log.filter(r=>r.kind==='story')
+const playback153=()=>'<button type="button" data-pause153 hidden>Pause</button><button type="button" data-stop153 hidden>Stop</button><small data-voice-state role="status" hidden></small>'
+function storySettings(){
+ if(!g.taste)return
+ const threads=g.casebook.quests.filter(q=>q.status==='lead'||q.status==='active')
+ const t=g.taste,edit=t.editable&&!state.busy&&!g.paths?.active
+ const themes={people:'Dialogue & relationships',clues:'Mysteries & clues',danger:'Tactical action',places:'Exploration',resource:'Survival & crafting',wit:'Dry humor',rest:'Quiet moments',threads:'Returning storylines'}
+ const stamp={tableId:g.table.id,roundId:g.turn.id}
+ const row=([k,label])=>{
+  const n=t.counts[k]
+  const learned=t.learn&&n?'<small>'+n+' of '+t.total+' moves'+(n>=2&&!t.levels[k]?' · favored':'')+'</small>':''
+  return '<label><span>'+label+learned+'</span><select name="'+k+'">'+
+   [[0,'Auto'],[1,'More'],[-1,'Less']].map(([v,text])=>'<option value="'+v+'" '+((t.levels[k]||0)===v?'selected':'')+'>'+text+'</option>').join('')+'</select></label>'
+ }
+ modal('Story preferences','<div class="taste154"><b>'+esc(playerName(state,state.who))+' · '+esc(g.table.name)+'</b>'+
+  '<p>Guide the local GM and sort your suggested moves. Both players have a say. Opposite requests balance out. The dice and story facts stay the same.</p>'+
+  (!edit?'<p>Finish this turn, reunite and close trades to edit.</p>':'')+
+  '<fieldset '+(!edit?'disabled':'')+'><label class="remember154"><input type="checkbox" name="learn" '+(t.learn?'checked':'')+'>Learn from my moves</label>'+
+  '<p>Auto favors a theme after two matches in your last ten completed moves. Learning stores theme tags, public quest IDs and log numbers. Turning learning off clears that history when you save.</p>'+
+  (threads.length?'<label class="follow154">Story to revisit<select name="thread"><option value="">Auto'+(t.learned?' · '+esc(t.learned):'')+'</option>'+
+   threads.map(q=>'<option value="'+esc(q.id)+'" '+(t.thread===q.id?'selected':'')+'>'+esc(q.name)+'</option>').join('')+'</select></label>':'')+
+  Object.entries(themes).map(row).join('')+
+  '<details><summary>How it works</summary><p>Word matching can miss context. More and Less override learning. The GM gets group themes and public story titles without player names or counts. Repeating a quest title twice can favor it. This leaves the party objective alone. These settings belong to your seat in this campaign. Last Light has a fixed story.</p>'+
+  '<button type="button" id="clear154">Clear my preferences & history</button></details></fieldset></div>',edit?'Save':'',
+  d=>guarded('taste154',{...stamp,learn:d.learn==='on',thread:d.thread||'',levels:Object.fromEntries(Object.keys(themes).map(k=>[k,Number(d[k])]))}))
+ $('clear154').onclick=async()=>{
+  if(!sending&&await guarded('taste154',{...stamp,clear:true}))$('dialog').close()
+ }
+}
 function readScene(item=scenes().at(-1)){
  if(!item)return
  const controls=btn('scenePrev','‹ Older')+'<span id="scenePosition"></span>'+btn('sceneNext','Newer ›')
- modal('Scene reader','<div id="sceneNav">'+controls+'</div><article id="sceneText" data-entry="'+Number(item.id)+'"></article>',null,null,btn('sceneLog','In log'))
- syncScene()
+ modal('Scene reader','<div id="sceneNav">'+controls+'</div><div class="speak153">'+btn('sceneSpeak','Listen')+btn('preferences154','Story preferences')+playback153()+'</div><article id="sceneText" data-entry="'+Number(item.id)+'"></article>',null,null,btn('sceneLog','In log'))
+ syncScene();audio.refreshStatus()
 }
 function syncScene(){
  const text=$('sceneText')
@@ -497,10 +525,12 @@ function syncScene(){
  next.textContent=i<0?'Latest':i===rows.length-2?'Latest ›':'Newer ›'
  $('scenePosition').textContent=i<0?'Expired':(i+1)+' / '+rows.length
  $('bottom').querySelector('[data-do=sceneLog]').disabled=i<0
+ $('body').querySelector('[data-do=sceneSpeak]').disabled=i<0
  const content=rows[i]?.text??'This scene is no longer in the session log.'
  if(text.textContent!==content)text.textContent=content
 }
 function stepScene(delta){
+ audio.stopPanel("scene")
  const rows=scenes(),i=rows.findIndex(row=>row.id===Number($('sceneText').dataset.entry))
  const item=i<0?rows.at(-1):rows[i+delta]
  if(!item)return
@@ -666,6 +696,7 @@ function render(update){
  }
 }
 function modal(title,html,label,fn,more=''){
+ audio.stopPanel()
  const dialog=$('dialog')
  const nested=dialog.open&&($('battlePanel')||dialog.dataset.back==='combat')
  const fromCombat=(nested||html.includes('id="shotSummary"'))&&!html.includes('id="battlePanel"')&&!html.includes('data-do="battle"')
@@ -925,18 +956,20 @@ function openJournal(section='Recap'){
  $('query').oninput=ev=>{if(!ev.target.value)readJournal()}
  readJournal(section)
 }
-function journalRow(item,rules){
+function journalRow(item,rules,personal){
  const title=rules?refLabel(item):item.id?'Log '+item.id+' · '+esc(item.who):'Round '+item.round+(item.name?' · '+esc(item.type)+' · '+esc(item.name):'')
  const body='<p>'+esc(item.text)+'</p>'+(item.refs?.length?'<small>'+item.refs.map(refLabel).join(' · ')+'</small>':'')
+ if(personal)return '<div class="record"><b>'+title+'</b>'+body+'<div class="speak153">'+btn('sayClue','Read clue aloud')+'</div></div>'
  if(item.text.length<=270)return '<div class="record"><b>'+title+'</b>'+body+'</div>'
  return '<details class="record longRecord"><summary>'+title+'<span>'+esc(item.text.slice(0,115))+'…</span></summary>'+body+'</details>'
 }
 function moreNotes(el){
  const items=el.entries.splice(0,6)
  el.querySelector('[data-do=moreNotes]')?.remove()
- el.insertAdjacentHTML('beforeend',items.map(item=>journalRow(item,el.dataset.section==='Rules')).join('')+(el.entries.length?btn('moreNotes','Show '+Math.min(6,el.entries.length)+' more · '+el.entries.length+' left'):''))
+ el.insertAdjacentHTML('beforeend',items.map(item=>journalRow(item,el.dataset.section==='Rules',el.dataset.section==='Private')).join('')+(el.entries.length?btn('moreNotes','Show '+Math.min(6,el.entries.length)+' more · '+el.entries.length+' left'):''))
 }
 async function readJournal(section){
+ audio.stopPanel('clue')
  const el=$('records'),input=$('query'),id=++journalRequest,key=clueKey(),session=accessId
  if(!el||!input)return
  if(section){
@@ -962,7 +995,7 @@ async function readJournal(section){
   const data=await r.json()
   if(!active())return
   const rows=rules?data.results:section==='Recap'?[...data.history,...data.archive]:section==='Private'?data.private:data.facts
-  const intro=section==='Recap'&&data.recap&&!query?'<div class="journalLead"><b>Story so far</b><p>'+esc(data.recap)+'</p></div>':section==='Private'?'<div class="privateNote">Private clues · '+esc(state.who)+' only</div>':''
+  const intro=section==='Recap'&&data.recap&&!query?'<div class="journalLead"><b>Story so far</b><p>'+esc(data.recap)+'</p></div>':section==='Private'?'<div class="privateNote">Private clues · '+esc(state.who)+' only. Use headphones if anyone is nearby.</div><div class="speak153">'+playback153()+'</div>':''
   const label=query?'Matches':section==='Recap'?'Recent rounds':section==='World'?'World notes':'Clues'
   const empty=query?'No matches. Try a shorter search.':section==='Private'?'No private clues yet.':'Qwen will add entries as you play.'
   el.innerHTML=intro+'<div class="journalCount"><b>'+label+' · '+rows.length+'</b>'+(query?btn('clearNotes','Clear search'):'')+'</div>'+(!rows.length?'<p>'+empty+'</p>':'')
@@ -989,6 +1022,7 @@ function phonePanel(){
 // A queued close event can run after the next sheet has already opened.
 $('dialog').onclose=()=>{
  if($('dialog').open)return
+ audio.stopPanel()
  $('body').oninput=null;$('body').replaceChildren();handler=null
 }
 document.addEventListener('click',async ev=>{
@@ -1003,6 +1037,13 @@ document.addEventListener('click',async ev=>{
  if(action==='scene'&&g)return readScene()
  if(action==='scenePrev'||action==='sceneNext')return stepScene(action==='scenePrev'?-1:1)
  if(action==='sceneLog')return showEntry()
+ if(action==='preferences154')return storySettings()
+ if(action==='sceneSpeak'&&$('sceneText'))return audio.speak($('sceneText').textContent,false,'','Scene','scene')
+ if(action==='sayClue'&&$('records')?.dataset.section==='Private'){
+  const line=ev.target.closest('.record')?.querySelector('p')?.textContent
+  if(line)audio.speak(line,false,'','Your clue','clue')
+  return
+ }
  if(action==='editPools')return poolEditor($('poolChanges').hidden)
  if(action==='openBus130'&&g?.bus)return device.bus()
  if(action==='lesson131'&&g)return openLesson()
@@ -1239,7 +1280,7 @@ const audio=audioPanel({current:()=>({g,state,canSpeak:!!(g&&input.kind==='actio
 $('tvExit').onclick=exitTV
 $('tvSound').onclick=audio.settings
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog').open)exitTV()})
-const beta=friends({state:()=>state,modal,esc,problem,phoneCall})
+const beta=friends({audio,state:()=>state,modal,esc,problem,phoneCall})
 const host=hostTools({current:()=>state,esc,modal,toast,problem,send,request,connection,park:()=>input.store()})
 const profiles=profilePanel({current:()=>({g,state}),modal,guarded,esc,toast,phoneCall,park:()=>input.store()})
 const control=controls({current:()=>({g,state}),modal,guarded,esc,toast,phoneCall})

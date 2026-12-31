@@ -3,6 +3,7 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {strict as assert} from 'node:assert'
+import {narratorKit} from '../kit/ui5/narrator153.mjs'
 import {radioCards} from '../kit/ui5/lastlight145.mjs'
 import {damage} from '../kit/game.mjs'
 import {lastMile,makeSession,scenes} from '../kit/practice140.mjs'
@@ -17,9 +18,9 @@ const js=[
  combine.toString(),
  damage.toString(),
  lastMile.toString(),
- radioCards.toString(),
+ radioCards.toString(),narratorKit.toString(),
  makeSession.toString(),
- part('cards.js'),
+ part('cards.js'),part('listen.js'),
  part('play.js')
 ].join('\n')
 const fields={css:part('style.css')+'\n'+readFileSync('kit/ui5/lastlight145.css','utf8').replaceAll('\r',''),scene:part('road.svg'),hash:createHash('sha256').update(js).digest('base64'),script:js}

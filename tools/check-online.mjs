@@ -10,6 +10,16 @@ async function device(engine,width){
  const browser=await engine.launch({headless:true,...(engine===chromium&&process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})})
  browsers.push(browser)
  const p=await browser.newPage({viewport:{width,height:812},hasTouch:true,isMobile:true})
+ await p.addInitScript(()=>{
+  const pool=['Alex','Morgan','Sky'].map((name,i)=>({name,localService:i>0,lang:'en-US'}))
+  window.heard=[]
+  Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class{constructor(text){this.text=text}}})
+  Object.defineProperty(window,'speechSynthesis',{value:{
+   getVoices:()=>pool,
+   speak(u){window.currentLine=u;window.heard.push([u.text,u.voice.name])},
+   cancel(){window.currentLine=null}
+  }})
+ })
  p.setDefaultTimeout(server?9500:24000)
  if(process.env.TRACE_ROOM)p.on('response',async r=>{
   if(!r.url().endsWith('/api/room'))return
@@ -56,11 +66,16 @@ try{
  await Promise.all([go(a,'job0'),go(b,'job1')])
  await ready(a,'signal');await ready(b,'signal')
  await fit(b,'plan')
+ await b.click('[data-ear=toggle]')
+ assert(await b.evaluate(()=>window.heard.length===1&&!/BELL|washed-out/.test(window.heard[0][0])))
+ assert.equal(await a.evaluate(()=>window.heard.length),0)
  await go(a,'signal');await go(b,'signal')
  await b.getByText(/Both tips shared/).waitFor();await ready(a,'plan2')
  await go(a,'plan2');await ready(a,'withdraw')
  await a.reload();await ready(a,'withdraw')
  await go(b,'plan0');await ready(a,'roll')
+ await b.locator('[data-ear=toggle]').waitFor({state:'detached'})
+ assert.equal(await b.evaluate(()=>window.currentLine),null)
  // Simulate losing the response after the server has committed the roll.
  let rolls=0
  if(server)await a.route('**/api/room',async route=>{

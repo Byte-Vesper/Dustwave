@@ -159,3 +159,10 @@ dialog h2{font-size:1.58rem}dialog p{margin:13px 0 0}dialog strong{color:var(--w
  .replay{flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#listening{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+#listening button{display:inline-flex;width:auto;min-height:44px;padding:6px 11px;margin:0;justify-content:center;background:var(--ink);color:var(--muted);border:1px solid var(--edge);border-radius:9px;font:600 14px/1.2 system-ui}
+#listening [data-ear=toggle],#listening [aria-pressed=true]{color:var(--green);border-color:#527d6c}
+#listening [data-ear=toggle]:before{content:"";width:12px;height:16px;margin-right:6px;background:linear-gradient(currentColor,currentColor) center/2px 100% no-repeat,linear-gradient(currentColor,currentColor) left center/2px 45% no-repeat,linear-gradient(currentColor,currentColor) right center/2px 68% no-repeat}
+#listening small{font:13px/1.4 var(--mono);color:var(--gold)}
+#listening small:empty{display:none}

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 const base=resolve('kit')
 const load=f=>import(pathToFileURL(join(base,f+'.mjs')).href)
 const manifest=readFileSync(join(base,'SHA256SUMS'),'utf8').trimEnd().split('\n')
-assert.equal(manifest.length,159)
+assert.equal(manifest.length,161)
 for(const line of manifest){
  const f=line.slice(66)
  assert(!f.includes(".."))
@@ -16,6 +16,7 @@ for(const line of manifest){
 }
 await import('./check-light.mjs')
 await import('./check-narration.mjs')
+await import('./check-story.mjs')
 const {practice}=await load('practice140')
 const {playtest,scenarios}=await load('playtest133')
 const {pairSweep}=await load('pairs140')

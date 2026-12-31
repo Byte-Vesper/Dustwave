@@ -2,7 +2,7 @@ import {radioCards} from './lastlight145.mjs'
 import {ids} from './table-options.mjs'
 import {form140,review140,report140,file140,save140} from './feedback140.mjs'
 const $=id=>document.getElementById(id)
-export function friends({state,modal,esc,problem,phoneCall}){
+export function friends({audio,state,modal,esc,problem,phoneCall}){
  const cards=radioCards()
  let last=null,serial=0,clock,feedback,dawn
  const paragraph=x=>'<p>'+esc(x)+'</p>'
@@ -16,7 +16,7 @@ export function friends({state,modal,esc,problem,phoneCall}){
   exit()
   const s=state(),player=s.room.profiles[ids.indexOf(s.who)].name
   const linked=s.access?.address
-  show('First session','<section><small>First game · 15.2</small><b>'+esc('Welcome, '+player)+'</b>'+
+  show('First session','<section><small>First game · 15.4</small><b>'+esc('Welcome, '+player)+'</b>'+
    paragraph('Start with Last Light. Pick your crew’s backgrounds, learn the dice and defend a radio mast. Your saved game stays separate.')+'</section>'+
    (s.admin?btn('phones',linked?'Phone access':'Connect two phones',linked?'Match device labels and approve each player':'Optional · the computer can play as Player 1'):'')+
    btn('duo','Practice together','Last Light · two screens, three scenes, about 8 minutes')+
@@ -59,7 +59,11 @@ export function friends({state,modal,esc,problem,phoneCall}){
   const drill='<div id="drill140" role="status" hidden></div>'
   const seat=state().who
   const practicePanel=html=>{
-   show('Last Light',drill+html,null,null)
+   const step=!p.crew.ready?'':p.fight?(p.fight.finished&&dawn===p.id?'end':'yard'):
+    p.result?(p.decision?.pick!=null?'':'result'):p.mine===null?'opening':''
+   const controls=step?'<div class="speak153"><button type="button" id="hear153">Listen</button><button type="button" data-pause153 hidden>Pause</button><button type="button" data-stop153 hidden>Stop</button><small data-voice-state role="status" hidden></small></div>':''
+   show('Last Light',drill+controls+html,null,null)
+   if(step)$('hear153').onclick=()=>audio.practice(p,step)
    const close=$('bottom').querySelector('[data-do=x]')
    if(close)close.textContent='Close practice'
   }

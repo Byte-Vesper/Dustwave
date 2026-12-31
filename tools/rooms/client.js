@@ -39,6 +39,9 @@ function draw(keep=false){
   game.innerHTML=lobby(current,auth.invite)
   if(get('link'))get('link').value=link()
  }else game.innerHTML=entry(auth?.op==='join')
+ const step=!p?.crew.ready?'':p.fight?(p.fight.finished&&dawn===p.id?'end':'yard'):!p.result?(p.both?'':'opening'):
+  p.chapter===2&&(voting===p.id||p.decision.pick!==null)?'':'result'
+ listen.show(p,step)
  if(keep){
   for(const el of game.querySelectorAll('summary'))if(details.includes(el.textContent))el.parentElement.open=true
   if(focus)game.querySelector('[data-do="'+focus+'"]')?.focus({preventScroll:true})

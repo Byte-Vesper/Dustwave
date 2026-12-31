@@ -24,6 +24,7 @@ function display(html,phase=0){
  const steps=p?'<div class="steps"><span>'+title+'</span><div class="meter">'+labels.map((label,i)=>
   '<span '+(phase===i?'class="now" aria-current="step"':'')+'><i></i>'+label+'</span>').join('')+'</div></div>':''
  game.innerHTML=steps+html
+ listen.show(p,['brief','plan'].includes(screen)?'opening':screen)
  if(p)game.focus({preventScroll:true})
  window.scrollTo(0,0)
 }

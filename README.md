@@ -1,22 +1,24 @@
 # Dustwave
 
-**[Play Last Light in your browser →](https://byte-vesper.github.io/Dustwave/)** &nbsp; · &nbsp; [Download the full 15.2 beta](https://github.com/Byte-Vesper/Dustwave/releases/download/v15.2.0-beta.1/Dustwave-Beta-15.2.zip) &nbsp; · &nbsp; [Release notes](https://github.com/Byte-Vesper/Dustwave/releases/tag/v15.2.0-beta.1)
+**[Play Last Light in your browser →](https://byte-vesper.github.io/Dustwave/)** &nbsp; · &nbsp; [Download the full 15.4 beta](https://github.com/Byte-Vesper/Dustwave/releases/download/v15.4.0-beta.1/Dustwave-Beta-15.4.zip) &nbsp; · &nbsp; [Release notes](https://github.com/Byte-Vesper/Dustwave/releases/tag/v15.4.0-beta.1)
 
 Three cases of medicine are headed for a broken bridge. One of you has a map. The other has a radio. You both made promises about who gets the shipment. What will you do if only one case makes it?
 
 [![Last Light. Start a solo or pass-and-play story in your browser.](docs/last-light.png)](https://byte-vesper.github.io/Dustwave/)
 
-## New in 15.2 · Who’s on the other end?
+## New in 15.4 · Listen to the wasteland
 
-Leave Nix on the bank or pull the rider aboard. Listen to who answers your radio at the clinic. In **Last Light**, the people you help remember the cost. The yard fight now describes what each shot did, using the same roll and damage log on both screens. In **Dead Air**, Nell remembers how you got through the gate.
+Tap **Listen** at the bridge to hear the scene and the voice on the radio. Add **Ambience** for wind and radio hiss. Pass the phone and playback stops. Field notes, promises and votes stay off the shared track.
 
-For tables with a local GM, Dustwave now gives Qwen different directions for a quiet conversation, a discovery, a joint action or the aftermath of combat. A contact can trust your partner and still be wary of you. The story can follow both actions in one paragraph while the reviewer checks each outcome separately.
+In the full game, open **Scene → Story preferences**. Want more detective work, less fighting or another visit to an unfinished story? Pick your priorities or let Dustwave look for patterns in your last ten completed moves. Each player decides separately. The local GM gets a shared direction and each player sees their own suggested moves. Learning starts off.
+
+[How voices and preferences work](kit/README.md#narration-and-character-voices)
 
 ## Invite a friend
 
 Try **Last Light** together on separate phones. One computer runs the short on your trusted Wi-Fi using Node.js 24 or newer. Neither phone needs an installation. This mode works independently of the saved game and Docker.
 
-1. Extract the [beta ZIP](https://github.com/Byte-Vesper/Dustwave/releases/download/v15.2.0-beta.1/Dustwave-Beta-15.2.zip). Open **Start Rooms.cmd** or run `node rooms150.mjs` and select your home network.
+1. Extract the [beta ZIP](https://github.com/Byte-Vesper/Dustwave/releases/download/v15.4.0-beta.1/Dustwave-Beta-15.4.zip). Open **Start Rooms.cmd** or run `node rooms150.mjs` and select your home network.
 2. On your phone, open the address it prints and tap **Create private room**. Share your one-use link privately. The link expires after 15 minutes.
 3. Your friend opens it on the same Wi-Fi and taps **Join as Finch**. Keep both tabs open. Reload the original tab to reconnect. Rooms last up to two hours.
 
@@ -26,7 +28,7 @@ Try **Last Light** together on separate phones. One computer runs the short on y
 
 | | Browser short | Full game |
 | --- | --- | --- |
-| Get started | [Play now](https://byte-vesper.github.io/Dustwave/) or open **PLAY NOW.html** offline | [Download the ZIP](https://github.com/Byte-Vesper/Dustwave/releases/download/v15.2.0-beta.1/Dustwave-Beta-15.2.zip) and open **START HERE.html** |
+| Get started | [Play now](https://byte-vesper.github.io/Dustwave/) or open **PLAY NOW.html** offline | [Download the ZIP](https://github.com/Byte-Vesper/Dustwave/releases/download/v15.4.0-beta.1/Dustwave-Beta-15.4.zip) and open **START HERE.html** |
 | Players | Solo, pass & play or two phones on trusted Wi-Fi | A computer with a phone or two phones on trusted Wi-Fi |
 | Setup | Just a browser for solo or pass play. Node.js 24+ on one computer for separate screens | One computer running Docker and Compose v2 |
 | Story | Last Light, three connected scenes | Last Light, Dead Air and your own adventures |
@@ -52,7 +54,7 @@ Solo and pass play run in one tab without sending actions or clues anywhere. Wi-
 
 ## Start a saved table
 
-1. Extract the [beta ZIP](https://github.com/Byte-Vesper/Dustwave/releases/download/v15.2.0-beta.1/Dustwave-Beta-15.2.zip). On Windows, start Docker Desktop in Linux container mode and run **Start Dustwave.cmd**. Choose **1** for computer only or **2** for phones. For other systems see [Docker commands](kit/README.md#docker-commands).
+1. Extract the [beta ZIP](https://github.com/Byte-Vesper/Dustwave/releases/download/v15.4.0-beta.1/Dustwave-Beta-15.4.zip). On Windows, start Docker Desktop in Linux container mode and run **Start Dustwave.cmd**. Choose **1** for computer only or **2** for phones. For other systems see [Docker commands](kit/README.md#docker-commands).
 2. Enter two different nicknames and choose **Set up AI later**. For separate phones, open **Phones** on the host, choose **Create Player 2 link** and share it privately. The host must still approve the matching device label. The ordinary address also works for either player.
 3. Choose **First session → Practice together** on both devices. In guided **Dead Air**, tap a choice directly or use **Plan together** to propose a move. Your partner can decline or agree and contribute a complementary skill on a test. Nell remembers who helped her on the phone. Earning her trust can make the final broadcast easier.
 

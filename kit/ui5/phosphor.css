@@ -1224,3 +1224,28 @@ body[data-motion=reduced] *,body[data-motion=reduced] ::before,body[data-motion=
 #dialog .step140 span{border-top:3px solid #42624a;padding-top:6px;font:600 .8rem monospace;text-transform:uppercase;color:#99b49b}
 #dialog .step140 span.on{border-color:#a4ff97;color:#b8ffb2}
 @media(max-width:540px){#dialog .beta140 .grid140{grid-template-columns:1fr}#dialog .beta140{gap:12px}}
+
+/* Player-controlled narration and story preferences */
+#dialog .speak153{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0}
+#dialog .speak153 button,#dialog .role153 button{min-height:44px;flex:1 1 auto;width:auto;padding:7px 10px}
+#dialog .speak153 small{flex-basis:100%;overflow-wrap:anywhere}
+#dialog .role153,#dialog .taste154 details{padding:8px 0}
+#dialog .role153 summary,#dialog .taste154 summary{padding:11px 0;cursor:pointer}
+#dialog .taste154 fieldset{border:0;margin:0;padding:0;min-width:0}
+#dialog .taste154 label{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid #8fccaa40;padding:7px 0;margin:0;line-height:1.35}
+#dialog .taste154 select{width:98px;flex:none;min-height:44px;font-size:16px}
+#dialog .taste154 small{display:block;font-weight:normal}
+#dialog .taste154 .remember154{justify-content:flex-start;min-height:48px}
+#dialog .taste154 input{width:22px;height:22px}
+#dialog .taste154 p{font-size:15px;line-height:1.5}
+
+#dialog #body .taste154 fieldset{display:block;min-inline-size:0;width:100%}
+#dialog #body .taste154 label span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#dialog #body .taste154 select{min-width:0;width:98px;max-width:40%;margin:0}
+#dialog #body .taste154 input{margin:0;flex:none}
+#dialog #body .taste154 button{white-space:normal}
+#dialog #body .speak153 button:not([hidden]){flex:1 1 36%;min-width:0}
+#dialog #body .speak153 button[data-do=preferences154]{flex-basis:50%}
+
+#dialog #body .taste154 .follow154{display:grid;grid-template-columns:minmax(0,1fr)}
+#dialog #body .taste154 .follow154 select{width:100%;max-width:100%}
