@@ -1,6 +1,13 @@
-# Testing Dustwave 15.4
+# Testing Dustwave 16.0
 
 Try the [eight-minute browser story](https://byte-vesper.github.io/Dustwave/) first. Verify that the handoff covers the previous clue, that Player 2 leads the second scene and that refreshing starts over. The same game runs offline from **PLAY NOW.html**. Use the Docker kit to try independent screens and a saved campaign.
+
+## Try a callback
+
+- In Last Light, rescue the rider at the bridge. Share both tips again at Nightjar and look for the third approach. Compare spending the favor there with keeping it for the yard. Try leaving the rider behind. Check which calls are available at the mast.
+- At a test table with a local GM, try bluffing, making a counteroffer or using an object in an unexpected way. Check that the GM responds to the method and waits for any required roll.
+- Open **Scene → My story** and choose **Keep in play**. Close the session, reload and revisit an earlier subject. Compare any linked passages against the original rounds. Confirm the other character has their own focus.
+- Run `node tools/check-continuity.mjs` for scripted turns and save restoration. Use `node tools/check-light.mjs` for the deterministic short, including the alternate clinic approach.
 
 ## Try the narration
 
@@ -28,7 +35,7 @@ For a saved table, try **Phones → Create Player 2 link**. The second player sh
 
 </details>
 
-Use the [ready-to-run beta](https://github.com/Byte-Vesper/Dustwave/releases/download/v15.4.0-beta.1/Dustwave-Beta-15.4.zip) or open the [kit](../kit/) folder after cloning this repository. Start with [the host guide](../kit/README.md). Use a spare table and fictional names when writing reports.
+Use the [ready-to-run beta](https://github.com/Byte-Vesper/Dustwave/releases/download/v16.0.0-beta.1/Dustwave-Beta-16.0.zip) or open the [kit](../kit/) folder after cloning this repository. Start with [the host guide](../kit/README.md). Use a spare table and fictional names when writing reports.
 
 | Try this | What to look for |
 | --- | --- |
@@ -71,6 +78,6 @@ For just the pair checks inside an already running **test** host, run `docker co
 
 ## Rebuild the download
 
-From the repository root with Python 3.10 or later, run `python tools/package.py`. The script requires a clean kit directory. It checks every file against the manifest, rejects unexpected files and validates the generated ZIP. Compare its SHA-256 to the checksum on the [beta release](https://github.com/Byte-Vesper/Dustwave/releases/tag/v15.4.0-beta.1). Compression library versions may affect the ZIP digest. Individual file hashes are in [SHA256SUMS](../kit/SHA256SUMS).
+From the repository root with Python 3.10 or later, run `python tools/package.py`. The script requires a clean kit directory. It checks every file against the manifest, rejects unexpected files and validates the generated ZIP. Compare its SHA-256 to the checksum on the [beta release](https://github.com/Byte-Vesper/Dustwave/releases/tag/v16.0.0-beta.1). Compression library versions may affect the ZIP digest. Individual file hashes are in [SHA256SUMS](../kit/SHA256SUMS).
 
 The source archives that GitHub generates contain the repository, documentation and tests. The release ZIP contains just the installer and the runtime. Everything needed by Docker is in the kit directory.

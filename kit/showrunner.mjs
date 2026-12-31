@@ -1,3 +1,4 @@
+import {characterStory,focusMoment,landScene,storyRecord} from './continuity160.mjs'
 import {space} from './space112.mjs'
 import {anchors,rememberEvidence,recallEvidence,deskMemory,closeMemory,memoryRules} from './memory92.mjs'
 import {socialBrief,peopleRules} from './social84.mjs'
@@ -84,7 +85,8 @@ export function rememberEpisode(g,r,story,job){
   d.strands=[...structuredClone(legacyThreads(g)),...(d.strands||[])]
   d.indexedStories=true
  }
- recordStory(g,r,story,round)
+ recordStory(g,storyRecord(r,job),story,round)
+ landScene(g,r,story,job)
  rememberEvidence(g,story)
 }
 export function actorInput(g,who,npc,input){
@@ -142,6 +144,7 @@ export function showView(g,who){
  return {memory:deskMemory(g),style:styleOf(g),styles:Object.keys(styles),separation:modeOf(g)?.mode||'Auto',split:split(g),session:sessionSummary(g),
   lastClosed:cards.find(x=>x.closed)?.number,loops:openLoops(g).slice(0,10),mysteries:open.slice(-12).reverse(),rivals:rivals(g),
   choices:choices.slice(-18).reverse().map(x=>({...x,links:x.links.slice(-4)})),
+  arc160:characterStory(g,who,threads),
   personal:threads.filter(x=>x.seat===who&&x.character===g.players[who].name).slice(-8).reverse(),
   ending:d.finals?.at(-1),proposal:d.proposal?.roundId===d.id?d.proposal.who:null,canEnd:!!d.history.length&&(!g.table?.adventure||!!g.table?.adventure.done),
   duties:d.duties?.slice(-1)[0]}
@@ -149,6 +152,7 @@ export function showView(g,who){
 export function produce(g,who,b){
  const d=g.duo
  check(b.roundId===d.id&&b.tableId===g.table.id&&!g.pending&&!g.enemy&&!d.job&&!Object.keys(d.plans).length&&!Object.keys(g.offers).length,'Finish this turn and reopen the GM panel.')
+ if(b.op==='focus160')return focusMoment(g,who,b)
  if(b.op==='closeMemory')return closeMemory(g,who,b.id)
  if(b.op==='direction'){
   check(Object.hasOwn(styles,b.style)&&['Auto','Together','Separate'].includes(b.separation),'Choose a listed style and party position.')

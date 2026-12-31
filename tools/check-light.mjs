@@ -297,3 +297,36 @@ for(const call of [0,1,2,3]){
  assert.equal(q.length,0)
 }
 console.log('All four support choices, depleted ammo, stale turns, armor, damage, complications and mast loss passed.')
+
+// An earned shortcut with a visible cost. No access before sharing both tips,
+// no free second favor and no change to the number of medical cases.
+let diversions=0
+for(const rescue of [true,false])for(const route of [0,1,2])for(const aid of [0,1])
+for(const roll of [[1,1,1],[19,19,19],[1,20,1],[20,20,20]])for(const choice of [0,1]){
+ const faces=[1,1,1,...roll],s=practice(()=>faces.shift())
+ const run=(who,op,choice,revision=0)=>s.run(who,{id:s.view(who).id,op,choice,revision})
+ run(one,'background',0);run(two,'background',1)
+ run(one,'signal');run(two,'signal')
+ run(one,'plan',route);run(two,'plan',rescue?0:1)
+ const cargo=run(one,'roll').result.outcome.cargo
+ run(one,'again');run(two,'again')
+ run(two,'signal')
+ assert.throws(()=>run(two,'plan',2))
+ run(one,'signal')
+ if(!rescue){assert.throws(()=>run(two,'plan',2));continue}
+ run(one,'plan',aid);run(two,'plan',2)
+ const p=run(two,'roll'),r=p.result.outcome
+ assert.equal(r.cargo,cargo);assert(r.diversion&&!r.exposed&&!r.lost)
+ assert.equal(r.patrol,!p.result.ok||!!p.result.comp)
+ assert.equal(r.path,'Bridge code')
+ assert.deepEqual(p.result,s.view(one).result)
+ assert(!p.contacts[0].ok&&p.contacts[1].ok)
+ assert(!faces.length)
+ run(one,'vote',choice);run(two,'vote',choice)
+ assert.throws(()=>run(two,'backing',0))
+ const armed=run(two,'backing',1)
+ assert.equal(armed.fight.mast,7)
+ assert.equal(armed.fight.armor,r.patrol?2:1)
+ diversions++
+}
+console.log(diversions,'bridge-code outcomes, failed unlocks, patrol diversion, shared cargo and spent favors passed.')

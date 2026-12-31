@@ -512,7 +512,7 @@ function storySettings(){
 function readScene(item=scenes().at(-1)){
  if(!item)return
  const controls=btn('scenePrev','‹ Older')+'<span id="scenePosition"></span>'+btn('sceneNext','Newer ›')
- modal('Scene reader','<div id="sceneNav">'+controls+'</div><div class="speak153">'+btn('sceneSpeak','Listen')+btn('preferences154','Story preferences')+playback153()+'</div><article id="sceneText" data-entry="'+Number(item.id)+'"></article>',null,null,btn('sceneLog','In log'))
+ modal('Scene reader','<div id="sceneNav">'+controls+'</div><div class="speak153">'+btn('sceneSpeak','Listen')+btn('preferences154','Story preferences')+playback153()+'</div><article id="sceneText" data-entry="'+Number(item.id)+'"></article>',null,null,btn('sceneLog','In log')+'<button type="button" data-cmd="storyArc">My story</button>')
  syncScene();audio.refreshStatus()
 }
 function syncScene(){

@@ -1,4 +1,4 @@
-# Dustwave 15.4 · Two-player beta
+# Dustwave 16.0 · Two-player beta
 
 **Try the short first.** Open **PLAY NOW.html** in a browser. Play Last Light by yourself or pass a device between two players. The first roll changes the second scene. A refresh starts over. For phones that cannot open local HTML, [play the same short online](https://byte-vesper.github.io/Dustwave/).
 
@@ -19,6 +19,16 @@ This mode uses plain HTTP. Only run it on a trusted private network. Anyone who 
 
 **Full game** · Open **Scene** to listen to a particular scene. Pause and resume repeat the current line. In **Data → Radio → Voice & ambience**, pick your narrator, speed and expressive delivery. Open **Character voices** to assign a specific voice per speaker on this device. Automatic voices depend on installed voices and speaker attribution. Background sound is optional. For shared starts, turn on **Read new scenes and dialogue** and **Start together on both phones** on each device. Timing varies between devices. In **Journal → Private**, use headphones before tapping **Read clue aloud**. A clue plays only on the device where you tapped.
 
+## My story
+
+Open **Scene → My story** in a saved campaign. Look for a choice or a clue from an earlier scene. Each player can select **Keep in play** on one moment for their current character. **Remove focus** clears it. This works between turns and leaves your planned action and party objective alone.
+
+The local GM can pick up on an unusual tactic, bring back a physical detail or let an old decision affect the way someone answers. Try offering a repair in exchange for safe passage. If the other side wants something different, they can name a counteroffer. An offer alone transfers nothing.
+
+Dustwave checks public scene text for concrete details. A meaningful return can pair a past passage with a later one, even after a session closes. It checks the words in the finished scene before showing a new connection. A reference to a familiar face alone is not enough. Corrections and character changes can remove a moment from this view. A focus is a suggestion and never guarantees a scene, a reward or a reunion.
+
+Matching uses wording, character names and location, so it can miss a paraphrase or misread a connection. Correct the source scene from the GM desk if the record is wrong. The model still determines the actual prose. **Last Light** has its own written consequences and starts fresh on replay.
+
 ## Story preferences
 
 In a saved campaign, open **Scene → Story preferences** between turns. Choose **More** or **Less** for a theme, or keep **Auto**. Pick an open story to revisit without changing the party objective. The local GM receives a short description of the group’s interests. It can adapt dialogue and hooks while the game still enforces rolls, combat and outcomes. Opposite explicit requests balance out. A stated preference beats an inferred one. Each player’s suggested actions can be sorted differently. Written practice and guided scenes keep their scripted outcomes.
@@ -29,7 +39,7 @@ The profile stores only settings, theme tags, log numbers and public quest IDs w
 
 ## Updating from an earlier beta
 
-This beta uses the same Docker project, volume and ports as 14.0, 14.1, 14.3, 14.5, 15.0 and 15.2. Finish any active roll or reply, then back up the table under **Tables → Host tools → Back up table**. Stop the previous beta and keep its Docker volume. Extract 15.4 into a fresh folder and use the same connection mode. On a manual install, reuse your previous Compose project name and private phone address. Confirm the header says v15.4. Practice resets on restart.
+This beta uses the same Docker project, volume and ports as 14.0, 14.1, 14.3, 14.5, 15.0, 15.2 and 15.4. Finish any active roll or reply, then back up the table under **Tables → Host tools → Back up table**. Stop the previous beta and keep its Docker volume. Extract 16.0 into a fresh folder and use the same connection mode. On a manual install, reuse your previous Compose project name and private phone address. Confirm the header says v16.0. Practice resets on restart.
 
 ## The first ten minutes
 

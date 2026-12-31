@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Dustwave 15.4 - Two-player beta
+title Dustwave 16.0 - Two-player beta
 echo.
 echo   DUSTWAVE   /   TWO-PLAYER BETA
 echo.

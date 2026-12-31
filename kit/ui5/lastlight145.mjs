@@ -114,7 +114,7 @@ export function radioCards(){
  function dawn(p){
   const ep=p.fight.ending
   return '<div class="llstack"><div class="lltag">After the last transmission</div><p>'+ep.line+'</p>'+
-   ep.notes.map(n=>voice(n,false)).join('')+'</div>'
+   ep.notes.map(n=>voice(n,false)).join('')+'<div class="lltag">What the crew left behind</div>'+ep.crew.map((t,i)=>'<p><b>'+p.crew.people[i].name+'</b><br>'+t+'</p>').join('')+'</div>'
  }
  return {intro,roster,voice,bonds,yard,dawn}
 }

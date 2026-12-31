@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title Dustwave 15.4 - Last Light Wi-Fi
+title Dustwave 16.0 - Last Light Wi-Fi
 where node >nul 2>nul
 if errorlevel 1 goto :missing
 node -e "process.exit(Number(process.versions.node.split('.')[0])>=24?0:1)"

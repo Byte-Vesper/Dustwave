@@ -31,7 +31,8 @@ export const scenes=[
   tips:['A green lamp summons the night courier.','The courier can reach Dry Creek before dawn.'],
   link:'Exchange both tips to negotiate a split if you save at least two cases.',
   moves:[[move('Call the night shift','Speech','C',1,'The quickest way in. Patient names go over the radio unless your partner scrubs the register.'),
-          move('Restart the cold room','Repair','I',2,'Keep the names secret. A miss puts a case at risk.')],
+          move('Restart the cold room','Repair','I',2,'Keep the names secret. A miss puts a case at risk.'),
+          move('Tap out the bridge code','Repair','I',1,'Spend Nix’s favor now. Save every case and keep names quiet. A clean pass shakes the patrol. A miss or a 20 brings it to the yard.')],
          [move('Scrub the radio register','Science','I',0,'Hide the patients’ names even on an open call.'),
           move('Repack the ice','Survival','E',0,'Protect every remaining case even if the test fails.')]]
  }
@@ -78,6 +79,7 @@ export function lastMile({seats,score,damage,check,die}){
   if(!r)return message('ruth',s.before.cargo===1?
    'One case. Eight cots, nine children. Hang on, love, I’m talking to the driver. Can you spare it?':
    'Eight cots for nine kids. The little one’s on my lap. How many cases made it across?')
+  if(r.diversion)return message('mae',r.patrol?'The guard waved you through. His friends heard it too. Get clear of the yard.':'You found the service entrance. I always wondered what that little brass plate was for.')
   if(r.exposed)return message('mae','Bed six just heard his own name on a Jackal radio. I need to move the ward. Keep this channel clear.')
   if(r.lost)return message('mae','Leave the warm case by the door. I’ve marked it. Bring me the rest.')
   if(r.path==='Cold room')return message('mae',s.result.ok?'Hear that rattle? Best sound in the building. We can keep the medicine here.':
@@ -87,8 +89,8 @@ export function lastMile({seats,score,damage,check,die}){
  function contacts(s){
   const r=s.result?.outcome||s.before
   if(!r)return []
-  const links=[{...radio.nix,ok:r.nix,why:r.nix?'You pulled Nix off the bridge.':'You saved the cooler and left Nix on the bank.',
-    bond:r.nix?'Owes you one':'Out of reach',gift:'Strip the gun’s armor to 0 DR',
+  const links=[{...radio.nix,ok:r.nix&&!r.diversion,why:r.diversion?'Nix already took the patrol road for you.':r.nix?'You pulled Nix off the bridge.':'You saved the cooler and left Nix on the bank.',
+    bond:r.diversion?'Favor spent':r.nix?'Owes you one':'Out of reach',gift:'Strip the gun’s armor to 0 DR',
     line:'Same lock as the toll gates. Count to three. On second thought, duck.'}]
   if(s.before&&s.result)links.push({...radio.mae,ok:!r.exposed,why:r.exposed?'The register leaked. Mae is moving patients.':'You kept the ward register private.',
     bond:r.exposed?'Busy evacuating':'Trusts you',gift:'Close the blast shutters for +3 mast HP',
@@ -106,6 +108,7 @@ export function lastMile({seats,score,damage,check,die}){
   const r=s.result.outcome,f=s.yard,w=f.mast>0
   const key=f.call?.key
   const nix=!r.nix?'A Jackal boat brings Nix home. Next time your callsign comes up, the rider lets someone else answer.':
+   r.diversion?(r.patrol?'A dented badge turns up in the morning mail. Three little taps punched clean through the brass.':'Nix sends a toll receipt for an empty road. In the margin, three dots and a crooked smile.'):
    key==='nix'?(f.gun===0?'Nix pins the brass badge to the dead gun. “There. Promoted it to management.”':
     'Nix turns the brass badge over and over. “I used to wave people straight into one of those.”'):
    r.alert?'Nix scratches your callsign off the Jackal toll sheet. “Already paid. Don’t ask what with.”':
@@ -119,6 +122,13 @@ export function lastMile({seats,score,damage,check,die}){
    'Ruth saves you two seats at the schoolhouse supper. The littlest child gets a chair of his own.'):'Ruth takes the long road to the next settlement. Tonight she leaves the porch light off.'
   return {title:w?'Still on the air':'A quieter dawn',line:w?'The mast holds. Dry Creek and Nightjar set up a nightly roll call. You get the first two callsigns.':
    'The mast folds into the yard. The medicine gets through, but news will travel by bicycle until the next thaw.',
+   crew:[s.before.path==='Cable ferry'?'The ferry keeper names the winch after Rowan. The handle still sticks halfway.':
+    s.before.truck?'A route marked “Pike” appears on the dispatch map. It skirts the broken span.':
+    'The next road crew finds Rowan’s bootprints. They lay the footpath along them.',
+    r.diversion?'Down at Nightjar, Finch’s three taps become the night shift’s new knock.':
+    r.exposed?'Finch’s old frequency carries bed numbers now. Mae tore the names out of the log.':
+    w?'The first line in the new radio log is in Mae’s hand. “Finch, you left the talk switch on again.”':
+    'Mae pulls the talk switch out of the wreckage and keeps it for Finch.'],
    notes:[message('nix',nix),message('mae',mae),message('ruth',ruth)]}
  }
  function start(s){
@@ -233,10 +243,10 @@ export function makeSession({seats,scenes,check,score,combine,die,randomId,saved
   return demos.get(who)
  }
  function opening(before){
-  if(!before)return 'The bridge folds at the middle. Through the dust, the driver of the medicine truck can still see the far end. It looks like a road. On the shoulder, a wounded Jackal rider named Nix waves both arms. Three cases of fever medicine ride in the back.'
+  if(!before)return 'The bridge folds at the middle. Through the dust, the driver of the medicine truck can still see the far end. It looks like a road. On the shoulder, a wounded Jackal rider named Nix waves both arms. A brass badge strikes the guardrail. Two quick taps, then a third after a long pause. Three cases of fever medicine ride in the back.'
   const arrival=before.truck?'The truck rattles to a stop at Nightjar.':'By the time you reach Nightjar on foot, the handles have cut grooves in your palms.'
   const inventory=before.toll?'Mae counts '+cases(before.cargo)+'. “What did the toll cost you?”':before.path==='Cable ferry'?'Mae takes '+cases(before.cargo)+' off your hands and checks the wet seals.':'Mae counts '+cases(before.cargo)+' on the clinic steps.'
-  const ward=before.nix?'Nix tilts a chin toward a Jackal jacket by the stove. “They patch us up here too.”':'A Jackal jacket hangs beside a child’s coat.'
+  const ward=before.nix?'Nix taps twice on the service intercom, waits, then taps again. A bolt shifts. “I can draw their patrol off. That’ll make us square.”':'A Jackal jacket hangs beside a child’s coat.'
   return arrival+' '+inventory+' '+ward+' Kit shivers under a blanket. Meltwater drips out of the cooler.'
  }
  function crossing(r,route,rescue){
@@ -261,7 +271,16 @@ export function makeSession({seats,scenes,check,score,combine,die,randomId,saved
   const trace=alert?(rescue?'Patrol alerted · Nix waived the toll':'Jackals took 1 case'):'No patrol alerted'
   return {truck,cargo,nix:rescue,alert,toll,path,trace,story:story.join(' ')}
  }
- function clinic(before,r,call,scrub){
+ function clinic(before,r,call,scrub,knock){
+  if(knock){
+   const patrol=!r.ok||!!r.comp
+   const story='Two taps. A long pause. On the third, a porter opens the service door. The cases go straight into the cold room. The register stays silent. '+
+    (patrol?(r.ok?'The return buzzer sticks. The patrol doubles back before Nix reaches the turnoff.':'The intercom squeals. The patrol sees Nix break for the road and turns into the yard.'):
+     before.alert?'The tail lights follow Nix toward the old bridge. The patrol loses you at the fork.':
+      'Nix takes the long road around Nightjar. The patrol never looks down the service lane.')
+   return {...before,lost:0,exposed:false,diversion:true,trace:patrol?'Favor spent · Patrol alerted':'Favor spent · Clear yard',
+    bridgeTrace:before.trace,patrol,path:'Bridge code',bridge:before.path,story}
+  }
   const exposed=call&&!scrub
   const lost=!r.ok&&scrub&&before.cargo>1?1:0
   const cargo=before.cargo-lost
@@ -285,7 +304,7 @@ export function makeSession({seats,scenes,check,score,combine,die,randomId,saved
   const hit=die(20)
   const r=combine({dice,target:action.target,hits:points.reduce((a,b)=>a+b,0),comp:dice.filter(f=>f===20).length},
    {...aid,face:hit,hits:score(hit,aid.target,aid.double),complications:Number(hit===20)},action.difficulty)
-  const outcome=scene.before?clinic(scene.before,r,route===0,support===0):crossing(r,route,support===0)
+  const outcome=scene.before?clinic(scene.before,r,route===0,support===0,route===2):crossing(r,route,support===0)
   const {story:narration,...facts}=outcome
   return {...r,points,story:narration,outcome:facts,action,aid,spent:extra}
  }
@@ -331,9 +350,9 @@ export function makeSession({seats,scenes,check,score,combine,die,randomId,saved
   return {id:scene.id,demo,round:scene.round,chapter,title:content.title,opening:opening(scene.before),
    onFoot:scene.before?.truck===false,cargo:scene.before?.cargo??3,ap:scene.before?.ap||0,
    crew,voice:story.voice(scene),contacts:story.contacts(scene),fight:story.field(scene),
-   lead:main,clue:content.clues[role],promise:promises[seats.indexOf(who)],tip:content.tips[role],link:content.link,
+   lead:main,clue:content.clues[role],promise:promises[seats.indexOf(who)],tip:content.tips[role],link:content.link+(scene.before?.nix?' Both tips also let the lead use Nix’s knock.':''),
    sent:!!scene.sent[who],signal:demo||scene.sent[other]?content.tips[1-role]:'',linked:team,
-   moves:team?choices:choices.slice(0,2),mine,partner:ally!==null,both,
+   moves:team&&(!scene.before||scene.before.nix)?choices:choices.slice(0,2),mine,partner:ally!==null,both,
    // The private clues and promises never become part of the joint plan.
    joint:both?{action:story.train(scene,scene.lead,content.moves[0][scene.plans[scene.lead]]),
     aid:story.train(scene,partner(scene.lead),content.moves[1][scene.plans[partner(scene.lead)]])}:null,

@@ -1,3 +1,4 @@
+import {runTable} from './continuity160.mjs'
 import {storyTaste} from './taste154.mjs'
 import {stageScene,proseRules} from './narration152.mjs'
 import {valleyRules} from './valley124.mjs'
@@ -209,6 +210,7 @@ export async function direct(g,payload,instructions,generate,stage){
  const simple=focused||straightforward(payload,d,due)
  const settled=settledTurn(payload,d.mode,due)
  const guided=guidedExchange(g,payload,d.mode,due)
+ const direction160=runTable(g,payload,{guided,aftermath:!!currentResult(g),due})
  const planTurn=d.mode!=='quick'&&!currentResult(g)&&!simple&&!settled&&!guided
 
  instructions+=' '+spaceRules+' Keep each action and its observable result together.'
@@ -218,7 +220,7 @@ export async function direct(g,payload,instructions,generate,stage){
   duties.roles.push('Director')
   stage('Planning the scene')
   const brief={lastBus:payload.lastBus,valleyNews:payload.valleyNews,texture:payload.texture,missingMinute:payload.missingMinute,space:payload.space,due:due.map(x=>({id:x.id,source:x.source,possibility:x.possibility})),settlement:payload.settlement,machines:payload.machines,interior:payload.interior,gmBrief:briefing,orderedActions:payload.orderedActions,pacing:payload.pacing,combatRecord:payload.combatRecord,skills,conditions:payload.conditions,fieldRecords:payload.fieldRecords,notebook:briefNotebook(g),bible:payload.bible,tableBrief:payload.tableBrief,scene:payload.scene,adventure:payload.adventure,casebook:payload.casebook,privateJobNotes:privateJobs(g,payload.casebook),turn:payload.turn,challenge:payload.challenge,world:payload.world,canon:d.canon,campaign:payload.campaign,recap:payload.recap,facts:payload.facts,recent:payload.recent.slice(-6),arc:d.arc,beats:d.beats,secrets:d.secrets,cast:relevant(d.cast,query,6),threads:d.threads.filter(x=>g.players[x.seat].name===x.name)}
-  const plan=await generate(planner+(payload.lastBus?' '+busRules:'')+'\n'+planRules+'\n'+directives+'\n'+notebookRules+'\n'+gmStyle+'\n'+voice+(payload.adventure?'\n'+missionPrompt:''),{...brief122(brief,d.mode,'plan'),...(preference?{preference}:{})},1050)
+  const plan=await generate(planner+(payload.lastBus?' '+busRules:'')+'\n'+planRules+'\n'+directives+'\n'+notebookRules+'\n'+gmStyle+'\n'+voice+(payload.adventure?'\n'+missionPrompt:''),{...brief122(brief,d.mode,'plan'),...(preference?{preference}:{}),...(direction160?{tablePlay:direction160}:{})},1050)
   const proposed=testGate(g,payload.turn,plan?.checks)
   if(proposed&&!conflict(g,proposed)){checkPublic(g,proposed);return proposed}
   if(!conflict(g,plan)){
@@ -226,7 +228,7 @@ export async function direct(g,payload,instructions,generate,stage){
    const visible=JSON.stringify([plan?.direction,Array.isArray(plan?.cast)&&plan.cast.map(x=>[x?.voice,x?.Seat1,x?.Seat2])]).toLowerCase()
    check(!spoilers.some(x=>visible.includes(x.toLowerCase())),'Private foreshadowing appeared in public direction. Retry the turn.')
    applyPlan(g,plan,payload)
-   schedule(g,plan,{gmBrief:briefing,usedSeeds:due.map(x=>x.id)})
+   schedule(g,plan,{gmBrief:briefing})
   }
  }
  // The planner has already used these references. Keep the turn and current scene intact.
@@ -241,6 +243,7 @@ export async function direct(g,payload,instructions,generate,stage){
  const system=narration.replace(privateShape,clues.shape)+' '+clues.rule+' '+proseRules
  const staging=stageScene(g,payload,{guided,focused,aftermath:!!currentResult(g)})
  if(preference)staging.preference=preference
+ if(direction160)staging.tablePlay=direction160
  const sceneInput={...brief122(payload,d.mode,'story',focused),clueCandidates:clues.profiles,staging}
  // Keep one consistent voice per contact, even on turns without a planner.
  const {direction,avoidMotifs}=payload.texture

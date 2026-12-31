@@ -89,7 +89,25 @@ export function storyDesk(api,ui){
   }
   if(cmd==='storyLinks')return display('Consequences',block('Surviving opponents',desk.rivals.map(x=>line(x.name,x.status+' · R'+x.round)).join('')||note('No named survivors recorded.'))+block('Recorded choices',note('Later mentions are linked by person or evidence. A link can be a lead, even when the cause is uncertain.')+(desk.choices.map(link).join('')||note('New decisions will appear here.'))))
   if(cmd==='storyThreads')return display('Loose ends',block('Quests & promises',desk.loops.map(x=>line(x.name,x.remaining!=null?x.remaining+'h left':x.age+' rounds ago')+note(x.next)).join('')||note('No open commitments.'))+block('Possible mysteries',desk.mysteries.map(link).join('')||note('No unresolved clues detected.')))
-  if(cmd==='storyArc')return display('My story',block(g.players[who].name,note(g.players[who].biography||g.players[who].background||g.players[who].origin)+desk.personal.map(link).join(''))+btn('wPeople','My relationships')+btn('wBio','Edit biography'))
+  if(cmd==='storyArc'){
+   const name=g.players[who].name,events=desk.arc160||[]
+   const stamp=x=>[x.session?'Session '+x.session:'',label(x.round,x.entry)].filter(Boolean).join(' · ')
+   const pick=x=>'<button type="button" data-cmd="storyFocus" data-key="'+esc(x.id)+'">'+(x.focus?'Remove focus':'Keep in play')+'</button>'
+   const links=events.map(x=>'<article class="cause story160"><small>'+esc(stamp(x))+'</small>'+
+    '<b>'+(x.settled?'Settled':x.focus?'In focus':x.links.length?'Came back into play':x.kind==='Detail'?'A detail you noticed':x.kind==='Mystery'?'Open question':'Your part in the story')+'</b>'+
+    '<p>'+esc(x.quote)+'</p>'+x.links.map(l=>'<div><small>'+esc(stamp(l))+'</small><p>'+esc(l.quote)+'</p></div>').join('')+
+    (!x.settled&&!lock&&!g.paths?.active?pick(x):'')+'</article>').join('')
+   const guide=events.length?'Keep one moment in play to guide the GM when it fits. Your focus stays with this character. It never submits an action.':
+    'Choices, promises and clues from your completed scenes will appear here. Look for a second entry when an earlier choice makes a difference.'
+   const info='<details><summary>Character details</summary>'+note(g.players[who].biography||g.players[who].background||g.players[who].origin)+btn('wPeople','My relationships')+btn('wBio','Edit biography')+'</details>'
+   return display('My story',block(name,note(guide)+(lock&&events.length?note(lock):'')+links)+info)
+  }
+  if(cmd==='storyFocus'){
+   const x=desk.arc160?.find(t=>t.id===key)
+   if(!x||x.settled||lock||g.paths?.active)return command('storyArc')
+   const panel=document.querySelector('#dialog .story160')
+   return Promise.resolve(control('focus160',{id:x.focus?'':x.id})).then(ok=>{if(ok&&panel?.isConnected&&document.getElementById('dialog').open)command('storyArc')})
+  }
   if(cmd==='storyEnd'){
    const e=desk.ending,proposed=desk.proposal,can=desk.canEnd&&e?.round!==g.turn.round-1
    const content=(e?block(e.title+' · R'+e.round,line(e.ending,'')+note(e.last))+e.seats.map(p=>block(p.name+' · Level '+p.level,p.closing?note(p.closing):note(p.text))).join('')+block('What remains',[...e.resolved,...(e.legacy||[])].filter(Boolean).map(note).join('')+note(e.loose.length?'Unfinished · '+e.loose.join(', '):'No open quests.')):'')+

@@ -105,8 +105,9 @@ for(const engine of [chromium,webkit]){
      assert.equal(await p.locator('[data-do=plan2]').count(),0)
      await go('signal')
     }
-    assert.equal(await p.locator('[data-do=plan2]').count(),Number(chapter===1))
-    await go(duo&&chapter===1?'plan2':'plan0')
+    assert.equal(await p.locator('[data-do=plan2]').count(),Number(chapter===1||duo))
+    if(duo&&chapter===2)assert.match(await body(),/Tap out the bridge code/)
+    await go(duo&&(chapter===1||width===1180)?'plan2':'plan0')
     if(!duo&&chapter===1){
      await go('rethink')
      await go('plan0')
@@ -148,8 +149,9 @@ for(const engine of [chromium,webkit]){
    }else await go('vote2')
    assert(/hold the frequency/i.test(await body()))
    assert(!/You promised|brother Kit/i.test(await body()))
-   assert.equal(await p.locator('[data-do=backing0]').count(),Number(duo))
-   await go(duo?'backing0':'backing2')
+   assert.equal(await p.locator('[data-do=backing0]').count(),Number(width===320))
+   if(width===1180)assert.match(await body(),/Favor spent/)
+   await go(width===1180?'backing1':duo?'backing0':'backing2')
    await p.locator('.llnotes summary').first().click()
    assert((await body()).includes('Damage resistance'))
    await go('strike0')
@@ -161,6 +163,8 @@ for(const engine of [chromium,webkit]){
    }
    await go('dawn')
    assert(/After the last transmission/i.test(await body()))
+   assert(/What the crew left behind/i.test(await body()))
+   if(width===1180)assert.match(await body(),/three taps become/)
    assert((await p.locator('.llvoice').count())>=3)
    if(duo){
     assert(/light in the ward/i.test(await body()))

@@ -5,7 +5,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 import re
 
 folder = Path('kit')
-dest = Path('Dustwave-Beta-15.4.zip')
+dest = Path('Dustwave-Beta-16.0.zip')
 manifest = (folder / 'SHA256SUMS').read_bytes()
 files = {}
 for entry in manifest.decode('utf-8').splitlines():
@@ -22,7 +22,7 @@ for entry in manifest.decode('utf-8').splitlines():
 files['SHA256SUMS'] = manifest
 if set(files) != {f.relative_to(folder).as_posix() for f in folder.rglob('*') if f.is_file()}:
     raise ValueError('Unexpected files in staging')
-prefix = 'Dustwave-Beta-15.4/'
+prefix = 'Dustwave-Beta-16.0/'
 with ZipFile(dest, 'w') as z:
     for name, data in sorted(files.items()):
         info = ZipInfo(prefix + name)

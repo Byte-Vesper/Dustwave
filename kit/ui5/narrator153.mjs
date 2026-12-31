@@ -96,7 +96,7 @@ export function narratorKit(){
   const f=p.fight
   if(step==='yard'&&f)return f.finished?[narration(f.beat),narration(f.ending.line)]:
    f.call&&!f.log.length?[contact(f.call)]:[narration(f.beat)]
-  if(step==='end'&&f?.finished&&p.decision.final)return [narration(p.decision.final.text),narration(f.ending.line),...f.ending.notes.map(contact)]
+  if(step==='end'&&f?.finished&&p.decision.final)return [narration(p.decision.final.text),narration(f.ending.line),...f.ending.notes.map(contact),...(f.ending.crew||[]).map(narration)]
   return []
  }
  return {score,reader,voices,publicLines,key}
